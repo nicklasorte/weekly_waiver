@@ -96,9 +96,12 @@ def _fit_per_position(train, test, features, make):
         a, b = tr[tr["position"] == pos], test[test["position"] == pos]
         if a.empty or b.empty:
             continue
+        # A column with no training values (e.g. prev_ppg when 2022 is the only
+        # training season) carries nothing; drop it rather than let the fit fail.
+        f = [c for c in features if a[c].notna().any()]
         model = make()
-        model.fit(a[features], a["y"])
-        out.loc[b.index] = model.predict(b[features])
+        model.fit(a[f], a["y"])
+        out.loc[b.index] = model.predict(b[f])
     return out.to_numpy()
 
 
@@ -148,3 +151,15 @@ def _(train, test):
 # --------------------------------------------------------------------------
 # add new ideas below
 # --------------------------------------------------------------------------
+
+@idea("shrunk_ewm4_prev_median", "EXPLORATORY: shrunk_ewm4_prev scaled per position to minimize MAE on training seasons (tests how much of boosting's MAE edge is median-vs-mean)")
+def _(train, test):
+    tr = _rows(train)
+    base_tr, base_te = _shrink(train, tr, "ewm4", prior_col="prev_ppg"), _shrink(train, test, "ewm4", prior_col="prev_ppg")
+    out = pd.Series(base_te, index=test.index)
+    for pos in POSITIONS:
+        m = (tr["position"] == pos).to_numpy()
+        grid = np.linspace(0.6, 1.2, 61)
+        c = grid[np.argmin([np.abs(tr["y"].to_numpy()[m] - g * base_tr[m]).mean() for g in grid])]
+        out[test["position"] == pos] *= c
+    return out.to_numpy()
