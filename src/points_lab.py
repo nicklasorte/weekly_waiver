@@ -1,0 +1,338 @@
+"""A lab for testing fantasy-points prediction ideas quickly and honestly.
+
+An *idea* is a function `predict(train, test) -> array` registered with
+`@idea("name", "one-line description")` in src/lab_ideas.py. The lab:
+
+1. builds one player-week frame (data/processed/panel.csv plus history
+   features, the next-game target, and the Vegas implied total for that game),
+2. runs the idea walk-forward: to predict season S it sees only seasons < S,
+3. scores it on the same rows as every other idea, and
+4. appends one row to outputs/experiments/leaderboard.csv.
+
+Target `y` is the player's points (league scoring: half PPR, full PPR for TE) in
+his NEXT appearance in the same season, predicted from everything through the
+current week. Rows are scored only when the player has at least MIN_GAMES games
+so far and a next appearance exists, so missed games are excluded -- this is a
+"how many points when he plays" study, not an availability study.
+
+Add an idea:
+    # src/lab_ideas.py
+    @idea("roll4", "mean of the last 4 games")
+    def _(train, test):
+        return test.groupby(...)...   # any array aligned to test rows
+
+Run:
+    python -m src.points_lab list
+    python -m src.points_lab run roll4 ewm4         # or --all
+    python -m src.points_lab compare roll4 ewm4     # paired bootstrap
+    python -m src.points_lab stability              # how fast each stat stabilizes
+    python -m src.points_lab intervals hgb_all      # 80% interval coverage
+    python -m src.points_lab report                 # leaderboard markdown
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+PANEL = ROOT / "data" / "processed" / "panel.csv"
+GAMES = ROOT / "data" / "raw" / "games.csv"
+CACHE = ROOT / "data" / "processed" / "lab_frame.pkl"
+OUT = ROOT / "outputs" / "experiments"
+BOARD = OUT / "leaderboard.csv"
+PREDS = OUT / "preds"
+
+TEST_SEASONS = (2023, 2024, 2025, 2026)
+MIN_GAMES = 2
+POSITIONS = ("QB", "RB", "WR", "TE")
+USAGE = ["snap", "targets", "carries", "receptions", "tgt_share", "carry_share",
+         "air_yards_share", "wopr_opp"]
+KEY = ["player_id", "season", "week"]
+
+REGISTRY: dict[str, tuple[str, Callable]] = {}
+
+
+def idea(name: str, description: str):
+    def wrap(fn):
+        if name in REGISTRY:
+            raise ValueError(f"idea {name!r} registered twice")
+        REGISTRY[name] = (description, fn)
+        return fn
+    return wrap
+
+
+# --------------------------------------------------------------------------
+# frame
+# --------------------------------------------------------------------------
+
+def add_target(df: pd.DataFrame) -> pd.DataFrame:
+    d = df.sort_values(KEY).copy()
+    g = d.groupby(["player_id", "season"], sort=False)
+    d["y"] = g["pts"].shift(-1)
+    d["y_week"] = g["week"].shift(-1)
+    return d
+
+
+def add_history(df: pd.DataFrame) -> pd.DataFrame:
+    """Backward-looking features through the current week (inclusive)."""
+    d = df.sort_values(KEY).copy()
+    g = d.groupby(["player_id", "season"], sort=False)
+    d["g"] = g.cumcount() + 1
+    d["last"] = d["pts"]
+    d["mean"] = g["pts"].transform(lambda s: s.expanding().mean())
+    d["sd"] = g["pts"].transform(lambda s: s.expanding().std())
+    for w in (3, 5):
+        d[f"roll{w}"] = g["pts"].transform(lambda s, w=w: s.rolling(w, min_periods=1).mean())
+    for hl in (2, 4, 8):
+        d[f"ewm{hl}"] = g["pts"].transform(lambda s, hl=hl: s.ewm(halflife=hl).mean())
+    for c in USAGE:
+        if c in d:
+            d[f"u3_{c}"] = g[c].transform(lambda s: s.rolling(3, min_periods=1).mean())
+            d[f"us_{c}"] = g[c].transform(lambda s: s.expanding().mean())
+    prev = d.groupby(["player_id", "season"])["pts"].agg(prev_ppg="mean", prev_g="size").reset_index()
+    prev["season"] += 1
+    d = d.merge(prev, on=["player_id", "season"], how="left")
+    return d.sort_values(KEY).reset_index(drop=True)
+
+
+def implied_totals(games: pd.DataFrame) -> pd.DataFrame:
+    """Vegas implied points per team-game. nflverse spread_line is home minus away."""
+    g = games[games["game_type"] == "REG"].dropna(subset=["spread_line", "total_line"])
+    home = pd.DataFrame({"season": g["season"], "week": g["week"], "team": g["home_team"],
+                         "implied": (g["total_line"] + g["spread_line"]) / 2})
+    away = pd.DataFrame({"season": g["season"], "week": g["week"], "team": g["away_team"],
+                         "implied": (g["total_line"] - g["spread_line"]) / 2})
+    return pd.concat([home, away], ignore_index=True)
+
+
+def last_complete_week(games: pd.DataFrame, season: int) -> int:
+    from datetime import date
+    rows = games[(games["season"] == season) & (games["game_type"] == "REG")]
+    done = rows.groupby("week")["gameday"].max()
+    done = done[done < date.today().isoformat()]
+    return int(done.index.max()) if len(done) else 0
+
+
+def build_frame(refresh: bool = False) -> pd.DataFrame:
+    if CACHE.exists() and not refresh and CACHE.stat().st_mtime > PANEL.stat().st_mtime:
+        return pd.read_pickle(CACHE)
+    panel = pd.read_csv(PANEL, low_memory=False)
+    games = pd.read_csv(GAMES, low_memory=False)
+    # Drop any week not fully played, so a Thursday-only week can't become a target.
+    cur = int(panel["season"].max())
+    panel = panel[(panel["season"] < cur) | (panel["week"] <= last_complete_week(games, cur))]
+    panel = panel[panel["position"].isin(POSITIONS)]
+    d = add_history(add_target(panel))
+    imp = implied_totals(games).rename(columns={"week": "y_week", "implied": "imp_next"})
+    d = d.merge(imp, on=["season", "y_week", "team"], how="left")
+    team_imp = implied_totals(games).rename(columns={"implied": "imp_now"})
+    d = d.merge(team_imp, on=["season", "week", "team"], how="left")
+    d = d.sort_values(KEY).reset_index(drop=True)
+    d.to_pickle(CACHE)
+    return d
+
+
+def eval_mask(d: pd.DataFrame) -> pd.Series:
+    return d["y"].notna() & (d["g"] >= MIN_GAMES) & d["season"].isin(TEST_SEASONS)
+
+
+# --------------------------------------------------------------------------
+# evaluation
+# --------------------------------------------------------------------------
+
+def walk_forward(frame: pd.DataFrame, fn: Callable, test_seasons=TEST_SEASONS) -> pd.Series:
+    """Predictions for rows in test_seasons; each season sees only earlier seasons."""
+    out = pd.Series(np.nan, index=frame.index)
+    for s in test_seasons:
+        test = frame[frame["season"] == s]
+        if test.empty:
+            continue
+        train = frame[frame["season"] < s]
+        pred = np.asarray(fn(train, test), dtype=float)
+        if len(pred) != len(test):
+            raise ValueError(f"idea returned {len(pred)} predictions for {len(test)} rows")
+        out.loc[test.index] = pred
+    return out
+
+
+def score(d: pd.DataFrame, pred: pd.Series) -> dict:
+    m = eval_mask(d) & pred.notna()
+    y, p = d.loc[m, "y"], pred[m]
+    err = (y - p).abs()
+    res = dict(n=int(m.sum()), mae=err.mean(), rmse=float(np.sqrt(((y - p) ** 2).mean())),
+               r2=1 - ((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+    sub = d.loc[m, ["season", "week", "position"]].assign(y=y, p=p)
+    rho = [g["p"].corr(g["y"], method="spearman") for _, g in sub.groupby(["season", "week", "position"])
+           if len(g) >= 10 and g["p"].nunique() > 1]
+    res["spearman"] = float(np.mean(rho)) if rho else float("nan")
+    for s in TEST_SEASONS:
+        res[f"mae_{s}"] = err[d.loc[m, "season"] == s].mean()
+    for pos in POSITIONS:
+        res[f"mae_{pos}"] = err[d.loc[m, "position"] == pos].mean()
+    return res
+
+
+def _git() -> str:
+    try:
+        return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True).strip()
+    except Exception:
+        return ""
+
+
+def _registry() -> dict:
+    """Ideas register on the importable module, which differs from __main__ under `python -m`."""
+    import src.lab_ideas  # noqa: F401
+    import src.points_lab as lab
+    return lab.REGISTRY
+
+
+def run(names: list[str], d: pd.DataFrame | None = None, save: bool = True) -> pd.DataFrame:
+    REGISTRY = _registry()
+    d = build_frame() if d is None else d
+    rows = []
+    PREDS.mkdir(parents=True, exist_ok=True)
+    for n in names:
+        desc, fn = REGISTRY[n]
+        pred = walk_forward(d, fn)
+        r = dict(idea=n, description=desc, **score(d, pred), git=_git(),
+                 run_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"))
+        rows.append(r)
+        pd.DataFrame({"player_id": d["player_id"], "season": d["season"], "week": d["week"], "pred": pred}) \
+            .dropna().to_csv(PREDS / f"{n}.csv.gz", index=False)
+        print(f"{n:24s} MAE {r['mae']:.3f}  RMSE {r['rmse']:.3f}  rank-corr {r['spearman']:.3f}  (n={r['n']})")
+    df = pd.DataFrame(rows)
+    if save:
+        OUT.mkdir(parents=True, exist_ok=True)
+        old = pd.read_csv(BOARD) if BOARD.exists() else pd.DataFrame()
+        old = old[~old.get("idea", pd.Series(dtype=str)).isin(names)] if len(old) else old
+        pd.concat([old, df], ignore_index=True).sort_values("mae").to_csv(BOARD, index=False)
+    return df
+
+
+def _load_pred(d: pd.DataFrame, name: str) -> pd.Series:
+    p = pd.read_csv(PREDS / f"{name}.csv.gz")
+    return d[KEY].merge(p, on=KEY, how="left")["pred"].set_axis(d.index)
+
+
+def compare(a: str, b: str, d: pd.DataFrame | None = None, n_boot: int = 2000, seed: int = 0) -> dict:
+    """Paired MAE difference a - b, bootstrapping whole players (their rows are correlated)."""
+    d = build_frame() if d is None else d
+    pa, pb = _load_pred(d, a), _load_pred(d, b)
+    m = eval_mask(d) & pa.notna() & pb.notna()
+    diff = ((d.loc[m, "y"] - pa[m]).abs() - (d.loc[m, "y"] - pb[m]).abs())
+    by = diff.groupby(d.loc[m, "player_id"]).agg(["sum", "size"])
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(by), (n_boot, len(by)))
+    s, c = by["sum"].to_numpy(), by["size"].to_numpy()
+    boots = s[idx].sum(1) / c[idx].sum(1)
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    seasons = {int(k): float(v) for k, v in diff.groupby(d.loc[m, "season"]).mean().items()}
+    return dict(a=a, b=b, mae_diff=float(diff.mean()), ci_lo=float(lo), ci_hi=float(hi),
+                a_better_seasons=sum(v < 0 for v in seasons.values()), by_season=seasons)
+
+
+# --------------------------------------------------------------------------
+# analyses that are not ideas
+# --------------------------------------------------------------------------
+
+def stability(d: pd.DataFrame | None = None, min_games: int = 12) -> pd.DataFrame:
+    """Split-half reliability of each stat, and games needed for reliability 0.5.
+
+    For each player-season with at least `min_games` games, compare the mean of
+    odd-numbered games with the mean of even-numbered games. The correlation
+    across players is the reliability of a half-season mean; Spearman-Brown turns
+    it into the number of games at which signal equals noise (r = 0.5).
+    """
+    d = build_frame() if d is None else d
+    d = d[d["season"] < max(TEST_SEASONS)].copy()
+    d["half"] = d.groupby(["player_id", "season"]).cumcount() % 2
+    n = d.groupby(["player_id", "season"])["pts"].transform("size")
+    d = d[n >= min_games]
+    rows = []
+    for pos in POSITIONS:
+        for stat in ["pts"] + USAGE:
+            h = d[d["position"] == pos].pivot_table(index=["player_id", "season"], columns="half", values=stat)
+            h = h.dropna()
+            if len(h) < 20:
+                continue
+            r = h[0].corr(h[1])
+            half_n = n[d.index].groupby([d["player_id"], d["season"]]).first().reindex(h.index).mean() / 2
+            k50 = half_n * (1 - r) / r if r > 0 else np.inf  # Spearman-Brown: games for r=0.5
+            rows.append(dict(position=pos, stat=stat, player_seasons=len(h), split_half_r=r, games_to_r50=k50))
+    return pd.DataFrame(rows)
+
+
+def intervals(name: str, d: pd.DataFrame | None = None, level: float = 0.8) -> pd.DataFrame:
+    """Coverage of a `level` interval built from earlier test seasons' residuals, by position."""
+    d = build_frame() if d is None else d
+    p = _load_pred(d, name)
+    m = eval_mask(d) & p.notna()
+    r = (d.loc[m, "y"] - p[m]).rename("r").to_frame().join(d.loc[m, ["season", "position"]])
+    a = (1 - level) / 2
+    rows = []
+    for s in TEST_SEASONS[1:]:
+        past, now = r[r["season"] < s], r[r["season"] == s]
+        for pos in POSITIONS:
+            pr, nr = past[past["position"] == pos]["r"], now[now["position"] == pos]["r"]
+            if pr.empty or nr.empty:
+                continue
+            lo, hi = pr.quantile([a, 1 - a])
+            rows.append(dict(season=s, position=pos, lo=lo, hi=hi, width=hi - lo,
+                             coverage=float(((nr >= lo) & (nr <= hi)).mean()), n=len(nr)))
+    return pd.DataFrame(rows)
+
+
+def report() -> str:
+    b = pd.read_csv(BOARD).sort_values("mae")
+    cols = ["idea", "mae", "rmse", "spearman", "r2"] + [f"mae_{s}" for s in TEST_SEASONS] + [f"mae_{p}" for p in POSITIONS]
+    t = b[cols].copy()
+    for c in cols[1:]:
+        t[c] = t[c].map(lambda v: f"{v:.3f}")
+    lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    lines += ["| " + " | ".join(map(str, r)) + " |" for r in t.itertuples(index=False)]
+    md = "# Points-prediction leaderboard\n\nGenerated by `python -m src.points_lab report`. Lower MAE is better; rank-corr is the mean Spearman correlation within each season, week, and position.\n\n" + "\n".join(lines) + "\n"
+    (OUT / "LEADERBOARD.md").write_text(md)
+    return md
+
+
+def main(argv: list[str] | None = None) -> int:
+    REGISTRY = _registry()
+    ap = argparse.ArgumentParser(description="points-prediction lab")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list")
+    r = sub.add_parser("run"); r.add_argument("ideas", nargs="*"); r.add_argument("--all", action="store_true")
+    c = sub.add_parser("compare"); c.add_argument("a"); c.add_argument("b")
+    sub.add_parser("stability")
+    i = sub.add_parser("intervals"); i.add_argument("idea")
+    sub.add_parser("report")
+    sub.add_parser("refresh")
+    a = ap.parse_args(argv)
+    pd.set_option("display.width", 160)
+    if a.cmd == "list":
+        for k, (desc, _) in REGISTRY.items():
+            print(f"{k:24s} {desc}")
+    elif a.cmd == "run":
+        run(list(REGISTRY) if a.all else a.ideas)
+    elif a.cmd == "compare":
+        print(compare(a.a, a.b))
+    elif a.cmd == "stability":
+        s = stability(); s.to_csv(OUT / "stability.csv", index=False); print(s.round(3).to_string(index=False))
+    elif a.cmd == "intervals":
+        t = intervals(a.idea); t.to_csv(OUT / f"intervals_{a.idea}.csv", index=False); print(t.round(3).to_string(index=False))
+    elif a.cmd == "report":
+        print(report())
+    elif a.cmd == "refresh":
+        build_frame(refresh=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
