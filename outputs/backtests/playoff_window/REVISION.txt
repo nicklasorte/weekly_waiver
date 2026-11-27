@@ -1,0 +1,2 @@
+Backtest run Nov 27, 2026 against nflverse data revision 63bb52f20beed3b3702c067358ee0f07ca79877ccbe0af179eed3f7370c8ceda
+(sha256 over data/raw/MANIFEST.json as fetched that day; the committed MANIFEST.json is left to the scheduled job).
