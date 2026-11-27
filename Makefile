@@ -10,7 +10,7 @@ PY ?= $(VENV)/bin/python
 
 SEASONS ?= 2022 2023 2024 2025 2026
 
-.PHONY: help install data panel models weekly report ledger log-claim test clean check-py
+.PHONY: help install data panel models weekly report ledger log-claim playoffs playoff-backtest test clean check-py
 
 help:
 	@echo "make install   create $(VENV) and install python dependencies into it"
@@ -28,6 +28,8 @@ help:
 	@echo "make ledger    grade logged claims against the naive benchmarks"
 	@echo "               and run the three-arm comparison"
 	@echo "               STRICT_ORDER=1 also drops weeks whose arm ordering is unverified"
+	@echo "make playoffs  rank adds by playoff lineup gain + insurance board: make playoffs SEASON=2026 WEEK=11 AVAILABLE=free_agents.csv"
+	@echo "make playoff-backtest  replay 2022-2025 to pick the playoff projection"
 	@echo "make log-claim log an arm's picks, in rank order, in one command:"
 	@echo "               make log-claim ARM=prompt PLAYERS=\"Rashee Rice, Ty Johnson\""
 	@echo "               SEASON/WEEK default to the schedule; positions to the panel"
@@ -77,6 +79,12 @@ log-claim: check-py
 	$(PY) -m src.log_claim --arm $(ARM) --players "$(PLAYERS)" \
 	  $(if $(SEASON),--season $(SEASON)) $(if $(WEEK),--week $(WEEK)) \
 	  $(if $(WHY),--why "$(WHY)") $(if $(CONTAMINATED),--contaminated)
+
+playoffs: check-py
+	$(PY) -m src.playoffs --season $(SEASON) --week $(WEEK) --weeks $(or $(WEEKS),14 15 16 17) --final-weeks $(or $(FINAL_WEEKS),16 17) $(if $(AVAILABLE),--available $(AVAILABLE)) --insurance
+
+playoff-backtest: check-py
+	$(PY) -m src.playoffs --backtest
 
 test: check-py
 	$(PY) -m unittest discover -s tests

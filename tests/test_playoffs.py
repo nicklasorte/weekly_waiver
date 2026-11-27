@@ -19,6 +19,7 @@ from src.playoffs import (
     best_lineup_points,
     games_by_week,
     lineup_gain,
+    name_key,
     window_actual,
 )
 
@@ -109,6 +110,12 @@ class LineupGainTest(unittest.TestCase):
         cand = pd.Series({"name": "NEWQB", "position": "QB", "team": "AAA", "ppg": 15.0})
         gain, _ = lineup_gain(roster, cand, _games(), 2030, [14, 15])
         self.assertAlmostEqual(gain, 15.0)
+
+
+class NameKeyTest(unittest.TestCase):
+    def test_strips_suffix_and_punctuation(self) -> None:
+        got = list(name_key(["Michael Pittman Jr.", "Kyle Pitts Sr.", "Ja'Marr Chase", "Ted Hurst III"]))
+        self.assertEqual(got, ["michael pittman", "kyle pitts", "jamarr chase", "ted hurst"])
 
 
 class WindowActualTest(unittest.TestCase):

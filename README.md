@@ -18,9 +18,15 @@ src/weekly.py      score the wire pool for one season/week
 src/report.py      write the weekly markdown report
 src/ledger.py      grade past recommendations after the fact
 src/log_claim.py   log a comparison arm's picks in one command
+src/playoffs.py    rank adds by fantasy-playoff lineup gain; insurance board; backtest
+scripts/espn_export.js  export league history to CSV from a signed-in browser
 
 data/raw/          downloaded source files (gitignored, except MANIFEST.json)
 data/processed/    derived panel (gitignored)
+data/history/      committed CSV snapshots: league history (ESPN) and NFL history
+docs/              playoff plan and next-season design
+graphics/          catalog of every league graphic
+playoff_race/      2026 playoff-odds models and charts
 outputs/           backtests, weekly tables, reports, claim ledger
 ```
 
@@ -33,6 +39,8 @@ make panel         # build data/processed/panel.csv
 make models        # fit models/ and regenerate the model card
 make weekly SEASON=2025 WEEK=8    # score one week's wire pool
 make test          # unit tests
+make playoffs SEASON=2026 WEEK=11 AVAILABLE=data/history/league/free_agents_2026_wk12.csv
+make playoff-backtest
 ```
 
 `make install` builds `.venv` and every other target runs out of it, so there
