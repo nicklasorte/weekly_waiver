@@ -290,6 +290,117 @@ def intervals(name: str, d: pd.DataFrame | None = None, level: float = 0.8) -> p
     return pd.DataFrame(rows)
 
 
+Z90 = 1.2815515655446004  # standard normal 90th percentile
+
+
+def sort_quantiles(q: np.ndarray) -> np.ndarray:
+    """Quantile models fit separately can cross; sorting each row restores q10 <= q50 <= q90."""
+    return np.sort(np.asarray(q, dtype=float), axis=1)
+
+
+def two_game_range(q10, q50, q90):
+    """Approximate 10/50/90 of a two-game total from one game's quantiles.
+
+    Treats the games as independent and the per-game spread as normal with
+    sd = (q90 - q10) / (2 * 1.2816). Ignores skew, streaks and same-team stacks,
+    so it is a rough range, not a fitted one.
+    """
+    sd = (np.asarray(q90) - np.asarray(q10)) / (2 * Z90)
+    mid = 2 * np.asarray(q50)
+    half = Z90 * sd * np.sqrt(2)
+    return mid - half, mid, mid + half
+
+
+QUANTILES = (0.1, 0.5, 0.9)
+
+
+def quantile_preds(d: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Walk-forward 10/50/90 quantile boosting, per position, hgb_all_vegas features."""
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    from src.lab_ideas import POINTS_F, PRIOR_F, USAGE_F, VEGAS_F, _rows
+    d = build_frame() if d is None else d
+    feats = POINTS_F + USAGE_F + PRIOR_F + VEGAS_F
+    out = pd.DataFrame(np.nan, index=d.index, columns=[f"q{int(a * 100)}" for a in QUANTILES])
+    for s in TEST_SEASONS:
+        test = d[d["season"] == s]
+        tr = _rows(d[d["season"] < s])
+        for pos in POSITIONS:
+            a, b = tr[tr["position"] == pos], test[test["position"] == pos]
+            if a.empty or b.empty:
+                continue
+            f = [c for c in feats if a[c].notna().any()]
+            cols = []
+            for al in QUANTILES:
+                m = HistGradientBoostingRegressor(loss="quantile", quantile=al, max_depth=3, max_iter=300,
+                                                  learning_rate=0.05, min_samples_leaf=40, random_state=0)
+                m.fit(a[f], a["y"])
+                cols.append(m.predict(b[f]))
+            out.loc[b.index] = sort_quantiles(np.column_stack(cols))
+    res = pd.concat([d[KEY + ["position"]], out], axis=1).dropna(subset=["q50"])
+    PREDS.mkdir(parents=True, exist_ok=True)
+    res.to_csv(PREDS / "quantiles.csv.gz", index=False)
+    return res
+
+
+def quantile_eval(d: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Registered rule Q1: quantile intervals against residual intervals, 2024-2026, by position."""
+    d = build_frame() if d is None else d
+    q = pd.read_csv(PREDS / "quantiles.csv.gz")
+    m = eval_mask(d)
+    e = d.loc[m, KEY + ["position", "y"]].merge(q.drop(columns="position"), on=KEY, how="inner")
+    e = e[e["season"] >= TEST_SEASONS[1]]
+    resid = intervals("hgb_all_vegas", d)
+    p = _load_pred(d, "hgb_all_vegas")
+    rows = []
+    for pos in POSITIONS:
+        g = e[e["position"] == pos]
+        cov = float(((g["y"] >= g["q10"]) & (g["y"] <= g["q90"])).mean())
+        width = float((g["q90"] - g["q10"]).mean())
+        pin = {a: float(np.mean(np.maximum(a * (g["y"] - g[f"q{int(a*100)}"]), (a - 1) * (g["y"] - g[f"q{int(a*100)}"])))) for a in QUANTILES}
+        r = resid[resid["position"] == pos]
+        rows.append(dict(position=pos, n=len(g), quantile_coverage=cov, quantile_width=width,
+                         residual_coverage=float((r["coverage"] * r["n"]).sum() / r["n"].sum()),
+                         residual_width=float((r["width"] * r["n"]).sum() / r["n"].sum()),
+                         pinball_q10=pin[0.1], pinball_q50=pin[0.5], pinball_q90=pin[0.9]))
+    t = pd.DataFrame(rows)
+    ok_cov = t["quantile_coverage"].between(0.77, 0.83).all()
+    narrower = int((t["quantile_width"] <= t["residual_width"]).sum())
+    t.attrs["decision"] = ("adopt quantile intervals" if ok_cov and narrower >= 3 else
+                           "keep residual intervals (quantile coverage out of range)" if not ok_cov else
+                           "keep residual intervals (quantiles wider at 2+ positions)")
+    return t
+
+
+def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8) -> pd.DataFrame:
+    """Next-game and approximate two-game 10/50/90 for each rostered skill player.
+
+    Uses the method rule Q1 selected (Nov 27, 2026): the hgb_all_vegas median
+    projection plus the position's error quantiles from earlier test seasons.
+    The quantile-boosting intervals failed coverage at QB and TE and are not used.
+    """
+    from src.playoffs import load_roster, name_key
+    d = build_frame()
+    p = _load_pred(d, "hgb_all_vegas")
+    m = eval_mask(d) & p.notna() & (d["season"] < season)
+    resid = (d.loc[m, "y"] - p[m]).groupby(d.loc[m, "position"])
+    a = (1 - level) / 2
+    lo_q, hi_q = resid.quantile(a), resid.quantile(1 - a)
+    # A player who sat out `week` (bye, injury) uses his latest game before it.
+    now = d[(d["season"] == season) & (d["week"] <= week)].assign(q50=p).dropna(subset=["q50"])
+    now = now.sort_values("week").groupby("player_id").tail(1)
+    now = now[["player_display_name", "position", "team", "week", "q50"]].rename(columns={"week": "as_of_week"}).copy()
+    now["q10"] = now["q50"] + now["position"].map(lo_q)
+    now["q90"] = now["q50"] + now["position"].map(hi_q)
+    now["key"] = name_key(now["player_display_name"]).to_numpy()
+    r = load_roster(roster_path)
+    r["key"] = name_key(r["name"]).to_numpy()
+    t = r.merge(now.drop(columns="position"), on="key", how="left")
+    lo, mid, hi = two_game_range(t["q10"], t["q50"], t["q90"])
+    t = t.assign(two_game_q10=lo, two_game_q50=mid, two_game_q90=hi)
+    cols = ["name", "position", "team", "as_of_week", "q10", "q50", "q90", "two_game_q10", "two_game_q50", "two_game_q90"]
+    return t[cols].sort_values(["position", "q50"], ascending=[True, False]).round(1)
+
+
 def report() -> str:
     b = pd.read_csv(BOARD).sort_values("mae")
     cols = ["idea", "mae", "rmse", "spearman", "r2"] + [f"mae_{s}" for s in TEST_SEASONS] + [f"mae_{p}" for p in POSITIONS]
@@ -314,6 +425,9 @@ def main(argv: list[str] | None = None) -> int:
     i = sub.add_parser("intervals"); i.add_argument("idea")
     sub.add_parser("report")
     sub.add_parser("refresh")
+    sub.add_parser("quantiles")
+    rg = sub.add_parser("ranges"); rg.add_argument("--season", type=int, required=True); rg.add_argument("--week", type=int, required=True)
+    rg.add_argument("--roster", default=str(ROOT / "data" / "roster.yaml"))
     a = ap.parse_args(argv)
     pd.set_option("display.width", 160)
     if a.cmd == "list":
@@ -331,6 +445,14 @@ def main(argv: list[str] | None = None) -> int:
         print(report())
     elif a.cmd == "refresh":
         build_frame(refresh=True)
+    elif a.cmd == "quantiles":
+        quantile_preds()
+        t = quantile_eval(); t.to_csv(OUT / "quantile_eval.csv", index=False)
+        print(t.round(3).to_string(index=False)); print("Q1:", t.attrs["decision"])
+    elif a.cmd == "ranges":
+        t = ranges(a.season, a.week, a.roster)
+        dst = ROOT / "outputs" / "playoffs" / str(a.season); dst.mkdir(parents=True, exist_ok=True)
+        t.to_csv(dst / f"roster_ranges_wk{a.week:02d}.csv", index=False); print(t.to_string(index=False))
     return 0
 
 

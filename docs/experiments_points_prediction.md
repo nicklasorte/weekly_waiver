@@ -184,3 +184,45 @@ All three pass R3 (0.77–0.83). The 80% range is wide: roughly −9 to +11 poin
 - **Method:** gradient boosting with quantile loss at 0.1, 0.5, and 0.9, per position, with the same features and walk-forward split as `hgb_all_vegas` (`src/lab_ideas.py:86–89`, `:117`). Crossed quantiles are sorted.
 - **Rule Q1:** use the quantile intervals instead of the error-based intervals (built from past-season residuals around `hgb_all_vegas`) if their 10–90 coverage, pooled over 2024–2026, is between 0.77 and 0.83 at all four positions, and their mean width is no wider at 3 or more of 4 positions. If coverage fails at any position, keep the error-based intervals. If coverage passes but they're wider at 2 or more positions, keep the error-based intervals and report both.
 - **Use:** a roster range table (`python -m src.points_lab ranges`) gives each rostered player's next-game 10/50/90 and an approximate two-week playoff range. The two-week range treats the two games as independent and roughly normal, so it ignores streaks and stacks. That's an approximation, labeled as one in the output.
+
+## Round 2 results (added after the runs)
+
+### P1: the points model doesn't improve the playoff pickup scorer
+
+Playoff-window backtest, 2023–2025, decision Weeks 10–13, top 3 free agents per position scored on actual NFL Weeks 14–17 (`outputs/backtests/playoff_window/seasons_2023_2024_2025_vs_shrunk_ppg/summary.csv`):
+
+| Projection | Actual points per pick per week | Against `shrunk_ppg` | 95% interval | Clusters better (of 12) |
+|---|---:|---:|---|---:|
+| `recent4_ppg` | 6.833 | +0.059 | −0.593 to +0.643 | 6 |
+| `shrunk_ppg` (current default) | 6.774 | 0 | — | — |
+| `season_ppg` | 6.730 | −0.044 | −0.272 to +0.203 | 3 |
+| `model_ppg` (`hgb_all_vegas`) | 6.569 | −0.205 | −0.708 to +0.245 | 6 |
+| `last_week` | 6.017 | −0.757 | −2.042 to +0.356 | 5 |
+
+**Decision under P1: keep `shrunk_ppg` as the default.** The model's difference is negative and its interval crosses zero. `--method model_ppg` stays available.
+
+**Why the best next-game model doesn't transfer (diagnosed, not proven):**
+- **It was fit on every player.** Its gains come mostly from established players, where usage and Vegas separate starters. The wire pool is fringe players, where that signal is thin.
+- **It predicts one game, not four.** Over a four-week window, a stable season-long average holds up as well as a sharper one-week read.
+- **It isn't overfit to the backtest.** The original 2022–2025 backtest numbers for every other method are unchanged to the last digit after adding it (regression check).
+
+### Q1: quantile boosting fails coverage; error-based intervals stay
+
+10–90 coverage pooled over 2024–2026 (`outputs/experiments/quantile_eval.csv`):
+
+| Position | Quantile coverage | Quantile width | Error-based coverage | Error-based width |
+|---|---:|---:|---:|---:|
+| QB | 0.702 | 16.6 | 0.789 | 19.8 |
+| RB | 0.769 | 11.9 | 0.794 | 13.7 |
+| WR | 0.793 | 11.1 | 0.787 | 12.4 |
+| TE | 0.869 | 11.7 | 0.790 | 11.8 |
+
+**Decision under Q1: keep the error-based intervals.** Quantile coverage is out of the 0.77–0.83 range at QB (too narrow), RB (just under), and TE (too wide). The quantile model is narrower at every position, but it buys that by under-covering, which is the failure the rule exists to catch. I didn't retune it after seeing this, since that would need a new registration. A per-position calibration step (conformalized quantiles) is the natural next test.
+
+### Roster ranges (built on the selected method)
+
+`python -m src.points_lab ranges --season 2026 --week 11` writes `outputs/playoffs/2026/roster_ranges_wk11.csv`. Each rostered player gets a next-game median from `hgb_all_vegas`, an 80% range from earlier seasons' errors at his position, and an approximate two-game range. Players who sat out Week 11 use their latest game (Walker Week 9; Pitts and Golden Week 10).
+
+Two things to read into it carefully:
+- **Ranges are asymmetric.** An RB's range runs about 5 points below his median and 9 above, because big games are more likely than equally bad ones.
+- **Teammates aren't adjusted for each other.** Walker's 18.1 comes from games when he played, and Emmett Johnson's 14.4 from games when Walker didn't. They can't both be right in the same week.

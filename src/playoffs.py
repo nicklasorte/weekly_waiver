@@ -46,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PANEL_PATH = ROOT / "data" / "processed" / "panel.csv"
 GAMES_PATH = ROOT / "data" / "raw" / "games.csv"
 OUT_DIR = ROOT / "outputs" / "playoffs"
+MODEL_PREDS = ROOT / "outputs" / "experiments" / "preds" / "hgb_all_vegas.csv.gz"
 
 SUFFIX = r"\s+(jr|sr|ii|iii|iv|v)$"
 
@@ -180,6 +181,24 @@ def add_projections(rates: pd.DataFrame, pool_ids, window_games: pd.Series) -> p
     return r
 
 
+def attach_model(rates: pd.DataFrame, preds: pd.DataFrame, season: int, week: int) -> pd.DataFrame:
+    """Add `model_ppg`: the points lab's walk-forward next-game prediction made after `week`.
+
+    Players without a prediction keep their shrunk average, so the column is never empty.
+    """
+    r = rates.copy()
+    p = preds[(preds["season"] == season) & (preds["week"] == week)].drop_duplicates("player_id")
+    r["model_ppg"] = r.index.map(p.set_index("player_id")["pred"])
+    r["model_ppg"] = r["model_ppg"].fillna(r["shrunk_ppg"])
+    if "window_games" in r:
+        r["model_ppg_x_games"] = r["model_ppg"] * r["window_games"]
+    return r
+
+
+def load_model_preds(path: Path = MODEL_PREDS) -> pd.DataFrame | None:
+    return pd.read_csv(path) if Path(path).exists() else None
+
+
 METHODS = (
     "last_week",
     "season_ppg",
@@ -189,6 +208,8 @@ METHODS = (
     "season_ppg_x_games",
     "recent4_ppg_x_games",
     "shrunk_ppg_x_games",
+    "model_ppg",
+    "model_ppg_x_games",
 )
 BASELINE = "last_week"  # the repo's naive benchmark
 
@@ -197,10 +218,13 @@ BASELINE = "last_week"  # the repo's naive benchmark
 # backtest
 # --------------------------------------------------------------------------
 
-def backtest(panel: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
-    """One row per (season, decision week, position, method): top-k actual window points."""
+def backtest(panel: pd.DataFrame, games: pd.DataFrame, seasons=BT_SEASONS, preds: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per (season, decision week, position, method): top-k actual window points.
+
+    model_ppg rows appear only when `preds` (the points lab's predictions) covers the season.
+    """
     rows = []
-    for season in BT_SEASONS:
+    for season in seasons:
         actual = window_actual(panel, season, BT_WINDOW)
         gbw = games_by_week(games, season, BT_WINDOW)
         wg = pd.Series({t: sum(gbw.get((t, w), 0) for w in BT_WINDOW) for t, _ in gbw})
@@ -208,6 +232,9 @@ def backtest(panel: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
             wk = panel[(panel["season"] == season) & (panel["week"] == dw) & panel["on_wire"] & panel["snap"].notna()]
             pool = wk[wk["position"].isin(SKILL)]["player_id"].unique()
             rates = add_projections(player_rates(panel, season, dw), pool, wg)
+            have_model = preds is not None and ((preds["season"] == season) & (preds["week"] == dw)).any()
+            if have_model:
+                rates = attach_model(rates, preds, season, dw)
             rates = rates.loc[rates.index.isin(pool)]
             rates["actual"] = actual.reindex(rates.index).fillna(0.0)
             for pos, grp in rates.groupby("position"):
@@ -215,6 +242,8 @@ def backtest(panel: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
                     continue
                 best = grp["actual"].nlargest(BT_TOP_K).sum()
                 for m in METHODS:
+                    if m not in grp:
+                        continue
                     top = grp.sort_values([m, "season_ppg"], ascending=False).head(BT_TOP_K)
                     rho = grp[m].rank().corr(grp["actual"].rank())
                     rows.append(
@@ -225,7 +254,7 @@ def backtest(panel: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def summarize(bt: pd.DataFrame, n_boot: int = 4000, seed: int = 0) -> pd.DataFrame:
+def summarize(bt: pd.DataFrame, n_boot: int = 4000, seed: int = 0, baseline: str = BASELINE) -> pd.DataFrame:
     """Each method against the naive baseline, with a cluster bootstrap over seasons x positions.
 
     Decision weeks inside one season share the same outcome window, so they are
@@ -235,12 +264,12 @@ def summarize(bt: pd.DataFrame, n_boot: int = 4000, seed: int = 0) -> pd.DataFra
     rng = np.random.default_rng(seed)
     wide = bt.pivot_table(index=["season", "position", "decision_week"], columns="method", values="topk_actual")
     clusters = wide.groupby(level=["season", "position"])
-    keys = list(clusters.groups)
     out = []
-    for m in METHODS:
-        diff = (wide[m] - wide[BASELINE]) / BT_TOP_K / len(BT_WINDOW)  # points per pick per week
-        per = diff.groupby(level=["season", "position"]).mean()
-        boots = [per.loc[[keys[i] for i in rng.integers(0, len(keys), len(keys))]].mean() for _ in range(n_boot)]
+    for m in [m for m in METHODS if m in wide]:
+        diff = (wide[m] - wide[baseline]) / BT_TOP_K / len(BT_WINDOW)  # points per pick per week
+        per = diff.groupby(level=["season", "position"]).mean().dropna()
+        keys = list(per.index)
+        boots = [per.iloc[rng.integers(0, len(keys), len(keys))].mean() for _ in range(n_boot)]
         lo, hi = np.percentile(boots, [2.5, 97.5])
         sub = bt[bt["method"] == m]
         out.append(
@@ -248,7 +277,8 @@ def summarize(bt: pd.DataFrame, n_boot: int = 4000, seed: int = 0) -> pd.DataFra
                  topk_pts_per_pick_week=sub["topk_actual"].mean() / BT_TOP_K / len(BT_WINDOW),
                  share_of_oracle=sub["topk_actual"].sum() / sub["oracle"].sum(),
                  spearman=sub["spearman"].mean(),
-                 vs_baseline=per.mean(), ci_lo=lo, ci_hi=hi)
+                 vs_baseline=per.mean(), ci_lo=lo, ci_hi=hi, clusters=len(keys),
+                 better_clusters=int((per > 0).sum()))
         )
     return pd.DataFrame(out).sort_values("vs_baseline", ascending=False)
 
@@ -300,6 +330,11 @@ def score_current(
     wk = panel[(panel["season"] == season) & (panel["week"] == week)]
     pool_ids = wk[wk["on_wire"] & wk["position"].isin(SKILL)]["player_id"].unique()
     rates_all = add_projections(rates_all, pool_ids, wg)
+    if method.startswith("model"):
+        preds = load_model_preds()
+        if preds is None:
+            raise SystemExit(f"{MODEL_PREDS} not found -- run `python -m src.points_lab run hgb_all_vegas`")
+        rates_all = attach_model(rates_all, preds, season, week)
     per_game = method.replace("_x_games", "")
 
     rates_all["key"] = name_key(rates_all["name"]).to_numpy()
@@ -405,6 +440,8 @@ def _load():
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--backtest", action="store_true")
+    ap.add_argument("--backtest-seasons", type=int, nargs="+", default=list(BT_SEASONS))
+    ap.add_argument("--baseline", default=BASELINE)
     ap.add_argument("--season", type=int)
     ap.add_argument("--week", type=int, help="last completed NFL week")
     ap.add_argument("--weeks", type=int, nargs="+", default=list(BT_WINDOW), help="fantasy playoff NFL weeks")
@@ -418,9 +455,11 @@ def main(argv: list[str] | None = None) -> int:
     panel, games = _load()
 
     if args.backtest:
-        bt = backtest(panel, games)
-        sm = summarize(bt)
+        bt = backtest(panel, games, args.backtest_seasons, load_model_preds())
+        sm = summarize(bt, baseline=args.baseline)
         d = ROOT / "outputs" / "backtests" / "playoff_window"
+        if tuple(args.backtest_seasons) != BT_SEASONS or args.baseline != BASELINE:
+            d = d / f"seasons_{'_'.join(map(str, args.backtest_seasons))}_vs_{args.baseline}"
         d.mkdir(parents=True, exist_ok=True)
         bt.to_csv(d / "cells.csv", index=False)
         sm.to_csv(d / "summary.csv", index=False)
