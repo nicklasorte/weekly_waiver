@@ -168,3 +168,19 @@ All three pass R3 (0.77–0.83). The 80% range is wide: roughly −9 to +11 poin
 3. Recency of role change: weight games after a snap-share jump more heavily (CUSUM is already in the panel).
 4. Same-team correlation: estimate how much QB-WR stacks widen a lineup's range, which matters for two-week playoff totals.
 5. Feed `hgb_all_vegas` into `src/playoffs.py` as its projection and rerun the playoff backtest.
+
+---
+
+## Round 2 plan (registered Nov 27, 2026, before the runs)
+
+### P: does the points model help the playoff pickup scorer?
+
+- **Change:** `src/playoffs.py` gets a projection `model_ppg`: the lab's walk-forward `hgb_all_vegas` prediction for the player's next game, made with data through the decision week (`outputs/experiments/preds/hgb_all_vegas.csv.gz`, written at `src/points_lab.py:208`). A player with no prediction falls back to `shrunk_ppg`. The backtest loops over `METHODS` (`src/playoffs.py:183`, `:217`) and builds projections in `add_projections` (`:210`).
+- **Population:** lab predictions start in 2023 (2022 is training only), so the comparison uses the 2023–2025 seasons: decision Weeks 10–13, top 3 free agents per position, scored on actual NFL Weeks 14–17. That's 12 season-by-position clusters.
+- **Rule P1:** switch the scorer's default from `shrunk_ppg` to `model_ppg` only if `model_ppg − shrunk_ppg`, in actual points per pick per week, is above zero and its 95% cluster-bootstrap interval lies entirely above zero. Otherwise keep `shrunk_ppg` as the default and offer `--method model_ppg` as an option. With 12 clusters the interval will be wide, and "not shown" is the expected outcome unless the effect is large.
+
+### Q: 10/50/90 quantile projections
+
+- **Method:** gradient boosting with quantile loss at 0.1, 0.5, and 0.9, per position, with the same features and walk-forward split as `hgb_all_vegas` (`src/lab_ideas.py:86–89`, `:117`). Crossed quantiles are sorted.
+- **Rule Q1:** use the quantile intervals instead of the error-based intervals (built from past-season residuals around `hgb_all_vegas`) if their 10–90 coverage, pooled over 2024–2026, is between 0.77 and 0.83 at all four positions, and their mean width is no wider at 3 or more of 4 positions. If coverage fails at any position, keep the error-based intervals. If coverage passes but they're wider at 2 or more positions, keep the error-based intervals and report both.
+- **Use:** a roster range table (`python -m src.points_lab ranges`) gives each rostered player's next-game 10/50/90 and an approximate two-week playoff range. The two-week range treats the two games as independent and roughly normal, so it ignores streaks and stacks. That's an approximation, labeled as one in the output.

@@ -18,6 +18,7 @@ from src.playoffs import (
     SLOTS,
     best_lineup_points,
     games_by_week,
+    attach_model,
     lineup_gain,
     name_key,
     window_actual,
@@ -116,6 +117,16 @@ class NameKeyTest(unittest.TestCase):
     def test_strips_suffix_and_punctuation(self) -> None:
         got = list(name_key(["Michael Pittman Jr.", "Kyle Pitts Sr.", "Ja'Marr Chase", "Ted Hurst III"]))
         self.assertEqual(got, ["michael pittman", "kyle pitts", "jamarr chase", "ted hurst"])
+
+
+class AttachModelTest(unittest.TestCase):
+    def test_maps_by_week_and_falls_back(self) -> None:
+        rates = pd.DataFrame({"shrunk_ppg": [5.0, 6.0]}, index=pd.Index(["a", "b"], name="player_id"))
+        preds = pd.DataFrame({"player_id": ["a", "a", "b"], "season": [2030, 2030, 2031],
+                              "week": [10, 11, 10], "pred": [9.0, 99.0, 7.0]})
+        out = attach_model(rates, preds, 2030, 10)
+        self.assertAlmostEqual(out.loc["a", "model_ppg"], 9.0)
+        self.assertAlmostEqual(out.loc["b", "model_ppg"], 6.0)  # no 2030 week 10 prediction
 
 
 class WindowActualTest(unittest.TestCase):

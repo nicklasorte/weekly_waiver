@@ -15,6 +15,8 @@ import pandas as pd
 from src.points_lab import (
     add_history,
     add_target,
+    sort_quantiles,
+    two_game_range,
     implied_totals,
     walk_forward,
 )
@@ -97,6 +99,19 @@ class WalkForwardTest(unittest.TestCase):
         for tr, te in seen:
             self.assertLess(max(tr), min(te))
         self.assertEqual(int(pred.notna().sum()), 9)  # 2022 rows are never predicted
+
+
+class QuantileHelpersTest(unittest.TestCase):
+    def test_sort_fixes_crossing(self) -> None:
+        q = sort_quantiles(np.array([[5.0, 3.0, 9.0], [1.0, 2.0, 0.5]]))
+        np.testing.assert_allclose(q, [[3.0, 5.0, 9.0], [0.5, 1.0, 2.0]])
+
+    def test_two_game_range(self) -> None:
+        # q10 = 2, q50 = 10, q90 = 18 -> sd = 16 / 2.5631; two games: median 20, sd * sqrt(2)
+        lo, mid, hi = two_game_range(2.0, 10.0, 18.0)
+        self.assertAlmostEqual(mid, 20.0)
+        self.assertAlmostEqual(hi - mid, 8.0 * np.sqrt(2), places=6)
+        self.assertAlmostEqual(mid - lo, 8.0 * np.sqrt(2), places=6)
 
 
 if __name__ == "__main__":
