@@ -1,0 +1,103 @@
+"""Tests for the points-prediction lab (src/points_lab.py).
+
+The lab exists to make bad ideas fail fast, so the one thing it must never do is
+let an idea see the future. These tests pin the three places that could leak:
+the target, the history features, and the walk-forward split.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from src.points_lab import (
+    add_history,
+    add_target,
+    implied_totals,
+    walk_forward,
+)
+
+
+def _toy() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "player_id": ["a"] * 4 + ["a"] + ["b"] * 2,
+            "player_display_name": ["A"] * 5 + ["B"] * 2,
+            "position": ["WR"] * 7,
+            "team": ["XXX"] * 7,
+            "season": [2030, 2030, 2030, 2030, 2031, 2030, 2030],
+            "week": [1, 2, 4, 5, 1, 1, 2],
+            "pts": [10.0, 20.0, 30.0, 40.0, 5.0, 1.0, 2.0],
+            "snap": [0.5] * 7,
+            "targets": [5] * 7,
+            "carries": [0] * 7,
+            "receptions": [3] * 7,
+            "tgt_share": [0.2] * 7,
+            "carry_share": [0.0] * 7,
+            "air_yards_share": [0.2] * 7,
+            "wopr_opp": [5.0] * 7,
+        }
+    )
+
+
+class TargetTest(unittest.TestCase):
+    def test_next_appearance_same_season(self) -> None:
+        d = add_target(_toy()).set_index(["player_id", "season", "week"])
+        self.assertEqual(d.loc[("a", 2030, 1), "y"], 20.0)
+        self.assertEqual(d.loc[("a", 2030, 2), "y"], 30.0)  # skips the missing week 3
+        self.assertEqual(d.loc[("a", 2030, 2), "y_week"], 4)
+        self.assertTrue(np.isnan(d.loc[("a", 2030, 5), "y"]))  # never crosses seasons
+        self.assertEqual(d.loc[("b", 2030, 1), "y"], 2.0)
+
+
+class HistoryTest(unittest.TestCase):
+    def test_values(self) -> None:
+        d = add_history(_toy()).set_index(["player_id", "season", "week"])
+        self.assertEqual(d.loc[("a", 2030, 4), "g"], 3)
+        self.assertAlmostEqual(d.loc[("a", 2030, 4), "mean"], 20.0)
+        self.assertAlmostEqual(d.loc[("a", 2030, 5), "roll3"], 30.0)
+        self.assertAlmostEqual(d.loc[("a", 2030, 5), "last"], 40.0)
+        # prior-season average is the whole 2030 season, available in 2031
+        self.assertAlmostEqual(d.loc[("a", 2031, 1), "prev_ppg"], 25.0)
+        self.assertTrue(np.isnan(d.loc[("a", 2030, 1), "prev_ppg"]))
+
+    def test_no_future_leak(self) -> None:
+        base = add_history(_toy())
+        bumped = _toy()
+        bumped.loc[3, "pts"] = 999.0  # player a, 2030 week 5
+        after = add_history(bumped)
+        cols = [c for c in base.columns if c not in ("pts",)]
+        early = (base["season"] == 2030) & (base["week"] < 5)
+        pd.testing.assert_frame_equal(base.loc[early, cols], after.loc[early, cols])
+
+
+class ImpliedTest(unittest.TestCase):
+    def test_home_away_split(self) -> None:
+        games = pd.DataFrame(
+            {"season": [2030], "week": [1], "game_type": ["REG"], "home_team": ["HHH"],
+             "away_team": ["AAA"], "spread_line": [3.0], "total_line": [45.0]}
+        )
+        it = implied_totals(games).set_index(["season", "week", "team"])["implied"]
+        self.assertAlmostEqual(it[(2030, 1, "HHH")], 24.0)
+        self.assertAlmostEqual(it[(2030, 1, "AAA")], 21.0)
+
+
+class WalkForwardTest(unittest.TestCase):
+    def test_train_strictly_before_test(self) -> None:
+        frame = pd.DataFrame({"season": [2022, 2023, 2024, 2025] * 3, "y": np.arange(12.0)})
+        seen = []
+
+        def spy(train, test):
+            seen.append((set(train["season"]), set(test["season"])))
+            return np.zeros(len(test))
+
+        pred = walk_forward(frame, spy, test_seasons=(2023, 2024, 2025))
+        for tr, te in seen:
+            self.assertLess(max(tr), min(te))
+        self.assertEqual(int(pred.notna().sum()), 9)  # 2022 rows are never predicted
+
+
+if __name__ == "__main__":
+    unittest.main()
