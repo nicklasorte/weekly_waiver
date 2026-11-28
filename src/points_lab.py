@@ -397,11 +397,19 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8) 
     now["q10"] = now["q50"] + now["position"].map(lo_q)
     now["q90"] = now["q50"] + now["position"].map(hi_q)
     now["key"] = name_key(now["player_display_name"]).to_numpy()
+    # Two-game range: empirical two-game errors from earlier seasons (round-3 E5b,
+    # which passed coverage in 2024-2026 and 2014-2022; the normal approximation
+    # two_game_range() under-covered at RB and WR in both).
+    from src.round3 import two_ahead
+    y2 = two_ahead(d).reindex(d.index)
+    m2 = m & y2.notna()
+    r2 = (y2[m2] - 2 * p[m2]).groupby(d.loc[m2, "position"])
+    lo2, hi2 = r2.quantile(a), r2.quantile(1 - a)
     r = load_roster(roster_path)
     r["key"] = name_key(r["name"]).to_numpy()
     t = r.merge(now.drop(columns="position"), on="key", how="left")
-    lo, mid, hi = two_game_range(t["q10"], t["q50"], t["q90"])
-    t = t.assign(two_game_q10=lo, two_game_q50=mid, two_game_q90=hi)
+    t = t.assign(two_game_q10=2 * t["q50"] + t["position"].map(lo2), two_game_q50=2 * t["q50"],
+                 two_game_q90=2 * t["q50"] + t["position"].map(hi2))
     cols = ["name", "position", "team", "as_of_week", "q10", "q50", "q90", "two_game_q10", "two_game_q50", "two_game_q90"]
     return t[cols].sort_values(["position", "q50"], ascending=[True, False]).round(1)
 

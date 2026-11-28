@@ -1,0 +1,34 @@
+{
+ "pooled": [
+  {
+   "position": "QB",
+   "cqr_coverage": 0.8260519967837041,
+   "cqr_width": 20.58635409450945,
+   "resid_coverage": 0.7995175556151166,
+   "resid_width": 19.744360341270234
+  },
+  {
+   "position": "RB",
+   "cqr_coverage": 0.8163089202890734,
+   "cqr_width": 13.644051659789492,
+   "resid_coverage": 0.7944126847157804,
+   "resid_width": 14.227021413288318
+  },
+  {
+   "position": "WR",
+   "cqr_coverage": 0.8236794924837954,
+   "cqr_width": 12.672089216912381,
+   "resid_coverage": 0.7954075299958626,
+   "resid_width": 13.44789613954055
+  },
+  {
+   "position": "TE",
+   "cqr_coverage": 0.874562508749825,
+   "cqr_width": 12.137660165634006,
+   "resid_coverage": 0.8209435811283774,
+   "resid_width": 12.64647197748587
+  }
+ ],
+ "narrower_positions": 3,
+ "decision": "keep error-based intervals (coverage out of range)"
+}

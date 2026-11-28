@@ -96,3 +96,115 @@ The 2023–2026 results were computed first; this section was written after seei
   - E4, E5, E6.
 - **Can't replicate:** E1 and E7, because this league's ESPN history starts in 2023.
 - **How results combine:** a 2023–2026 decision stands only if the replication agrees in direction. If the replication fails the rule where 2023–2026 passed, or the reverse, the finding is reported as not replicated and the repo default doesn't change on its strength.
+
+
+---
+
+## Results (added after the runs)
+
+2023–2026 runs and the 2014–2022 replication, Nov 27, 2026. Raw outputs: `outputs/experiments/round3/*.json` and `outputs/experiments/replication_2014_2022/`. Every number below is read from those files.
+
+**Data note:** after registration, the injury file was extended to `data/history/nfl/injuries_2013_2026.csv` for the replication. The 2023–2026 results were rerun afterward and came out byte-identical.
+
+**Replication threshold:** "at least 3 of 4 seasons" (75%) becomes at least 7 of 9 seasons for 2014–2022, or 6 of 8 for E3's 2015–2022.
+
+### Summary
+
+| Exp. | Question | 2023–2026 | 2014–2022 | Decision |
+|---|---|---|---|---|
+| E1 | Beat ESPN's projection? | Model alone: no (worse by 0.10). Average of model and ESPN: yes (-0.06, 4 of 4) | Not testable | Use the average for point estimates |
+| E2 | Does chance-he-plays help? | Yes (-0.25 MAE, 4 of 4) | Yes (-0.23, 9 of 9) | **Adopt**: replicated |
+| E3 | Wire model for playoff pickups? | No (+0.05, interval crosses 0) | No (+0.57, interval -0.12 to +1.28) | Keep `shrunk_ppg` |
+| E4 | Calibrated 10/50/90? | Fails coverage (QB, TE) | Fails coverage (TE) | Keep error-based intervals |
+| E5 | Two-week range holds? | Normal approximation fails; empirical passes | Same | **Switch to empirical** (done in `ranges`) |
+| E6 | RB backup when starter reported out? | Helps on 139 rows | Helps on 354 rows | **Helps**: replicated, small |
+| E7 | Better lineups than ESPN? | Model: no (-2.11 pts per week). Average: no (-0.24) | Not testable | ESPN stays the lineup default |
+### E1: our model against ESPN
+
+7,155 rostered player-weeks in this league where the player played (2023: 1984, 2024: 2001, 2025: 1959, 2026: 1211).
+
+| Forecast | MAE | RMSE | Rank corr |
+|---|---:|---:|---:|
+| ESPN projection | 5.542 | 7.021 | 0.355 |
+| `hgb_all_vegas` | 5.641 | 7.416 | 0.307 |
+| Average of the two | 5.477 | 7.074 | 0.353 |
+
+- **ESPN beats our model alone** by 0.10 MAE (interval +0.03 to +0.16). It's better in every season, by less each year: 2023 +0.16, 2026 +0.01.
+- **The average beats ESPN** by 0.06 MAE (interval -0.10 to -0.03, 4 of 4 seasons). That passes E1. The two forecasts make different mistakes, so averaging them helps.
+- **ESPN ranks players better** (rank correlation 0.355 against 0.307). It likely uses news and depth-chart information our public data doesn't have.
+- **Caveat:** rostered players only, and only weeks they played. ESPN's ability to zero out a player who's ruled out isn't counted here; E7 counts it.
+### E2: chance he plays
+
+- **Classifier against the status-rate baseline (part A):** Brier score 0.109–0.121 against 0.182–0.185 in 2023–2026, and 0.108–0.135 against 0.166–0.207 in 2014–2022. Better in every season of both periods, so the classifier is used.
+- **Expected points (part B):** P(plays) × points, on the team's next game after an appearance, counting missed games as 0. MAE 3.802 against 4.050 for points alone (-0.25, interval -0.28 to -0.22, 4 of 4, 19,164 rows). In 2014–2022: 3.988 against 4.221 (-0.23, 9 of 9, 43,947 rows).
+- **Context:** players played the team's next game 83.5% of the time (2023–2026). Knowing who won't play is worth about 0.24 points per player per week, more than any input tested in round 1.
+### E3: wire model for playoff pickups
+
+- **2023–2026:** `wire_ppg` minus `shrunk_ppg` = +0.05 actual points per pick per week (interval -0.64 to +0.77, better in 6 of 12 clusters).
+- **2015–2022:** +0.57 (interval -0.12 to +1.28, 21 of 32 clusters).
+- **Decision:** `shrunk_ppg` stays the default, since the interval crosses zero in both periods. It's positive in both, though, and the replication is close; it's the best candidate to retest after the 2026 season adds data.
+### E4: calibrated quantile ranges
+
+| Position | Calibrated coverage 2024–26 | 2014–22 | Error-based coverage 2024–26 | 2014–22 |
+|---|---:|---:|---:|---:|
+| QB | 0.838 | 0.826 | 0.789 | 0.800 |
+| RB | 0.794 | 0.816 | 0.794 | 0.794 |
+| WR | 0.793 | 0.824 | 0.787 | 0.795 |
+| TE | 0.869 | 0.875 | 0.790 | 0.821 |
+
+The calibration fixed QB under-coverage, but TE stays too wide in both periods (0.87). The calibration is pooled per position, and the uncorrected TE quantiles were already too wide. **Keep the error-based intervals,** which cover 0.79–0.82 everywhere.
+### E5: two-week range
+
+| Position | Normal approx. 2024–26 | 2014–22 | Empirical 2024–26 | 2014–22 |
+|---|---:|---:|---:|---:|
+| QB | 0.740 | 0.776 | 0.795 | 0.815 |
+| RB | 0.745 | 0.750 | 0.801 | 0.799 |
+| TE | 0.749 | 0.780 | 0.782 | 0.821 |
+| WR | 0.767 | 0.768 | 0.793 | 0.798 |
+
+- **The normal approximation is too narrow.** It covers only 0.74–0.78. The empirical two-game errors pass at every position in both periods.
+- **Switched:** `python -m src.points_lab ranges` now uses the empirical errors.
+- **Stacks:** same-team QB and pass-catcher errors in the same week correlate at 0.24 (9,539 pairs; 0.25 in 2014–2022). A QB-WR stack makes a lineup's weekly range noticeably wider than two independent players would.
+### E6: RB backup when the starter is reported out
+
+- **2023–2026:** on the 139 RB rows where the top teammate was reported Out or Doubtful, MAE changed by -0.19 (interval -0.32 to -0.06, better in 4 of 4 seasons). All RB rows: -0.015.
+- **2014–2022:** -0.31 on 354 rows (interval -0.47 to -0.14, 7 of 9). All RB rows: -0.014.
+- **Decision: helps, and replicated.** It's narrow (a few hundred player-weeks a decade) but real for handcuff decisions. It isn't yet in the default projection; next step is adding it to `hgb_all_vegas` for RBs.
+- **Oracle check:** knowing who actually sat (not usable live) gives about the same lift (-0.17). The injury report captures most of the signal.
+### E7: replaying real lineup decisions
+
+636 team-weeks, 2023–2025 Weeks 1–14 and 2026 Weeks 1–11. Points per team-week:
+
+| Lineup | Points |
+|---|---:|
+| Hindsight (best possible) | 125.4 |
+| ESPN projections | 114.9 |
+| Average of model and ESPN | 114.7 |
+| What managers actually started | 114.4 |
+| Model (expected points) | 112.8 |
+
+- **ESPN's projections set the best lineup.** The model loses 2.1 points a week (interval -2.86 to -1.36); the average loses 0.24 (interval -0.76 to +0.27, not significant). The model covered 79% of skill players; the rest used ESPN's number.
+- **Managers in this league start 0.55 points a week below ESPN's projections.** Starting ESPN's top projection would be a small upgrade for the league as a whole.
+- **Why E1 and E7 differ:** E1 counts only weeks the player played. In lineup decisions, ESPN's late news on who's out matters more than the average's small edge on points.
+### Round 1 replicated on 2014–2022
+
+| Comparison | 2023–2026 | 2014–2022 | Replicated? |
+|---|---|---|---|
+| `hgb_all_vegas` against best average (R1) | -0.164 (4 of 4) | -0.227 (9 of 9) | Yes |
+| Usage added to points (ridge) | -0.119 (4 of 4) | -0.125 (9 of 9) | Yes |
+| Vegas added (boosting) | -0.029 (4 of 4) | -0.024 (8 of 9) | Yes |
+| Vegas added (ridge) | -0.002 (3 of 4, interval crosses 0) | -0.014 (8 of 9, interval below 0) | No; passes only in 2014–2022 |
+
+The leaderboard order of the 23 ideas nearly matches across periods (rank correlation 0.988): the same top three, the same bottom two, and only a few middle ideas swap places (`outputs/experiments/replication_2014_2022/LEADERBOARD.md`).
+
+### What changed in the repo
+
+- `src/points_lab.py ranges`: two-week ranges now use empirical two-game errors (E5).
+- No default projection changed. E2's availability adjustment and E6's RB feature are validated but not yet wired into the weekly tools.
+
+### Recommended next builds
+
+1. **Add P(plays) to the roster ranges and the playoff insurance board,** using this week's injury report (E2).
+2. **Show the average of our model and ESPN** next to ESPN's number in the waiver report (E1), but keep ESPN's projection for lineup order (E7).
+3. **Add the RB vacated-share feature** to the default projection (E6).
+4. **Retest E3** after the 2026 season, when it gets four more clusters.

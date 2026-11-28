@@ -1,0 +1,9 @@
+{
+ "wire_vs_shrunk": 0.5719140625,
+ "ci_lo": -0.11830729166666659,
+ "ci_hi": 1.2825192057291672,
+ "better_clusters": 21,
+ "clusters": 32,
+ "pts_per_pick_week": 7.927760416666666,
+ "decision": "keep shrunk_ppg; wire_ppg optional"
+}
