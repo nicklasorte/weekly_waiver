@@ -25,5 +25,8 @@ Sources: ESPN's league API, pulled through a signed-in browser (Nov 27, 2026 for
 | `player_week_panel_2022_2026.csv` | 26,215 | The model panel from `make panel`: usage features, league scoring, `fwd3` target, `on_wire` flag |
 | `player_week_stats_2022_2026.csv` | 31,403 | Box scores for QB, RB, WR, TE, FB, K, regular and postseason |
 | `nfl_games_2013_2026.csv` | 3,834 | Schedule, scores, spread, total |
+| `player_week_panel_2013_2022.csv` | 53,866 | Replication panel, built with `build(range(2013, 2023), prior_seasons=[2013])` so no later season leaks into the empirical-Bayes priors |
+| `player_week_stats_2013_2021.csv` | see file | Box scores for 2013–2021, same columns as the 2022–2026 file |
+| `injuries_2013_2026.csv` | 23,301 | nflverse weekly injury reports (game status and practice status), QB/RB/WR/TE/FB |
 
 Pulled Nov 27, 2026, nflverse data revision `63bb52f20beed3b3702c067358ee0f07ca79877ccbe0af179eed3f7370c8ceda`. The pinned revision in `data/raw/MANIFEST.json` is left to the scheduled job, so `make data` remains the source of truth for the models.
