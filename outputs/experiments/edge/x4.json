@@ -1,0 +1,400 @@
+{
+ "matchups": 9,
+ "flips": 3,
+ "decision": "keep blocking on the checklist",
+ "rows": [
+  {
+   "season": 2023,
+   "period": 15,
+   "winner": 5,
+   "loser": 3,
+   "margin": 40.400000000000034,
+   "winner_marginal_from_adds": 34.0,
+   "flips": false,
+   "adds": [
+    {
+     "player": 3124679,
+     "week": 15,
+     "pos": "K",
+     "pts": 12.0,
+     "marginal": 12.0
+    },
+    {
+     "player": 3124679,
+     "week": 16,
+     "pos": "K",
+     "pts": 22.0,
+     "marginal": 22.0
+    }
+   ]
+  },
+  {
+   "season": 2023,
+   "period": 15,
+   "winner": 12,
+   "loser": 9,
+   "margin": 45.56,
+   "winner_marginal_from_adds": 4.6,
+   "flips": false,
+   "adds": [
+    {
+     "player": 4361411,
+     "week": 15,
+     "pos": "TE",
+     "pts": 4.6,
+     "marginal": 4.6
+    },
+    {
+     "player": 4361411,
+     "week": 16,
+     "pos": "TE",
+     "pts": 0.0,
+     "marginal": 0.0
+    },
+    {
+     "player": 4360234,
+     "week": 16,
+     "pos": "K",
+     "pts": 3.0,
+     "marginal": 3.0
+    },
+    {
+     "player": -16011,
+     "week": 16,
+     "pos": "DST",
+     "pts": -3.0,
+     "marginal": -3.0
+    }
+   ]
+  },
+  {
+   "season": 2023,
+   "period": 16,
+   "winner": 5,
+   "loser": 12,
+   "margin": 55.52000000000001,
+   "winner_marginal_from_adds": 6.2,
+   "flips": false,
+   "adds": [
+    {
+     "player": 4371733,
+     "week": 18,
+     "pos": "RB",
+     "pts": 6.2,
+     "marginal": 6.2
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "period": 15,
+   "winner": 12,
+   "loser": 4,
+   "margin": 44.5,
+   "winner_marginal_from_adds": 15.2,
+   "flips": false,
+   "adds": [
+    {
+     "player": -16002,
+     "week": 16,
+     "pos": "DST",
+     "pts": 13.0,
+     "marginal": 13.0
+    },
+    {
+     "player": 4430539,
+     "week": 16,
+     "pos": "TE",
+     "pts": 2.2,
+     "marginal": 2.2
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "period": 15,
+   "winner": 3,
+   "loser": 9,
+   "margin": 55.94,
+   "winner_marginal_from_adds": 64.9,
+   "flips": true,
+   "adds": [
+    {
+     "player": 4361411,
+     "week": 16,
+     "pos": "TE",
+     "pts": 4.6,
+     "marginal": 4.6
+    },
+    {
+     "player": 3917232,
+     "week": 15,
+     "pos": "K",
+     "pts": 14.0,
+     "marginal": 14.0
+    },
+    {
+     "player": 3917232,
+     "week": 16,
+     "pos": "K",
+     "pts": 8.0,
+     "marginal": 8.0
+    },
+    {
+     "player": -16001,
+     "week": 15,
+     "pos": "DST",
+     "pts": 21.0,
+     "marginal": 11.0
+    },
+    {
+     "player": -16001,
+     "week": 16,
+     "pos": "DST",
+     "pts": 26.0,
+     "marginal": 25.0
+    },
+    {
+     "player": 3051926,
+     "week": 15,
+     "pos": "RB",
+     "pts": 2.3,
+     "marginal": 2.3
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "period": 16,
+   "winner": 3,
+   "loser": 12,
+   "margin": 40.60000000000002,
+   "winner_marginal_from_adds": 50.9,
+   "flips": true,
+   "adds": [
+    {
+     "player": -16015,
+     "week": 17,
+     "pos": "DST",
+     "pts": 11.0,
+     "marginal": 8.0
+    },
+    {
+     "player": -16015,
+     "week": 18,
+     "pos": "DST",
+     "pts": 3.0,
+     "marginal": 9.0
+    },
+    {
+     "player": 16731,
+     "week": 17,
+     "pos": "WR",
+     "pts": 7.2,
+     "marginal": 7.2
+    },
+    {
+     "player": 16731,
+     "week": 18,
+     "pos": "WR",
+     "pts": 2.5,
+     "marginal": -2.0
+    },
+    {
+     "player": 4241985,
+     "week": 17,
+     "pos": "RB",
+     "pts": 14.8,
+     "marginal": 12.4
+    },
+    {
+     "player": 4241985,
+     "week": 18,
+     "pos": "RB",
+     "pts": 9.0,
+     "marginal": 6.3
+    },
+    {
+     "player": 4567104,
+     "week": 18,
+     "pos": "K",
+     "pts": 10.0,
+     "marginal": 10.0
+    }
+   ]
+  },
+  {
+   "season": 2025,
+   "period": 15,
+   "winner": 6,
+   "loser": 12,
+   "margin": 29.720000000000027,
+   "winner_marginal_from_adds": 44.5,
+   "flips": true,
+   "adds": [
+    {
+     "player": 4574716,
+     "week": 15,
+     "pos": "K",
+     "pts": 12.0,
+     "marginal": 12.0
+    },
+    {
+     "player": 4574716,
+     "week": 16,
+     "pos": "K",
+     "pts": 13.0,
+     "marginal": 13.0
+    },
+    {
+     "player": -16030,
+     "week": 15,
+     "pos": "DST",
+     "pts": 11.0,
+     "marginal": 11.0
+    },
+    {
+     "player": 4240657,
+     "week": 16,
+     "pos": "RB",
+     "pts": 6.5,
+     "marginal": 4.5
+    },
+    {
+     "player": -16001,
+     "week": 16,
+     "pos": "DST",
+     "pts": 4.0,
+     "marginal": 4.0
+    }
+   ]
+  },
+  {
+   "season": 2025,
+   "period": 15,
+   "winner": 4,
+   "loser": 5,
+   "margin": 92.91999999999999,
+   "winner_marginal_from_adds": 44.46,
+   "flips": false,
+   "adds": [
+    {
+     "player": 4569923,
+     "week": 15,
+     "pos": "K",
+     "pts": 7.0,
+     "marginal": 7.0
+    },
+    {
+     "player": 4569923,
+     "week": 16,
+     "pos": "K",
+     "pts": 10.0,
+     "marginal": 10.0
+    },
+    {
+     "player": -16006,
+     "week": 15,
+     "pos": "DST",
+     "pts": 1.0,
+     "marginal": 1.0
+    },
+    {
+     "player": 2576925,
+     "week": 16,
+     "pos": "TE",
+     "pts": 7.0,
+     "marginal": 7.0
+    },
+    {
+     "player": 4360310,
+     "week": 16,
+     "pos": "QB",
+     "pts": 31.16,
+     "marginal": 18.46
+    },
+    {
+     "player": -16012,
+     "week": 16,
+     "pos": "DST",
+     "pts": 1.0,
+     "marginal": 1.0
+    }
+   ]
+  },
+  {
+   "season": 2025,
+   "period": 16,
+   "winner": 4,
+   "loser": 6,
+   "margin": 117.5,
+   "winner_marginal_from_adds": 81.18,
+   "flips": false,
+   "adds": [
+    {
+     "player": 4360310,
+     "week": 17,
+     "pos": "QB",
+     "pts": 23.12,
+     "marginal": 5.68
+    },
+    {
+     "player": 4360310,
+     "week": 18,
+     "pos": "QB",
+     "pts": 23.3,
+     "marginal": 23.3
+    },
+    {
+     "player": -16023,
+     "week": 17,
+     "pos": "DST",
+     "pts": 11.0,
+     "marginal": 11.0
+    },
+    {
+     "player": 3046439,
+     "week": 17,
+     "pos": "TE",
+     "pts": 13.9,
+     "marginal": 12.9
+    },
+    {
+     "player": 3046439,
+     "week": 18,
+     "pos": "TE",
+     "pts": 10.6,
+     "marginal": 10.6
+    },
+    {
+     "player": 5081397,
+     "week": 17,
+     "pos": "RB",
+     "pts": 4.2,
+     "marginal": -3.8
+    },
+    {
+     "player": -16013,
+     "week": 18,
+     "pos": "DST",
+     "pts": 20.0,
+     "marginal": 20.0
+    },
+    {
+     "player": 4431268,
+     "week": 18,
+     "pos": "WR",
+     "pts": 4.2,
+     "marginal": -5.1000000000000005
+    },
+    {
+     "player": 4685279,
+     "week": 18,
+     "pos": "RB",
+     "pts": 12.4,
+     "marginal": 6.6000000000000005
+    }
+   ]
+  }
+ ]
+}

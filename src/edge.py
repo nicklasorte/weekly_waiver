@@ -87,11 +87,11 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
     L += [""]
 
     # 4. Deny your opponent
-    L += ["**4. Deny your opponent (contested, untested).** In two-week playoff matchups, you can claim what your "
-          "opponent lacks (a D/ST, a QB for a bye, an RB). Harstad argues keep-away usually costs you more than it "
-          "costs them, and this league's data hasn't tested it yet (docs/edge_research.md, X4). Block only when it "
-          "costs you nothing you'd start.",
-          "- Once the bracket is set, list your opponent's empty or bye-week slots and the best free agent for each.", ""]
+    L += ["**4. Deny your opponent, at K and D/ST only (tested, X4).** In 3 of 9 winners-bracket matchups "
+          "(2023–2025), the winner's free-agent adds outscored his bench by more than the margin, and every one of "
+          "those came from kicker and defense pickups. QB, RB, WR, and TE pickups decided none. Claim the best K or "
+          "D/ST when your opponent needs one; don't spend priority on skill players for keep-away.",
+          "- Once the bracket is set, check whether your opponent has a bye or weak K or D/ST, and the best free agent for each.", ""]
 
     # 5. Play the favorite
     L += ["**5. Play the favorite's game.** You're the stronger team, so take fewer surprises: same-team QB "

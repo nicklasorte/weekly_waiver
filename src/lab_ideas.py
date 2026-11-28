@@ -174,3 +174,27 @@ def _(train, test):
         out.loc[rb_te.index] = _fit_per_position(rb_tr, rb_te, f + ["vacated_report"], _hgb())[
             np.flatnonzero((rb_te["position"] == "RB").to_numpy())]
     return out.to_numpy()
+
+
+XFP_F = ["us_xfp", "u3_xfp", "us_tdoe"]
+HVT_F = ["us_hvt_share", "u3_hvt_share"]
+
+
+def _rbv_plus(train, test, extra_all, extra_rb):
+    """hgb_all_vegas_rbv with extra features for every position and/or RBs only."""
+    f = POINTS_F + USAGE_F + PRIOR_F + VEGAS_F
+    out = pd.Series(_fit_per_position(train, test, f + extra_all, _hgb()), index=test.index)
+    rb_tr, rb_te = train[train["position"] == "RB"], test[test["position"] == "RB"]
+    if not rb_te.empty:
+        out.loc[rb_te.index] = _fit_per_position(rb_tr, rb_te, f + extra_all + ["vacated_report"] + extra_rb, _hgb())
+    return out.to_numpy()
+
+
+@idea("hgb_rbv_xfp", "X1: hgb_all_vegas_rbv plus play-level expected points (season, last 3) and TDs over expected")
+def _(train, test):
+    return _rbv_plus(train, test, XFP_F, [])
+
+
+@idea("hgb_rbv_hvt", "X2: hgb_all_vegas_rbv plus, for RBs, share of team high-value touches (targets + carries inside the 10)")
+def _(train, test):
+    return _rbv_plus(train, test, [], HVT_F)

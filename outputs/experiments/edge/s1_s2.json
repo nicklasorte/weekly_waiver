@@ -1,0 +1,74 @@
+{
+ "rows_e1": 7155,
+ "coverage": {
+  "ours": 1.0,
+  "espn": 1.0,
+  "rw": 0.999,
+  "ecr": 0.94,
+  "ffo_std": 0.998
+ },
+ "rows_espn_and_rw": 7148,
+ "rows_by_season": {
+  "2023": 1983,
+  "2024": 2001,
+  "2025": 1959,
+  "2026": 1205
+ },
+ "source_mae": {
+  "ours": 5.6411,
+  "espn": 5.5387,
+  "rw": 5.5649,
+  "ecr": 5.61
+ },
+ "rw_updated_ms_present": 1.0,
+ "best_single": "espn",
+ "S1_vs_best_single": {
+  "a": "all_avg",
+  "b": "espn",
+  "diff": -0.0731,
+  "ci_lo": -0.1003,
+  "ci_hi": -0.0454,
+  "by_season": {
+   "2023": -0.0714,
+   "2024": -0.0501,
+   "2025": -0.0897,
+   "2026": -0.0873
+  },
+  "passes": true
+ },
+ "S1_vs_avg2": {
+  "a": "all_avg",
+  "b": "avg2",
+  "diff": -0.0105,
+  "ci_lo": -0.0298,
+  "ci_hi": 0.0073,
+  "by_season": {
+   "2023": -0.0103,
+   "2024": -0.0146,
+   "2025": -0.0157,
+   "2026": 0.0043
+  },
+  "passes": false
+ },
+ "S2_rows": 6698,
+ "S2_vs_S1": {
+  "a": "s2",
+  "b": "all_avg",
+  "diff": 0.1195,
+  "ci_lo": 0.071,
+  "ci_hi": 0.1707,
+  "by_season": {
+   "2023": 0.2113,
+   "2024": 0.1778,
+   "2025": 0.0726,
+   "2026": -0.0179
+  },
+  "passes": false
+ },
+ "mae": {
+  "all_avg": 5.4655,
+  "avg2": 5.4761,
+  "s2": 5.5859
+ },
+ "decision": "no change: ESPN orders lineups, ESPN-plus-ours average stays the point estimate"
+}

@@ -16,19 +16,19 @@ This repo's own tests agree with all four. The main untested ideas are expected 
 
 | Method (who) | What the research says | What this repo found | Status |
 |---|---|---|---|
-| **Average many forecasts** (Petersen, FantasyPros, Fantasy Football Analytics) | Averaged projections beat every single source, every year studied. The gain comes from errors cancelling, which only works when sources miss in different directions (they often don't: 70–78% of player forecasts all miss on the same side). | Average of our model and ESPN beat ESPN in all 4 seasons, 2023–2026 (round-3 E1). ESPN alone still set better lineups (E7). | **Agrees.** Next: add more sources (X3). |
+| **Average many forecasts** (Petersen, FantasyPros, Fantasy Football Analytics) | Averaged projections beat every single source, every year studied. The gain comes from errors cancelling, which only works when sources miss in different directions (they often don't: 70–78% of player forecasts all miss on the same side). | Average of our model and ESPN beat ESPN in all 4 seasons, 2023–2026 (round-3 E1). ESPN alone still set better lineups (E7). | **Agrees.** More sources (X3, S1) beat ESPN alone but not the current two-way average. |
 | **Opportunity over points** (Barrett, Zachariason, PFF, SumerSports) | Target share is the stickiest stat, with a year-to-year correlation of about 0.70. Yards per route run is the one efficiency stat that predicts. | Usage lowered error by 0.12 per player per week over points history, in all 4 seasons and replicated on 2014–2022 (round 1, round 3). | **Agrees.** Per-route stats need route data that isn't in free nflverse. |
-| **Expected fantasy points and touchdown regression** (PFF, Mike Clay, Fantasy Footballers) | Touchdowns mostly follow opportunity; players far above their expected touchdowns tend to fall back. | Not tested: the panel uses usage shares, not play-level expected points. | **Untested** (X1). |
-| **High-value touches for RBs** (Gretch) | Targets and carries near the goal line explain RB upside and are predictable. | Not tested. | **Untested** (X2). |
+| **Expected fantasy points and touchdown regression** (PFF, Mike Clay, Fantasy Footballers) | Touchdowns mostly follow opportunity; players far above their expected touchdowns tend to fall back. | Not tested: the panel uses usage shares, not play-level expected points. | **Agrees (T1)**, but adding expected points to the model didn't help (X1). |
+| **High-value touches for RBs** (Gretch) | Targets and carries near the goal line explain RB upside and are predictable. | No gain over the current model (X2). | **Tested, no gain.** |
 | **Hot streaks fade** (Harstad) | The 24 hottest players entering the fantasy playoffs regressed about 98% of the way back to their season average. | Season average beat last-3-game average (4.255 against 4.465 MAE) and last game (5.250) in round 1. | **Agrees.** Don't chase hot pickups for the playoffs. |
 | **The best team usually loses** (Harstad) | Higher seeds win only about 58% of playoff matchups. | No #1 seed has won this league (2023–2025). Our semifinal simulation says 70–78% for Always Call Tails. | **Agrees in direction.** Our number is higher because the gap to seed 4 is larger than average. |
 | **Variance theses** (Harstad) | Consistency barely matters, and doesn't repeat year to year. Favorites want low variance, underdogs high. Same-team QB+WR adds variance. Points matter far more than variance. | Same-team QB and pass-catcher misses correlate at 0.24 (round 3, both periods). | **Agrees.** Checklist item 5 is right, but it's a tiebreaker, not a strategy. |
 | **Vegas for D/ST and K** (4for4, RotoWire, RotoBaller) | Stream defenses against low implied totals; Vegas is the best kicker predictor. | D/ST: Vegas beat season average and ESPN's projection (rank correlation 0.35 against 0.24). K: Vegas passed, but the signal is weak (0.12) (`docs/streamers.md`). | **Agrees for D/ST; weaker for K.** |
 | **Player prop lines** (CBS Inside the Lines) | Prop lines are often a better predictor than consensus rankings. | Not testable: no free source of historical props. | **Untested** (needs data). |
-| **Deny opponents points** (Harstad) | Footballguys' Nov 14, 2026 column, *Deny Points and You Deny Yourself*, asks whether a roster spot is worth spending on keep-away. Its title suggests the answer is usually no. I read only the listing, not the article. | Checklist item 4 recommends blocking; untested. | **Possibly contradicts.** Read the column; test (X4). |
+| **Deny opponents points** (Harstad) | Footballguys' Nov 14, 2026 column, *Deny Points and You Deny Yourself*, asks whether a roster spot is worth spending on keep-away. Its title suggests the answer is usually no. I read only the listing, not the article. | Skill-player pickups never decided a winners-bracket matchup here; K and D/ST pickups decided 3 of 9 (X4). | **Agrees for skill players.** Item 4 narrowed to K and D/ST. |
 | **Decision biases** (Baseball Prospectus, Renee Miller) | Managers who see themselves as favorites start safer, inferior players; they pick middle options by default. | Managers here start 0.55 points a week below ESPN's top projections (E7). | **Agrees.** That gap is the bias, measured. |
 
-## Experiments not yet run (pass rules fixed now)
+## Experiments (pass rules fixed before running)
 
 Each uses the lab (`src/points_lab.py`), walk-forward, 2023–2026, with a 2014–2022 replication where the data allows. Each counts as a pass only if it lowers MAE in 3 of 4 seasons with the bootstrap interval below zero, and replicates in direction on 2014–2022.
 
@@ -41,7 +41,8 @@ Not testable with free data: per-route stats (yards per route run, targets per r
 
 ## What changes now
 
-- **Checklist item 4 (deny your opponent):** relabeled as contested and untested until X4 runs.
+- **Checklist item 4 (deny your opponent):** tested (X4) and narrowed to K and D/ST. See Results.
+- **No model change.** X1, X2, X3, S1, and S2 didn't meet their rules, so `hgb_all_vegas_rbv` and the ours-plus-ESPN average stay.
 - **Nothing else changes.** Every other edge in the checklist matches both the research and this league's data.
 
 ## Sources
@@ -130,3 +131,39 @@ Not testable with free data: per-route stats (yards per route run, targets per r
 - **S2 (stacked):** a per-position gradient-boosting model, walk-forward, taking every source's projection plus the lab's usage and Vegas features, beats the S1 average by the same rule. For 2023, the first season, it trains on 2023 weeks before the week predicted. That's the only setup possible, since no source data exists before 2023, and it's labeled as such.
 - **Adoption:** S2 becomes the live projection if it passes. If only S1 passes, the live tools show the all-source average. If neither passes, ESPN keeps ordering lineups and the ESPN-plus-ours average stays as the point estimate.
 - **Caveat:** ESPN's and RotoWire's past projections are whatever those sites stored. If they were updated after kickoff, they'd look better than they were in real time. This can't be checked from the data; the result will say so.
+
+<!-- results:start -->
+
+## Results (run Nov 28, 2026)
+
+Generated by `scripts/edge_results.py` from `outputs/experiments/`. Negative MAE differences mean the new version is better.
+
+| Test | Result | Rule met? |
+|---|---|---|
+| **X1** expected fantasy points, all positions | 2023–2026: +0.0024 (95% interval -0.0057 to +0.0104), better in 2 of 4 seasons, n = 16,170. 2014–2022: +0.0015 (95% interval -0.0025 to +0.0053), better in 4 of 9 seasons, n = 38,927. | No |
+| **X2** RB high-value touches, RB rows | 2023–2026: +0.0105 (95% interval -0.0046 to +0.0254), better in 0 of 4 seasons, n = 4,214. 2014–2022: -0.0002 (95% interval -0.0057 to +0.0053), better in 4 of 9 seasons, n = 10,477. | No |
+| **X3** FantasyPros consensus as a third source, rostered rows | Three-way minus two-way average: -0.0040 (interval -0.0198 to +0.0108), better in 2 of 4 seasons, n = 6,724. | No |
+| **X4** blocking, winners-bracket matchups 2023–2025 | The winner's free-agent adds outscored his bench by more than the margin in 3 of 9. All of those came from K and D/ST adds; counting only QB, RB, WR, and TE adds, 0 of 9 flip. | Yes: keep item 4 |
+| **T1** do touchdowns follow opportunity? RB, WR, TE rows with 3+ games | Expected-TD rate beat actual-TD rate as a predictor of next-game TDs in 4 of 4 test seasons and 9 of 9 replication seasons (n = 38,123). | Yes |
+| **S1** all-source average, rostered rows | Against the best single source (ESPN): -0.0731 (interval -0.1003 to -0.0454). Against ours plus ESPN: -0.0105 (interval -0.0298 to +0.0073). n = 7,148. | No (beats ESPN, not ours plus ESPN) |
+| **S2** stacked model on all sources, rostered rows | Against the S1 average: +0.1195 (interval +0.0710 to +0.1707), by season 2023 +0.211, 2024 +0.178, 2025 +0.073, 2026 -0.018. n = 6,698. | No |
+
+Source MAE on the S rows (points per player-week): OURS 5.641, ESPN 5.539, RW 5.565, ECR 5.610.
+
+### What the results mean
+
+- **Touchdowns do follow opportunity (T1), but the model already knows it.** Expected touchdowns predicted the next game's touchdowns better than actual touchdowns in every season tested. Adding play-level expected points to the model (X1) didn't lower its error, likely because the usage features (target and carry shares) already carry that opportunity. In practice: don't chase last week's touchdowns, and trust the model's projection over a player's touchdown line.
+- **Past touchdowns still count a little.** In the T1 regression (2014–2022), actual touchdowns kept some weight next to expected touchdowns: RB 0.25 against 0.40, TE 0.10 against 0.46, WR 0.14 against 0.45. The largest is for RBs; one possible reason, not tested here, is goal-line roles that per-play models miss.
+- **More sources help over any one site, not over the current average.** Averaging ours, ESPN, RotoWire, and FantasyPros beats ESPN alone, but it's statistically the same as the ours-plus-ESPN average already in use. The stacked model loses, probably because it has only one to three seasons of source data to learn from; its deficit shrank each season, and it was slightly better in 2026. Rerun S2 after the 2027 season.
+- **Blocking: keep item 4, narrowed to K and D/ST.** Under the registered rule, 3 flips keeps the item. Every flip came from kicker and defense pickups, so the item now says to claim the best K or D/ST when your opponent needs one, and not to burn priority on skill players for keep-away.
+
+### Caveats
+
+- **S1, S2, and X3 rows** are league-rostered player-weeks with an ESPN projection (from `e1_rows`), not every NFL player. Pulling ESPN projections for all free agents for four seasons wasn't practical through the browser.
+- **RotoWire timestamps:** every stored Sleeper projection for 2023–2025 was last updated after that week's final kickoff, so it can't be confirmed these are the pregame numbers. RotoWire's error was close to ESPN's, not suspiciously low.
+- **X4 measures what the winner's pickups were worth, not whether the loser could have claimed them first.** It's an upper bound on blocking value.
+- **Not run:** a gate check on the 2014–2022 replication's `hgb_all_vegas_rbv` predictions (no saved copy existed before the rerun). The 2023–2026 gate passed: all 20,500 predictions unchanged.
+- **Not reachable:** NFL.com projections (the `faircourt/NFL-Data` archive has no file paths that resolve), and any historical player prop lines.
+
+<!-- results:end -->
+

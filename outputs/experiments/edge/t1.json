@@ -1,0 +1,270 @@
+{
+ "rows": 38123,
+ "by_season": {
+  "2014": {
+   "n": 3016,
+   "actual": 0.1934,
+   "expected": 0.2368,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2014,
+     "expected": 0.2279
+    },
+    "TE": {
+     "actual": 0.1454,
+     "expected": 0.1698
+    },
+    "WR": {
+     "actual": 0.198,
+     "expected": 0.2671
+    }
+   }
+  },
+  "2015": {
+   "n": 2989,
+   "actual": 0.191,
+   "expected": 0.2098,
+   "by_pos": {
+    "RB": {
+     "actual": 0.1997,
+     "expected": 0.1859
+    },
+    "TE": {
+     "actual": 0.1834,
+     "expected": 0.1918
+    },
+    "WR": {
+     "actual": 0.1787,
+     "expected": 0.2217
+    }
+   }
+  },
+  "2016": {
+   "n": 2972,
+   "actual": 0.1903,
+   "expected": 0.2052,
+   "by_pos": {
+    "RB": {
+     "actual": 0.276,
+     "expected": 0.2985
+    },
+    "TE": {
+     "actual": 0.1043,
+     "expected": 0.1415
+    },
+    "WR": {
+     "actual": 0.1411,
+     "expected": 0.1322
+    }
+   }
+  },
+  "2017": {
+   "n": 3017,
+   "actual": 0.1553,
+   "expected": 0.1824,
+   "by_pos": {
+    "RB": {
+     "actual": 0.1514,
+     "expected": 0.1768
+    },
+    "TE": {
+     "actual": 0.0924,
+     "expected": 0.1176
+    },
+    "WR": {
+     "actual": 0.1685,
+     "expected": 0.1953
+    }
+   }
+  },
+  "2018": {
+   "n": 2931,
+   "actual": 0.204,
+   "expected": 0.248,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2685,
+     "expected": 0.2806
+    },
+    "TE": {
+     "actual": 0.1149,
+     "expected": 0.1921
+    },
+    "WR": {
+     "actual": 0.149,
+     "expected": 0.2073
+    }
+   }
+  },
+  "2019": {
+   "n": 2903,
+   "actual": 0.1769,
+   "expected": 0.1899,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2808,
+     "expected": 0.2508
+    },
+    "TE": {
+     "actual": 0.0756,
+     "expected": 0.1111
+    },
+    "WR": {
+     "actual": 0.1161,
+     "expected": 0.1407
+    }
+   }
+  },
+  "2020": {
+   "n": 2987,
+   "actual": 0.1921,
+   "expected": 0.2271,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2386,
+     "expected": 0.2809
+    },
+    "TE": {
+     "actual": 0.1361,
+     "expected": 0.1853
+    },
+    "WR": {
+     "actual": 0.1693,
+     "expected": 0.1822
+    }
+   }
+  },
+  "2021": {
+   "n": 3146,
+   "actual": 0.2041,
+   "expected": 0.2129,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2475,
+     "expected": 0.2644
+    },
+    "TE": {
+     "actual": 0.0949,
+     "expected": 0.0833
+    },
+    "WR": {
+     "actual": 0.1891,
+     "expected": 0.1885
+    }
+   }
+  },
+  "2022": {
+   "n": 3173,
+   "actual": 0.1581,
+   "expected": 0.2011,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2187,
+     "expected": 0.2574
+    },
+    "TE": {
+     "actual": 0.0589,
+     "expected": 0.1254
+    },
+    "WR": {
+     "actual": 0.1197,
+     "expected": 0.1509
+    }
+   }
+  },
+  "2023": {
+   "n": 3229,
+   "actual": 0.2379,
+   "expected": 0.2715,
+   "by_pos": {
+    "RB": {
+     "actual": 0.3313,
+     "expected": 0.3429
+    },
+    "TE": {
+     "actual": 0.0806,
+     "expected": 0.1429
+    },
+    "WR": {
+     "actual": 0.2145,
+     "expected": 0.2519
+    }
+   }
+  },
+  "2024": {
+   "n": 3165,
+   "actual": 0.2384,
+   "expected": 0.2592,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2904,
+     "expected": 0.2985
+    },
+    "TE": {
+     "actual": 0.1435,
+     "expected": 0.1537
+    },
+    "WR": {
+     "actual": 0.2061,
+     "expected": 0.2382
+    }
+   }
+  },
+  "2025": {
+   "n": 3093,
+   "actual": 0.216,
+   "expected": 0.2482,
+   "by_pos": {
+    "RB": {
+     "actual": 0.2788,
+     "expected": 0.3165
+    },
+    "TE": {
+     "actual": 0.1336,
+     "expected": 0.199
+    },
+    "WR": {
+     "actual": 0.1707,
+     "expected": 0.1881
+    }
+   }
+  },
+  "2026": {
+   "n": 1502,
+   "actual": 0.1881,
+   "expected": 0.2471,
+   "by_pos": {
+    "RB": {
+     "actual": 0.3772,
+     "expected": 0.4017
+    },
+    "TE": {
+     "actual": 0.0637,
+     "expected": 0.1231
+    },
+    "WR": {
+     "actual": 0.0643,
+     "expected": 0.1303
+    }
+   }
+  }
+ },
+ "expected_wins_test": "4 of 4",
+ "expected_wins_replication": "9 of 9",
+ "holds": true,
+ "blend_2014_2022": {
+  "RB": {
+   "w_actual": 0.253,
+   "w_expected": 0.396
+  },
+  "TE": {
+   "w_actual": 0.096,
+   "w_expected": 0.455
+  },
+  "WR": {
+   "w_actual": 0.141,
+   "w_expected": 0.446
+  }
+ },
+ "note": "Rule applied to RB, WR, and TE rows pooled per season; per-position values reported alongside."
+}

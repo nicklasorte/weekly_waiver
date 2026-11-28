@@ -64,6 +64,7 @@ POSITIONS = ("QB", "RB", "WR", "TE")
 USAGE = ["snap", "targets", "carries", "receptions", "tgt_share", "carry_share",
          "air_yards_share", "wopr_opp"]
 KEY = ["player_id", "season", "week"]
+XFP = ROOT / "data" / "processed" / "xfp_features.csv"
 
 REGISTRY: dict[str, tuple[str, Callable]] = {}
 
@@ -152,7 +153,7 @@ def last_complete_week(games: pd.DataFrame, season: int) -> int:
 def build_frame(refresh: bool = False) -> pd.DataFrame:
     if CACHE.exists() and not refresh and CACHE.stat().st_mtime > PANEL.stat().st_mtime:
         cached = pd.read_pickle(CACHE)
-        if "vacated_report" in cached:
+        if "vacated_report" in cached and ("us_xfp" in cached or not XFP.exists()):
             return cached
     panel = pd.read_csv(PANEL, low_memory=False)
     games = pd.read_csv(GAMES, low_memory=False)
@@ -168,6 +169,9 @@ def build_frame(refresh: bool = False) -> pd.DataFrame:
     from src.round3 import INJ, load_injuries
     if INJ.exists():
         d = add_vacated(d, games, load_injuries())
+    if XFP.exists():  # edge-research X1/X2 features; new columns only, existing ideas don't read them
+        from src.xfp import add_xfp_features
+        d = add_xfp_features(d, pd.read_csv(XFP))
     d = d.sort_values(KEY).reset_index(drop=True)
     d.to_pickle(CACHE)
     return d
