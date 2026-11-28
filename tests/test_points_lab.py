@@ -15,6 +15,8 @@ import pandas as pd
 from src.points_lab import (
     add_history,
     add_target,
+    add_vacated,
+    blend_with_espn,
     sort_quantiles,
     two_game_range,
     implied_totals,
@@ -112,6 +114,36 @@ class QuantileHelpersTest(unittest.TestCase):
         self.assertAlmostEqual(mid, 20.0)
         self.assertAlmostEqual(hi - mid, 8.0 * np.sqrt(2), places=6)
         self.assertAlmostEqual(mid - lo, 8.0 * np.sqrt(2), places=6)
+
+
+class VacatedTest(unittest.TestCase):
+    def test_backup_gets_starters_share_when_reported_out(self) -> None:
+        d = pd.DataFrame({"player_id": ["s", "b"], "season": [2030, 2030], "week": [5, 5], "team": ["XXX", "XXX"],
+                          "position": ["RB", "RB"], "g": [5, 5], "us_carry_share": [0.7, 0.2]})
+        games = pd.DataFrame({"season": [2030, 2030], "game_type": ["REG", "REG"], "week": [5, 6],
+                              "home_team": ["XXX", "XXX"], "away_team": ["YYY", "ZZZ"]})
+        inj = pd.DataFrame({"player_id": ["s"], "season": [2030], "week": [6], "report_status": ["Out"],
+                            "practice_status": [""]})
+        out = add_vacated(d, games, inj).set_index("player_id")["vacated_report"]
+        self.assertAlmostEqual(out["b"], 0.7)
+        self.assertAlmostEqual(out["s"], 0.0)
+
+    def test_non_rb_is_zero(self) -> None:
+        d = pd.DataFrame({"player_id": ["w"], "season": [2030], "week": [5], "team": ["XXX"], "position": ["WR"],
+                          "g": [5], "us_carry_share": [0.0]})
+        games = pd.DataFrame({"season": [2030], "game_type": ["REG"], "week": [6], "home_team": ["XXX"], "away_team": ["YYY"]})
+        inj = pd.DataFrame(columns=["player_id", "season", "week", "report_status", "practice_status"])
+        self.assertEqual(add_vacated(d, games, inj)["vacated_report"].iloc[0], 0.0)
+
+
+class BlendTest(unittest.TestCase):
+    def test_average_by_name_and_missing(self) -> None:
+        t = pd.DataFrame({"name": ["Kyle Pitts", "Ja'Marr Chase", "Nobody"], "q50": [8.0, 14.0, 5.0]})
+        espn = pd.DataFrame({"name": ["Kyle Pitts Sr.", "Ja'Marr Chase"], "proj": [10.0, 18.0]})
+        out = blend_with_espn(t, espn)
+        self.assertEqual(list(out["espn_proj"].iloc[:2]), [10.0, 18.0])
+        self.assertEqual(list(out["blend"].iloc[:2]), [9.0, 16.0])
+        self.assertTrue(np.isnan(out["blend"].iloc[2]))
 
 
 if __name__ == "__main__":
