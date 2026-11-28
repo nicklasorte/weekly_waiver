@@ -55,6 +55,9 @@ OUT = ROOT / "outputs" / "experiments" / TAG if TAG else ROOT / "outputs" / "exp
 BOARD = OUT / "leaderboard.csv"
 PREDS = OUT / "preds"
 
+# The projection the live tools serve (ranges, ESPN blend). hgb_all_vegas won round 1;
+# the _rbv version adds the round-3 E6 RB feature and is identical for QB, WR, TE.
+DEFAULT_PROJECTION = "hgb_all_vegas_rbv"
 TEST_SEASONS = tuple(int(x) for x in os.environ.get("LAB_TEST_SEASONS", "2023,2024,2025,2026").split(","))
 MIN_GAMES = 2
 POSITIONS = ("QB", "RB", "WR", "TE")
@@ -118,6 +121,26 @@ def implied_totals(games: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([home, away], ignore_index=True)
 
 
+def add_vacated(d: pd.DataFrame, games: pd.DataFrame, inj: pd.DataFrame) -> pd.DataFrame:
+    """`vacated_report`: for an RB, his top teammate's season carry share if that teammate is
+    reported Out or Doubtful for the team's next game; 0 otherwise and for other positions.
+
+    Validated as round-3 E6 (docs/experiments_round3.md), 2023-2026 and 2014-2022.
+    """
+    from src.round3 import next_team_week, rb_teammate_vacated
+    d = d.copy()
+    nt = next_team_week(games)
+    st = inj.drop_duplicates(["player_id", "season", "week"], keep="last").set_index(["player_id", "season", "week"])["report_status"]
+    nxt = [nt.get((int(s), t, int(w))) for s, t, w in zip(d["season"], d["team"], d["week"])]
+    d["next_status"] = [st.get((p, int(s), n), "") if n else "" for p, s, n in zip(d["player_id"], d["season"], nxt)]
+    d["next_status"] = d["next_status"].fillna("")
+    d["vacated_report"] = 0.0
+    rb = d[d["position"] == "RB"]
+    if not rb.empty:
+        d.loc[rb.index, "vacated_report"] = rb_teammate_vacated(rb, "next_status")
+    return d
+
+
 def last_complete_week(games: pd.DataFrame, season: int) -> int:
     from datetime import date
     rows = games[(games["season"] == season) & (games["game_type"] == "REG")]
@@ -128,7 +151,9 @@ def last_complete_week(games: pd.DataFrame, season: int) -> int:
 
 def build_frame(refresh: bool = False) -> pd.DataFrame:
     if CACHE.exists() and not refresh and CACHE.stat().st_mtime > PANEL.stat().st_mtime:
-        return pd.read_pickle(CACHE)
+        cached = pd.read_pickle(CACHE)
+        if "vacated_report" in cached:
+            return cached
     panel = pd.read_csv(PANEL, low_memory=False)
     games = pd.read_csv(GAMES, low_memory=False)
     # Drop any week not fully played, so a Thursday-only week can't become a target.
@@ -140,6 +165,9 @@ def build_frame(refresh: bool = False) -> pd.DataFrame:
     d = d.merge(imp, on=["season", "y_week", "team"], how="left")
     team_imp = implied_totals(games).rename(columns={"implied": "imp_now"})
     d = d.merge(team_imp, on=["season", "week", "team"], how="left")
+    from src.round3 import INJ, load_injuries
+    if INJ.exists():
+        d = add_vacated(d, games, load_injuries())
     d = d.sort_values(KEY).reset_index(drop=True)
     d.to_pickle(CACHE)
     return d
@@ -376,7 +404,8 @@ def quantile_eval(d: pd.DataFrame | None = None) -> pd.DataFrame:
     return t
 
 
-def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, target_week: int | None = None) -> pd.DataFrame:
+def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, target_week: int | None = None,
+           espn_path: str | Path | None = None) -> pd.DataFrame:
     """Next-game and approximate two-game 10/50/90 for each rostered skill player.
 
     Uses the method rule Q1 selected (Nov 27, 2026): the hgb_all_vegas median
@@ -385,7 +414,7 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, 
     """
     from src.playoffs import load_roster, name_key
     d = build_frame()
-    p = _load_pred(d, "hgb_all_vegas")
+    p = _load_pred(d, DEFAULT_PROJECTION)
     m = eval_mask(d) & p.notna() & (d["season"] < season)
     resid = (d.loc[m, "y"] - p[m]).groupby(d.loc[m, "position"])
     a = (1 - level) / 2
@@ -419,8 +448,26 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, 
     t["exp_next"] = t["p_play"] * t["q50"]
     cols = ["name", "position", "team", "as_of_week", "target_week", "p_play", "report_status", "practice_status",
             "exp_next", "q10", "q50", "q90", "two_game_q10", "two_game_q50", "two_game_q90"]
+    if espn_path:
+        t = blend_with_espn(t, pd.read_csv(espn_path))
+        cols = cols[:9] + ["espn_proj", "blend"] + cols[9:]
     t = t[cols].sort_values(["position", "q50"], ascending=[True, False])
     return t.round({c: 1 for c in cols if c not in ("p_play",)}).round({"p_play": 2})
+
+
+def blend_with_espn(t: pd.DataFrame, espn: pd.DataFrame) -> pd.DataFrame:
+    """Add ESPN's projection and the average of it and our median (round-3 E1: the average
+    beat ESPN on points in every 2023-2026 season; ESPN alone still set better lineups, E7)."""
+    from src.playoffs import name_key
+    e = espn.copy()
+    e["key"] = name_key(e["name"]).to_numpy()
+    e = e.drop_duplicates("key").set_index("key")["proj"]
+    t = t.copy()
+    t["espn_proj"] = name_key(t["name"]).map(e).to_numpy()
+    # E1 validated the average only on games played. ESPN at 0 means it expects him out
+    # (or on bye), so there is no "if he plays" number to average; leave it blank.
+    t["blend"] = ((t["q50"] + t["espn_proj"]) / 2).where(t["espn_proj"] > 0)
+    return t
 
 
 def report() -> str:
@@ -451,6 +498,7 @@ def main(argv: list[str] | None = None) -> int:
     rg = sub.add_parser("ranges"); rg.add_argument("--season", type=int, required=True); rg.add_argument("--week", type=int, required=True)
     rg.add_argument("--roster", default=str(ROOT / "data" / "roster.yaml"))
     rg.add_argument("--target-week", type=int, help="week to estimate chance to play (default: week + 1)")
+    rg.add_argument("--espn", help="CSV of ESPN projections for the target week: columns name, proj")
     a = ap.parse_args(argv)
     pd.set_option("display.width", 160)
     if a.cmd == "list":
@@ -473,7 +521,7 @@ def main(argv: list[str] | None = None) -> int:
         t = quantile_eval(); t.to_csv(OUT / "quantile_eval.csv", index=False)
         print(t.round(3).to_string(index=False)); print("Q1:", t.attrs["decision"])
     elif a.cmd == "ranges":
-        t = ranges(a.season, a.week, a.roster, target_week=a.target_week)
+        t = ranges(a.season, a.week, a.roster, target_week=a.target_week, espn_path=a.espn)
         dst = ROOT / "outputs" / "playoffs" / str(a.season); dst.mkdir(parents=True, exist_ok=True)
         t.to_csv(dst / f"roster_ranges_wk{a.week:02d}.csv", index=False); print(t.to_string(index=False))
     return 0

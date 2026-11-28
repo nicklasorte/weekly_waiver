@@ -163,3 +163,14 @@ def _(train, test):
         c = grid[np.argmin([np.abs(tr["y"].to_numpy()[m] - g * base_tr[m]).mean() for g in grid])]
         out[test["position"] == pos] *= c
     return out.to_numpy()
+
+
+@idea("hgb_all_vegas_rbv", "hgb_all_vegas, plus for RBs the carry share vacated by a teammate reported Out/Doubtful (round-3 E6)")
+def _(train, test):
+    f = POINTS_F + USAGE_F + PRIOR_F + VEGAS_F
+    out = pd.Series(_fit_per_position(train, test, f, _hgb()), index=test.index)
+    rb_tr, rb_te = train[train["position"] == "RB"], test[test["position"] == "RB"]
+    if not rb_te.empty:
+        out.loc[rb_te.index] = _fit_per_position(rb_tr, rb_te, f + ["vacated_report"], _hgb())[
+            np.flatnonzero((rb_te["position"] == "RB").to_numpy())]
+    return out.to_numpy()

@@ -145,6 +145,12 @@ class BlendTest(unittest.TestCase):
         self.assertEqual(list(out["blend"].iloc[:2]), [9.0, 16.0])
         self.assertTrue(np.isnan(out["blend"].iloc[2]))
 
+    def test_espn_zero_means_no_blend(self) -> None:
+        t = pd.DataFrame({"name": ["Brock Purdy"], "q50": [17.0]})
+        out = blend_with_espn(t, pd.DataFrame({"name": ["Brock Purdy"], "proj": [0.0]}))
+        self.assertEqual(out["espn_proj"].iloc[0], 0.0)
+        self.assertTrue(np.isnan(out["blend"].iloc[0]))
+
 
 if __name__ == "__main__":
     unittest.main()
