@@ -1,0 +1,39 @@
+"""Tests for the deterministic pieces of the draft model (registered in docs/draft_model.md)."""
+
+import unittest
+
+import pandas as pd
+
+from src.draft import keeper_surplus, position_offsets, replacement_levels, snake_slot, vona
+
+
+class TestDraft(unittest.TestCase):
+    def test_snake_slot(self):
+        self.assertEqual(snake_slot(1), 1)
+        self.assertEqual(snake_slot(12), 12)
+        self.assertEqual(snake_slot(13), 12)
+        self.assertEqual(snake_slot(24), 1)
+        self.assertEqual(snake_slot(25), 1)
+
+    def test_replacement_levels(self):
+        board = pd.DataFrame(dict(pos=["QB"] * 3 + ["RB"] * 3, proj=[300, 250, 200, 220, 180, 150]))
+        r = replacement_levels(board, {"QB": 2, "RB": 1})
+        self.assertEqual(r["QB"], 250)
+        self.assertEqual(r["RB"], 220)
+
+    def test_vona(self):
+        # candidate VOR 50; best same-position player at the next pick has expected VOR 30
+        self.assertEqual(vona(50.0, 30.0), 20.0)
+
+    def test_keeper_surplus(self):
+        self.assertEqual(keeper_surplus(keeper_vor=40.0, slot_vor=25.0), 15.0)
+
+    def test_position_offsets(self):
+        picks = pd.DataFrame(dict(pos=["TE", "TE", "WR"], pick=[10, 20, 30], ecr=[30, 38, 30]))
+        o = position_offsets(picks)
+        self.assertEqual(o["TE"], -19.0)
+        self.assertEqual(o["WR"], 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
