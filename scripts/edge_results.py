@@ -13,7 +13,7 @@ x3, x4, t1, s = j("edge/x3.json"), j("edge/x4.json"), j("edge/t1.json"), j("edge
 
 def cmp(c):
     live = sum(v != 0 for v in c["by_season"].values())  # a season with no feature signal has a difference of exactly 0
-    note = "" if live == c["seasons"] else f" ({c['seasons'] - live} season with no feature signal, so of {live} that could differ)"
+    note = "" if live == c["seasons"] else f" ({c['seasons'] - live} season had no feature signal and couldn't differ)"
     return f"{c['diff']:+.4f} (95% interval {c['ci_lo']:+.4f} to {c['ci_hi']:+.4f}), better in {c['better_seasons']} of {c['seasons']} seasons{note}, n = {c['n']:,}"
 
 
@@ -69,9 +69,12 @@ L += ["### What the results mean", "",
       + ", ".join(f"{k} {v['w_actual']:.2f} against {v['w_expected']:.2f}" for k, v in t1["blend_2014_2022"].items()) + " (no intervals computed).",
       "- **Goal-line role (G1) added nothing measurable.** On 2014–2022 RB rows, the goal-line share left the actual-TD weight unchanged, possibly "
       "because expected touchdowns already price carries inside the 5 (not tested).",
-      f"- **More sources beat any one site, not the current average,** on league-rostered player-weeks: the all-source average beat "
-      f"{s['best_single'].upper()} but couldn't be told apart from the ours-plus-ESPN average. The stacked model lost; its deficit shrank each "
-      "season, probably because it has under one to three seasons of source data to learn from. Rerun S2 after the 2027 season.",
+      (f"- **Adding sources didn't help on league-rostered player-weeks.** The all-source average "
+       f"{'beat' if s['S1_vs_best_single']['passes'] else 'did not reliably beat'} the best single source ({s['best_single'].upper()}, MAE "
+       f"{s['source_mae'][s['best_single']]:.3f}) and {'beat' if s['S1_vs_avg2']['passes'] else 'did not beat'} the ours-plus-ESPN average "
+       f"(MAE {s['mae']['avg2']:.3f}). The weakest input, ffopportunity (MAE {s['source_mae']['ffo']:.3f}), is season-to-date expected points rather "
+       "than a projection, which likely drags the equal-weight average. The stacked model lost; its deficit shrank each season, probably because "
+       "it has under one to three seasons of source data to learn from. Rerun S2 after the 2027 season."),
       "- **Blocking stays on the checklist, as a judgment call.** The registered pooled rule keeps item 4, but the measure is an upper bound and the "
       "K and D/ST focus is an unregistered split of 9 matchups. Item 4 now says: take the best D/ST your opponent needs if you have a spare bench "
       "spot, and never spend waiver priority on it or on a kicker.", "",
@@ -79,7 +82,8 @@ L += ["### What the results mean", "",
       "- **S1, S2, and X3 rows** are league-rostered player-weeks with an ESPN projection (from `e1_rows`), not every NFL player. \"Ours\" is "
       "`hgb_all_vegas_rbv`, mapped to the week it predicts.",
       "- **RotoWire is rescored from Sleeper's projected stats** in league scoring. Sleeper's own half-PPR total skips the −2 per interception. "
-      "Every stored 2023–2025 projection was last updated after that week's final kickoff, so they can't be confirmed as pregame numbers.",
+      "Every stored 2023–2025 projection was last updated after that week's final kickoff, so they can't be confirmed as pregame numbers. "
+      "The files were re-pulled on Nov 28 after an environment restart.",
       "- **X4's registered measure scores a blocked K or D/ST as zero,** because teams rarely bench a second one. The sensitivity row above "
       "replaces that zero with a replacement-level start.",
       "- **T1 rows are games with at least one target or carry,** not lab rows, and the registered per-season rule was applied to the three positions pooled.",
