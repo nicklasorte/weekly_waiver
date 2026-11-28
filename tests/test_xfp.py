@@ -63,3 +63,13 @@ class TestGoalLine(unittest.TestCase):
         g = gl_shares(p).set_index("player_id")["gl_share"]
         self.assertAlmostEqual(g["a"], 2 / 3)
         self.assertAlmostEqual(g["b"], 1 / 3)
+
+
+class TestHvtDefinition(unittest.TestCase):
+    def test_every_target_counts_carries_only_inside_10(self):
+        p = pd.DataFrame(dict(season=2030, week=1, posteam="AAA", player_id=["a", "a", "b"],
+                              kind=["rec", "rush", "rush"], yardline_100=[40, 30, 5]))
+        h = hvt_shares(p).set_index("player_id")
+        # a: target at the 40 counts, carry at the 30 doesn't -> 1; b: carry at the 5 -> 1
+        self.assertEqual(int(h.loc["a", "hvt"]), 1)
+        self.assertEqual(int(h.loc["b", "hvt"]), 1)
