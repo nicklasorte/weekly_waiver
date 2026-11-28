@@ -53,3 +53,13 @@ class BlockingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGoalLine(unittest.TestCase):
+    def test_gl_shares(self):
+        from src.xfp import gl_shares
+        p = pd.DataFrame(dict(season=2030, week=1, posteam="AAA", player_id=["a", "a", "b", "b"],
+                              yardline_100=[3, 5, 2, 8]))
+        g = gl_shares(p).set_index("player_id")["gl_share"]
+        self.assertAlmostEqual(g["a"], 2 / 3)
+        self.assertAlmostEqual(g["b"], 1 / 3)

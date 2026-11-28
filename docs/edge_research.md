@@ -167,3 +167,16 @@ Source MAE on the S rows (points per player-week): OURS 5.641, ESPN 5.539, RW 5.
 
 <!-- results:end -->
 
+
+---
+
+## Added test (registered Nov 28, 2026, before any code or run)
+
+### G1: do RB goal-line roles explain why past touchdowns still count?
+
+T1 found that actual touchdowns keep weight for RBs (0.25) beside expected touchdowns (0.40). One possible reason is the goal-line role: who gets the carries inside the 5.
+
+- **Feature:** an RB's share of his team's carries inside the opponent's 5-yard line, season to date (`us_gl_share`) and over the last 3 games (`u3_gl_share`). Built from nflverse play-by-play, regular season, no two-point tries (`src/xfp.py`, `gl_shares`).
+- **G1a, explanation:** refit the T1 regression for RBs (2014–2022) with the season-to-date goal-line share added. The goal-line role explains the actual-TD weight if that weight falls by at least half (below 0.127). Otherwise it doesn't.
+- **G1b, model:** idea `hgb_rbv_gl`, which is `hgb_all_vegas_rbv` plus the two goal-line features for RBs only, scored on RB rows against `hgb_all_vegas_rbv`. Same rule as X2: lower MAE in at least 3 of 4 seasons (2023–2026) with the player-bootstrap interval below zero, and lower MAE on 2014–2022 overall. If it passes, it becomes the default projection. If not, nothing changes.
+- **Gate:** the `hgb_all_vegas_rbv` predictions for 2023–2026 must not change.
