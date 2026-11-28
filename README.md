@@ -8,31 +8,93 @@ land, so a result is only meaningful alongside the data revision it was computed
 against — hence `data/raw/MANIFEST.json`, which is committed while the data
 itself is not.
 
-## Layout
+## System overview
+
+The repo runs one fantasy team: NCFOM team 7 (Always Call Tails) in ESPN league 1693524206, a 12-team half-PPR keeper league (full PPR for TE) with rolling waivers and two-week playoff matchups. The aim is to find where this league misprices value ([docs/moneyball.md](docs/moneyball.md)) and to act only on edges that passed a rule registered before the test ran. The system proposes; Nick approves and makes every move.
+
+### How the parts connect
 
 ```
-src/fetch.py       download nflverse data, pin every file with a sha256
-src/features.py    build the backward-looking player-week panel
-src/models.py      fit and persist the per-position models
-src/weekly.py      score the wire pool for one season/week
-src/report.py      write the weekly markdown report
-src/ledger.py      grade past recommendations after the fact
-src/log_claim.py   log a comparison arm's picks in one command
-src/points_lab.py  lab for testing points-prediction ideas walk-forward (ideas in src/lab_ideas.py)
-src/streamers.py   K and D/ST streaming projections (Vegas / scoring average)
-src/availability.py chance each player plays (injury + practice reports)
-src/edge.py        weekly edge checklist, filled with this week's facts
-src/playoffs.py    rank adds by fantasy-playoff lineup gain; insurance board; backtest
-scripts/espn_export.js  export league history to CSV from a signed-in browser
+                 ┌──────────────────────── public data ────────────────────────┐
+                 │ nflverse: stats, snaps, play-by-play, participation,         │
+                 │   injuries, depth charts, schedules, lines, wind             │
+                 │ FantasyPros ranks (dynastyprocess), Sleeper/RotoWire,        │
+                 │ ffopportunity expected points, Odds API props (key needed)   │
+                 └──────────────┬───────────────────────────────┬──────────────┘
+                                │ fetch.py (sha256 pins)        │ snapshot.py, sleeper_snapshot.py,
+                                ▼                               │ props_snapshot.py (pregame, as-of)
+ ESPN league history ──► features.py: player-week panel         ▼
+ (espn_export.js,         (join keys, 1% coverage gate)   data/external/snapshots/
+  built-in browser)              │
+        │                        ▼
+        │            points_lab.py + lab_ideas.py ── xfp.py, routes.py, sources.py (edge tests)
+        │              │ default projection hgb_all_vegas_rbv
+        │              ├─► ranges: tier quantiles, bagged spread, is_tie
+        │              └─► availability.py + q_calib.py: chance to play
+        │                        │
+        ├──► profiles.py ────────┤
+        │    (rival habits)      ▼
+        ├──► playoffs.py ──► edge.py checklist ──► docs/playoff_weekly_prompt.md ──► Nick decides
+        ├──► trades.py (keeper-aware) ─────────────┘          ▲
+        │    streamers.py (K, D/ST by Vegas, wind) ───────────┘
+        └──► draft.py: draft board, keepers, assistant ──► docs/draft_page (live board)
+```
 
+### Live decisions
+
+| Decision | Tool | Rule in use |
+|---|---|---|
+| Waiver claims | `playoffs.py` | Rank by playoff lineup gain (`shrunk_ppg`); insure the riskiest starters |
+| Start or sit | ESPN projection | ESPN sets the lineup; the model flags only calls outside the tie band (`is_tie`) |
+| Who might sit | `availability.py`, `q_calib.py` | Out = 0, Doubtful = 0.01, Questionable recalibrated by team (adopted although it missed its calibration bar) |
+| D/ST | `streamers.py` | Stream by Vegas; switch only on a gap of 3 or more points |
+| Kicker | `streamers.py` | Never spend waiver priority; check the wind |
+| Trades | `trades.py` | Gain must beat the projection noise, the partner must not lose, and the change in keeper value is shown |
+| Rival claims | `profiles.py` | Plan around the stable habits only (D/ST churn, add volume) |
+| Draft and keepers (2027) | `draft.py` | League-fit board, keeper option value, assistant as a second opinion |
+
+### Modules
+
+| Module | Role |
+|---|---|
+| `src/fetch.py` | Download nflverse data and pin each file with a sha256 |
+| `src/features.py` | Player-week panel: stats joined to snaps, shares, shrinkage, role signals, coverage gate |
+| `src/models.py`, `src/weekly.py`, `src/report.py` | Original waiver model, weekly wire scoring, markdown report |
+| `src/ledger.py`, `src/log_claim.py` | Grade past recommendations; log claims |
+| `src/points_lab.py`, `src/lab_ideas.py`, `src/round3.py` | Walk-forward prediction lab, ranges, tiers, bagging, tie test |
+| `src/availability.py`, `src/q_calib.py` | Chance to play; Questionable recalibration |
+| `src/xfp.py`, `src/routes.py`, `src/sources.py` | Edge tests: expected points, goal-line share, routes, all-source stacking |
+| `src/playoffs.py` | Playoff waiver board, insurance board, backtest |
+| `src/streamers.py` | K and D/ST projections |
+| `src/edge.py` | Weekly edge checklist |
+| `src/trades.py` | Keeper-aware trade search on live rosters |
+| `src/profiles.py` | Manager profiles: in-game habits by team ID, with a stability test |
+| `src/snapshot.py`, `src/sleeper_snapshot.py`, `src/props_snapshot.py` | As-of snapshots of lines, injuries, projections, trending adds, props |
+| `src/draft.py` | Draft models D1–D8, keepers, command-line assistant |
+| `scripts/*_results.py` | Write every results section from result files |
+| `scripts/espn_export.js` | Export league history from a signed-in ESPN browser |
+
+### Where things live
+
+```
 data/raw/          downloaded source files (gitignored, except MANIFEST.json)
-data/processed/    derived panel (gitignored)
-data/history/      committed CSV snapshots: league history (ESPN) and NFL history
-docs/              playoff plan and next-season design
-graphics/          catalog of every league graphic
-playoff_race/      2026 playoff-odds models and charts
-outputs/           backtests, weekly tables, reports, claim ledger
+data/processed/    derived panels and feature files
+data/history/      committed league history (ESPN) and NFL history snapshots
+data/external/     dated pregame snapshots
+docs/              plans, registered rules, results, reviews (index: docs/plans_and_reviews.md)
+outputs/           backtests, experiments, playoff boards, trade searches, profiles
+graphics/, playoff_race/   league graphics and 2026 playoff-odds charts
+tests/             unit tests, each committed before the code it covers
 ```
+
+### How results are kept honest
+
+- Each pass rule is registered in a doc before the test runs, and each test is committed before its code.
+- Validation is walk-forward with a player-cluster bootstrap. A results section is written by a script from result files, never by hand.
+- The panel and draft pool stop on more than 1% unmatched points, and every new join checks that its key is unique.
+- Draft replays assert that each pick was available at the time.
+- Four earlier reviews (three code and methods reviews and one red team) are logged with their status in [docs/plans_and_reviews.md](docs/plans_and_reviews.md). The full map is in [docs/system_map.md](docs/system_map.md), and the open gaps are in [docs/edge_gaps_plan.md](docs/edge_gaps_plan.md).
+- No credentials are stored in the repo. `data/roster.yaml` is gitignored, and the props key is read only from `ODDS_API_KEY`.
 
 ## Setup
 

@@ -4,6 +4,8 @@ This file indexes every plan in this repo and records the independent reviews of
 
 ## Plans
 
+- [edge_gaps_plan.md](edge_gaps_plan.md): ten untested gaps ranked by the decision they change (Nov 28). System overview in the [README](../README.md#system-overview).
+
 | Plan | What it covers | Status |
 |---|---|---|
 | [playoff_plan_2026.md](playoff_plan_2026.md) | 2026 playoff approach: waiver board, insurance, D/ST streaming | In use, Weeks 13–17 |
