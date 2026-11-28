@@ -1,0 +1,62 @@
+pos,name,team,opp,projection,method,implied_total_used,ppg_used,available
+DST,Bills D/ST,BUF,NE,10.18,vegas,16.0,22.1,True
+DST,Eagles D/ST,PHI,ARI,9.37,vegas,17.25,17.36,True
+DST,Buccaneers D/ST,TB,LAC,9.21,vegas,17.5,16.8,False
+DST,Broncos D/ST,DEN,MIA,8.75,scoring average,,15.7,False
+DST,Vikings D/ST,MIN,CAR,8.24,vegas,19.0,25.4,False
+DST,Cardinals D/ST,ARI,PHI,7.43,vegas,20.25,18.73,True
+DST,Bengals D/ST,CIN,CLE,7.43,vegas,20.25,18.8,True
+DST,Texans D/ST,HOU,PIT,7.31,scoring average,,21.91,False
+DST,Dolphins D/ST,MIA,DEN,7.31,scoring average,,21.91,True
+DST,49ers D/ST,SF,NYG,7.27,vegas,20.5,22.6,True
+DST,Packers D/ST,GB,NO,6.95,vegas,21.0,21.5,False
+DST,Rams D/ST,LA,KC,6.63,vegas,21.5,25.55,False
+DST,Commanders D/ST,WAS,TEN,6.63,vegas,21.5,19.7,False
+DST,Steelers D/ST,PIT,HOU,6.39,scoring average,,25.9,False
+DST,Seahawks D/ST,SEA,DAL,5.82,vegas,22.75,31.25,False
+DST,Lions D/ST,DET,ATL,5.66,vegas,23.0,20.1,False
+DST,Chiefs D/ST,KC,LA,5.66,vegas,23.0,24.91,False
+DST,Chargers D/ST,LAC,TB,5.66,vegas,23.0,22.3,True
+DST,Bears D/ST,CHI,JAX,5.5,vegas,23.25,28.7,False
+DST,Panthers D/ST,CAR,MIN,4.69,vegas,24.5,18.6,False
+DST,Saints D/ST,NO,GB,4.04,vegas,25.5,21.73,True
+DST,Titans D/ST,TEN,WAS,3.72,vegas,26.0,21.8,True
+DST,Browns D/ST,CLE,CIN,3.56,vegas,26.25,29.8,True
+DST,Jaguars D/ST,JAX,CHI,3.56,vegas,26.25,27.36,False
+DST,Falcons D/ST,ATL,DET,3.4,vegas,26.5,29.36,True
+DST,Giants D/ST,NYG,SF,3.08,vegas,27.0,31.6,True
+DST,Patriots D/ST,NE,BUF,2.11,vegas,28.5,29.64,True
+DST,Cowboys D/ST,DAL,SEA,1.94,vegas,28.75,22.3,True
+K,Jason Myers,SEA,DAL,9.58,vegas,28.75,22.3,True
+K,Tyler Bass,BUF,NE,9.53,vegas,28.5,29.64,False
+K,Eddy Pineiro,SF,NYG,9.21,vegas,27.0,31.6,True
+K,Jake Bates,DET,ATL,9.1,vegas,26.5,29.36,False
+K,Evan McPherson,CIN,CLE,9.05,vegas,26.25,29.8,True
+K,Cairo Santos,CHI,JAX,9.05,vegas,26.25,27.36,False
+K,Drew Stevens,WAS,TEN,8.99,vegas,26.0,21.8,True
+K,Trey Smack,GB,NO,8.89,vegas,25.5,21.73,True
+K,Will Reichard,MIN,CAR,8.67,vegas,24.5,18.6,False
+K,Ka'imi Fairbairn,HOU,PIT,8.49,scoring average,,25.9,False
+K,Cam Little,JAX,CHI,8.4,vegas,23.25,28.7,False
+K,Chris Boswell,PIT,HOU,8.37,scoring average,,21.91,True
+K,Wil Lutz,DEN,MIA,8.37,scoring average,,21.91,True
+K,Harrison Mevis,LA,KC,8.35,vegas,23.0,24.91,True
+K,Blake Grupe,LA,KC,8.35,vegas,23.0,24.91,True
+K,Nick Folk,ATL,DET,8.35,vegas,23.0,20.1,True
+K,Jake Moody,ATL,DET,8.35,vegas,23.0,20.1,True
+K,Chase McLaughlin,TB,LAC,8.35,vegas,23.0,22.3,False
+K,Brandon McManus,LA,KC,8.35,vegas,23.0,24.91,True
+K,Joshua Karty,LA,KC,8.35,vegas,23.0,24.91,True
+K,Brandon Aubrey,DAL,SEA,8.3,vegas,22.75,31.25,False
+K,Zane Gonzalez,MIA,DEN,8.19,scoring average,,15.7,True
+K,Daniel Carlson,MIA,DEN,8.19,scoring average,,15.7,True
+K,Joey Slye,TEN,WAS,8.03,vegas,21.5,19.7,True
+K,Harrison Butker,KC,LA,8.03,vegas,21.5,25.55,False
+K,Charlie Smyth,NO,GB,7.92,vegas,21.0,21.5,True
+K,Dominic Zvada,NYG,SF,7.82,vegas,20.5,22.6,False
+K,Andre Szmyt,CLE,CIN,7.76,vegas,20.25,18.8,True
+K,Jake Elliott,PHI,ARI,7.76,vegas,20.25,18.73,True
+K,Ryan Fitzgerald,CAR,MIN,7.49,vegas,19.0,25.4,True
+K,Cameron Dicker,LAC,TB,7.17,vegas,17.5,16.8,False
+K,Chad Ryland,ARI,PHI,7.12,vegas,17.25,17.36,True
+K,Andy Borregales,NE,BUF,6.85,vegas,16.0,22.1,True
