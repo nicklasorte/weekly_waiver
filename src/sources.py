@@ -24,7 +24,15 @@ OUT = ROOT / "outputs" / "experiments" / "edge"
 SLEEPER = Path("/tmp/src/sleeper")   # untrusted downloads, read only
 FFO = Path("/tmp/src/ffo")
 IDS = Path("/tmp/src/ids/db_playerids.csv")
-SOURCES = ["ours", "espn", "rw", "ecr"]
+SOURCES = ["ours", "espn", "rw", "ecr", "ffo"]  # ffo: ffopportunity expected points, season to date
+
+
+def league_from_sleeper(st: dict, pos: str) -> float:
+    """League scoring from Sleeper's projected stats: half PPR (full for TE), 4-point pass TD, -2 per INT and lost fumble."""
+    g = lambda k: float(st.get(k) or 0)
+    return (0.04 * g("pass_yd") + 4 * g("pass_td") - 2 * g("pass_int") + 0.1 * g("rush_yd") + 6 * g("rush_td")
+            + (1.0 if pos == "TE" else 0.5) * g("rec") + 0.1 * g("rec_yd") + 6 * g("rec_td")
+            + 2 * (g("pass_2pt") + g("rush_2pt") + g("rec_2pt")) - 2 * g("fum_lost"))
 
 
 def load_sleeper() -> pd.DataFrame:
@@ -35,7 +43,8 @@ def load_sleeper() -> pd.DataFrame:
             if st.get("pts_half_ppr") is None:
                 continue
             pos = pl.get("position")
-            rw = st["pts_half_ppr"] + (0.5 * (st.get("rec") or 0) if pos == "TE" else 0)
+            # Sleeper's own half-PPR total doesn't take -2 per interception (review finding); rescore from its stats
+            rw = league_from_sleeper(st, pos)
             rows.append(dict(season=int(x["season"]), week=int(x["week"]), sleeper_id=str(x["player_id"]),
                              rw=float(rw), rw_updated=x.get("updated_at") or x.get("last_modified"), game_id=x.get("game_id")))
     return pd.DataFrame(rows).drop_duplicates(["season", "week", "sleeper_id"])
@@ -58,15 +67,27 @@ def load_ffo() -> pd.DataFrame:
     return d.dropna(subset=["next_week"]).assign(week=lambda x: x["next_week"].astype(int))[["season", "week", "player_id", "ffo_std"]]
 
 
+def ours_by_target_week(name: str = "hgb_all_vegas_rbv") -> pd.DataFrame:
+    """The lab's walk-forward prediction for each player's next game, keyed by the week it predicts."""
+    from src.points_lab import PREDS, build_frame
+    f = build_frame()[["player_id", "season", "week", "y_week"]]
+    p = pd.read_csv(PREDS / f"{name}.csv.gz").merge(f, on=["player_id", "season", "week"])
+    return p.drop(columns=["week"]).rename(columns={"y_week": "week", "pred": "ours"}).dropna(subset=["week"]) \
+        .astype({"week": int}).drop_duplicates(["player_id", "season", "week"])
+
+
 def build() -> pd.DataFrame:
     r = pd.read_csv(ROOT / "outputs" / "experiments" / "round3" / "e1_rows.csv.gz")
-    r = r.rename(columns={"pred": "ours", "proj": "espn"})
+    # e1_rows' pred is hgb_all_vegas; the registered "ours" is hgb_all_vegas_rbv (review finding)
+    r = r.drop(columns=["pred"]).merge(ours_by_target_week(), on=["player_id", "season", "week"], how="left")
+    r = r.rename(columns={"proj": "espn"})
     ids = pd.read_csv(IDS, usecols=["gsis_id", "sleeper_id"], dtype=str).dropna().drop_duplicates("gsis_id")
     r = r.merge(ids, left_on="player_id", right_on="gsis_id", how="left")
     r = r.merge(load_sleeper(), on=["season", "week", "sleeper_id"], how="left")
     x3 = pd.read_csv(OUT / "x3_rows.csv.gz")[["season", "week", "player_id", "ecr_pts"]].rename(columns={"ecr_pts": "ecr"})
     r = r.merge(x3.drop_duplicates(["season", "week", "player_id"]), on=["season", "week", "player_id"], how="left")
     r = r.merge(load_ffo(), on=["season", "week", "player_id"], how="left")
+    r["ffo"] = r["ffo_std"]
     # lab features for the same target game
     from src.points_lab import build_frame
     from src.lab_ideas import POINTS_F, USAGE_F, VEGAS_F
@@ -100,23 +121,26 @@ def stacked(r: pd.DataFrame, feats: list[str]) -> pd.Series:
     first = r["season"].min()
     for pos in ("QB", "RB", "WR", "TE"):
         rp = r[r["pos"] == pos]
+        cache = {}  # after the first season the training set is fixed for the whole season: fit once
         for (s, w), te in rp.groupby(["season", "week"]):
             tr = rp[(rp["season"] < s) | ((rp["season"] == s) & (rp["week"] < w))] if s == first else rp[rp["season"] < s]
             if len(tr) < 100:
                 continue
-            m = HistGradientBoostingRegressor(loss="absolute_error", max_depth=3, max_iter=200, learning_rate=0.05,
-                                              min_samples_leaf=20, random_state=0).fit(tr[feats], tr["pts"])
-            out.loc[te.index] = m.predict(te[feats])
+            key = (s, w) if s == first else s
+            if key not in cache:
+                cache[key] = HistGradientBoostingRegressor(loss="absolute_error", max_depth=3, max_iter=200, learning_rate=0.05,
+                                                           min_samples_leaf=20, random_state=0).fit(tr[feats], tr["pts"])
+            out.loc[te.index] = cache[key].predict(te[feats])
     return out
 
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     r = build()
-    res = {"rows_e1": int(len(r)), "coverage": {c: round(float(r[c].notna().mean()), 3) for c in SOURCES + ["ffo_std"]}}
+    res = {"rows_e1": int(len(r)), "coverage": {c: round(float(r[c].notna().mean()), 3) for c in SOURCES}}
     # caveat check: was RotoWire's stored projection last updated after the player's game started?
     g = pd.read_csv(ROOT / "data" / "raw" / "games.csv", low_memory=False)
-    r = r[r["espn"].notna() & r["rw"].notna()].copy()
+    r = r[r["espn"].notna() & r["rw"].notna() & r["ours"].notna()].copy()
     res["rows_espn_and_rw"] = int(len(r))
     res["rows_by_season"] = {int(k): int(v) for k, v in r.groupby("season").size().items()}
     res["source_mae"] = {c: round(float((r["pts"] - r[c]).abs()[r[c].notna()].mean()), 4) for c in SOURCES}
@@ -129,14 +153,15 @@ def main() -> int:
     res["S1_vs_best_single"] = _vs(r.dropna(subset=[best]), "all_avg", best)
     res["S1_vs_avg2"] = _vs(r, "all_avg", "avg2")
     from src.lab_ideas import POINTS_F, USAGE_F, VEGAS_F
-    r["s2"] = stacked(r, SOURCES + ["ffo_std"] + POINTS_F + USAGE_F + VEGAS_F)
+    r["s2"] = stacked(r, SOURCES + POINTS_F + USAGE_F + VEGAS_F)
     rs = r.dropna(subset=["s2"])
     res["S2_rows"] = int(len(rs))
     res["S2_vs_S1"] = _vs(rs, "s2", "all_avg")
     res["mae"] = {c: round(float((r["pts"] - r[c]).abs().mean()), 4) for c in ["all_avg", "avg2"]}
     res["mae"]["s2"] = round(float((rs["pts"] - rs["s2"]).abs().mean()), 4)
     s1 = res["S1_vs_best_single"]["passes"] and res["S1_vs_avg2"]["passes"]
-    res["decision"] = ("S2 becomes the live projection" if res["S2_vs_S1"]["passes"] and s1 else
+    # registered: S2 is adopted if it passes, whether or not S1 did (review finding)
+    res["decision"] = ("S2 becomes the live projection" if res["S2_vs_S1"]["passes"] else
                        "show the all-source average" if s1 else
                        "no change: ESPN orders lineups, ESPN-plus-ours average stays the point estimate")
     r[["season", "week", "player_id", "pos", "pts"] + SOURCES + ["all_avg", "avg2", "s2"]].to_csv(OUT / "s_rows.csv.gz", index=False)

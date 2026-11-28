@@ -137,6 +137,9 @@ def join_key(names: pd.Series) -> pd.Series:
         .str.replace(".", "", regex=False)
         .str.replace("'", "", regex=False)
         .str.strip()
+        # snap files often drop the suffix the stats files keep ("brian thomas" vs "brian thomas jr")
+        .str.replace(r"\s+(jr|sr|ii|iii|iv|v)$", "", regex=True)
+        .str.strip()
     )
 
 

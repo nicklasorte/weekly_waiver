@@ -7,23 +7,23 @@
    "league_better": false
   },
   "2024": {
-   "league": 0.292,
-   "baseline": 0.288,
-   "league_better": false
+   "league": 0.133,
+   "baseline": 0.1426,
+   "league_better": true
   },
   "2025": {
-   "league": 0.4069,
-   "baseline": 0.4137,
+   "league": 0.1897,
+   "baseline": 0.1935,
    "league_better": true
   },
   "2026": {
-   "league": 0.5371,
-   "baseline": 0.5224,
-   "league_better": false
+   "league": 0.2999,
+   "baseline": 0.3117,
+   "league_better": true
   }
  },
- "league_wins": "1 of 4",
- "simulator": "baseline",
+ "league_wins": "3 of 4",
+ "simulator": "league",
  "fit_all_seasons": {
   "off": {
    "QB": 3.0,
@@ -48,7 +48,7 @@
    "9": 0.0,
    "10": 0.041666666666666664,
    "11": 0.2708333333333333,
-   "12": 0.2916666666666667,
+   "12": 0.2708333333333333,
    "13": 0.5,
    "14": 0.6041666666666666,
    "15": 0.3541666666666667
@@ -57,5 +57,6 @@
    "QB": 3,
    "TE": 3
   }
- }
+ },
+ "note": "All keepers are removed from the pool before the draft starts (review fix, Nov 28)."
 }

@@ -10,23 +10,23 @@ The strongest researchers agree on four things:
 - Expect hot streaks to fade.
 - Accept that the playoffs are mostly luck, so only small edges, used every week, add up.
 
-This repo's own tests agree with all four. The main untested ideas are expected fantasy points from play-by-play, RB high-value touches, more projection sources in the average, and whether denying your opponent pickups pays.
+This repo's own tests agree with all four. The newer ideas tested on Nov 28 (expected points, RB high-value touches, goal-line share, more projection sources, a stacked model) didn't beat the current model; see Results.
 
 ## Method by method
 
 | Method (who) | What the research says | What this repo found | Status |
 |---|---|---|---|
-| **Average many forecasts** (Petersen, FantasyPros, Fantasy Football Analytics) | Averaged projections beat every single source, every year studied. The gain comes from errors cancelling, which only works when sources miss in different directions (they often don't: 70–78% of player forecasts all miss on the same side). | Average of our model and ESPN beat ESPN in all 4 seasons, 2023–2026 (round-3 E1). ESPN alone still set better lineups (E7). | **Agrees.** More sources (X3, S1) beat ESPN alone but not the current two-way average. |
+| **Average many forecasts** (Petersen, FantasyPros, Fantasy Football Analytics) | Averaged projections beat every single source, every year studied. The gain comes from errors cancelling, which only works when sources miss in different directions (they often don't: 70–78% of player forecasts all miss on the same side). | Average of our model and ESPN beat ESPN in all 4 seasons, 2023–2026 (round-3 E1). ESPN alone still set better lineups (E7). | **Agrees.** On league-rostered player-weeks, the all-source average (S1) beat any single source but not the current two-way average; X3 tested only against the two-way average. |
 | **Opportunity over points** (Barrett, Zachariason, PFF, SumerSports) | Target share is the stickiest stat, with a year-to-year correlation of about 0.70. Yards per route run is the one efficiency stat that predicts. | Usage lowered error by 0.12 per player per week over points history, in all 4 seasons and replicated on 2014–2022 (round 1, round 3). | **Agrees.** Per-route stats need route data that isn't in free nflverse. |
-| **Expected fantasy points and touchdown regression** (PFF, Mike Clay, Fantasy Footballers) | Touchdowns mostly follow opportunity; players far above their expected touchdowns tend to fall back. | Not tested: the panel uses usage shares, not play-level expected points. | **Agrees (T1)**, but adding expected points to the model didn't help (X1). |
+| **Expected fantasy points and touchdown regression** (PFF, Mike Clay, Fantasy Footballers) | Touchdowns mostly follow opportunity; players far above their expected touchdowns tend to fall back. | Touchdowns follow opportunity (T1, RB, WR, and TE pooled). Adding play-level expected points to the model didn't lower its error (X1). | **Agrees; no model gain.** |
 | **High-value touches for RBs** (Gretch) | Targets and carries near the goal line explain RB upside and are predictable. | No gain over the current model (X2). | **Tested, no gain.** |
 | **Hot streaks fade** (Harstad) | The 24 hottest players entering the fantasy playoffs regressed about 98% of the way back to their season average. | Season average beat last-3-game average (4.255 against 4.465 MAE) and last game (5.250) in round 1. | **Agrees.** Don't chase hot pickups for the playoffs. |
-| **The best team usually loses** (Harstad) | Higher seeds win only about 58% of playoff matchups. | No #1 seed has won this league (2023–2025). Our semifinal simulation says 70–78% for Always Call Tails. | **Agrees in direction.** Our number is higher because the gap to seed 4 is larger than average. |
+| **The best team usually loses** (Harstad) | Higher seeds win only about 58% of playoff matchups. | No #1 seed has won this league (2023–2025). Our semifinal simulation says 70–78% for Always Call Tails. | **Agrees in direction.** Our number is higher, likely because the gap to seed 4 is larger than average (not tested). |
 | **Variance theses** (Harstad) | Consistency barely matters, and doesn't repeat year to year. Favorites want low variance, underdogs high. Same-team QB+WR adds variance. Points matter far more than variance. | Same-team QB and pass-catcher misses correlate at 0.24 (round 3, both periods). | **Agrees.** Checklist item 5 is right, but it's a tiebreaker, not a strategy. |
 | **Vegas for D/ST and K** (4for4, RotoWire, RotoBaller) | Stream defenses against low implied totals; Vegas is the best kicker predictor. | D/ST: Vegas beat season average and ESPN's projection (rank correlation 0.35 against 0.24). K: Vegas passed, but the signal is weak (0.12) (`docs/streamers.md`). | **Agrees for D/ST; weaker for K.** |
 | **Player prop lines** (CBS Inside the Lines) | Prop lines are often a better predictor than consensus rankings. | Not testable: no free source of historical props. | **Untested** (needs data). |
-| **Deny opponents points** (Harstad) | Footballguys' Nov 14, 2026 column, *Deny Points and You Deny Yourself*, asks whether a roster spot is worth spending on keep-away. Its title suggests the answer is usually no. I read only the listing, not the article. | Skill-player pickups never decided a winners-bracket matchup here; K and D/ST pickups decided 3 of 9 (X4). | **Agrees for skill players.** Item 4 narrowed to K and D/ST. |
-| **Decision biases** (Baseball Prospectus, Renee Miller) | Managers who see themselves as favorites start safer, inferior players; they pick middle options by default. | Managers here start 0.55 points a week below ESPN's top projections (E7). | **Agrees.** That gap is the bias, measured. |
+| **Deny opponents points** (Harstad) | Footballguys' Nov 14, 2026 column, *Deny Points and You Deny Yourself*, asks whether a roster spot is worth spending on keep-away. Its title suggests the answer is usually no. This review used only the listing, not the article. | Skill-player pickups alone never decided one of 9 winners-bracket matchups; K and D/ST pickups alone decided 2, an upper bound (X4). | **Agrees for skill players.** Item 4 is now a judgment call limited to D/ST. |
+| **Decision biases** (Baseball Prospectus, Renee Miller) | Managers who see themselves as favorites start safer, inferior players; they pick middle options by default. | Across 636 league team-weeks, managers' actual lineups scored 0.55 points a week less than ESPN-ordered lineups (E7, no interval). | **Consistent with it**, not proof: information or timing could explain the gap too. |
 
 ## Experiments (pass rules fixed before running)
 
@@ -41,9 +41,9 @@ Not testable with free data: per-route stats (yards per route run, targets per r
 
 ## What changes now
 
-- **Checklist item 4 (deny your opponent):** tested (X4) and narrowed to K and D/ST. See Results.
-- **No model change.** X1, X2, X3, S1, and S2 didn't meet their rules, so `hgb_all_vegas_rbv` and the ours-plus-ESPN average stay.
-- **Nothing else changes.** Every other edge in the checklist matches both the research and this league's data.
+- **Checklist item 4 (deny your opponent):** kept under the registered rule (X4), reworded as a judgment call: take the best D/ST your opponent needs if you have a spare bench spot; never spend waiver priority on it or on a kicker.
+- **No model change.** X1, X2, X3, G1b, S1, and S2 didn't meet their rules, so `hgb_all_vegas_rbv` and the ours-plus-ESPN average stay.
+- **No other checklist item changes.** Items not tested here keep their earlier evidence.
 
 ## Sources
 

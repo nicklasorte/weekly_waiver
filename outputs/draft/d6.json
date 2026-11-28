@@ -1,28 +1,28 @@
 {
  "seasons": {
   "2023": {
-   "assistant": -113.5,
-   "nick": -207.5,
-   "best_ecr": 355.7
+   "d5": 5.3,
+   "nick": -79.4,
+   "best_ecr": 233.8
   },
   "2024": {
-   "assistant": 460.2,
-   "nick": 110.4,
-   "best_ecr": 467.5
+   "d5": -87.7,
+   "nick": 13.6,
+   "best_ecr": 250.3
   },
   "2025": {
-   "assistant": -199.6,
-   "nick": -101.1,
-   "best_ecr": -765.4
+   "d5": -328.1,
+   "nick": -120.8,
+   "best_ecr": 60.6
   }
  },
- "simulator_offsets": false,
  "total": {
-  "assistant": 147.1,
-  "nick": -198.2,
-  "best_ecr": 57.8
+  "d5": -410.5,
+  "nick": -186.6,
+  "best_ecr": 544.7
  },
- "assistant_beats_nick": "2 of 3",
- "passes": true,
- "note": "Rounds 1-13 non-keeper picks only; a Nick pick not on the ECR pool (or a K/DST) counts as 0 VOR."
+ "assistant_beats_nick": "1 of 3",
+ "passes": false,
+ "simulator_offsets": true,
+ "note": "Realized VOR summed over Rounds 1-13 non-keeper picks, bench included."
 }

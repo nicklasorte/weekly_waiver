@@ -1,6 +1,9 @@
 {
  "matchups": 9,
  "flips": 3,
+ "flips_kdst_only": 2,
+ "flips_skill_only": 0,
+ "flips_with_replacement_kdst": 1,
  "decision": "keep blocking on the checklist",
  "rows": [
   {
@@ -26,7 +29,13 @@
      "pts": 22.0,
      "marginal": 22.0
     }
-   ]
+   ],
+   "kdst_marginal": 34.0,
+   "skill_marginal": 0,
+   "kdst_vs_replacement": 27.5,
+   "flips_kdst_only": false,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   },
   {
    "season": 2023,
@@ -65,7 +74,13 @@
      "pts": -3.0,
      "marginal": -3.0
     }
-   ]
+   ],
+   "kdst_marginal": 0.0,
+   "skill_marginal": 4.6,
+   "kdst_vs_replacement": -5.0,
+   "flips_kdst_only": false,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   },
   {
    "season": 2023,
@@ -83,7 +98,13 @@
      "pts": 6.2,
      "marginal": 6.2
     }
-   ]
+   ],
+   "kdst_marginal": 0,
+   "skill_marginal": 6.2,
+   "kdst_vs_replacement": 0,
+   "flips_kdst_only": false,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   },
   {
    "season": 2024,
@@ -108,7 +129,13 @@
      "pts": 2.2,
      "marginal": 2.2
     }
-   ]
+   ],
+   "kdst_marginal": 13.0,
+   "skill_marginal": 2.2,
+   "kdst_vs_replacement": 8.75,
+   "flips_kdst_only": false,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   },
   {
    "season": 2024,
@@ -161,7 +188,13 @@
      "pts": 2.3,
      "marginal": 2.3
     }
-   ]
+   ],
+   "kdst_marginal": 58.0,
+   "skill_marginal": 6.9,
+   "kdst_vs_replacement": 44.25,
+   "flips_kdst_only": true,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   },
   {
    "season": 2024,
@@ -221,7 +254,13 @@
      "pts": 10.0,
      "marginal": 10.0
     }
-   ]
+   ],
+   "kdst_marginal": 27.0,
+   "skill_marginal": 23.9,
+   "kdst_vs_replacement": 5.75,
+   "flips_kdst_only": false,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   },
   {
    "season": 2025,
@@ -267,7 +306,13 @@
      "pts": 4.0,
      "marginal": 4.0
     }
-   ]
+   ],
+   "kdst_marginal": 40.0,
+   "skill_marginal": 4.5,
+   "kdst_vs_replacement": 25.25,
+   "flips_kdst_only": true,
+   "flips_skill_only": false,
+   "flips_with_replacement": true
   },
   {
    "season": 2025,
@@ -320,7 +365,13 @@
      "pts": 1.0,
      "marginal": 1.0
     }
-   ]
+   ],
+   "kdst_marginal": 19.0,
+   "skill_marginal": 25.46,
+   "kdst_vs_replacement": 4.25,
+   "flips_kdst_only": false,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   },
   {
    "season": 2025,
@@ -394,7 +445,13 @@
      "pts": 12.4,
      "marginal": 6.6000000000000005
     }
-   ]
+   ],
+   "kdst_marginal": 31.0,
+   "skill_marginal": 50.18,
+   "kdst_vs_replacement": 17.5,
+   "flips_kdst_only": false,
+   "flips_skill_only": false,
+   "flips_with_replacement": false
   }
  ]
 }

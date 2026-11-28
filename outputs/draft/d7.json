@@ -1,9 +1,9 @@
 {
  "seasons": {
   "2023": {
-   "d5": 1504.1,
-   "d7": 1530.2,
-   "nick": 1475.0,
+   "d5": 1490.0,
+   "d7": 1495.7,
+   "nick": 1590.4,
    "qbs": {
     "d5": 2,
     "d7": 1,
@@ -11,18 +11,18 @@
    }
   },
   "2024": {
-   "d5": 1673.0,
-   "d7": 1711.2,
-   "nick": 1442.5,
+   "d5": 1422.8,
+   "d7": 1518.0,
+   "nick": 1502.2,
    "qbs": {
-    "d5": 1,
-    "d7": 1,
+    "d5": 2,
+    "d7": 2,
     "nick": 3
    }
   },
   "2025": {
-   "d5": 1367.9,
-   "d7": 1445.2,
+   "d5": 1330.5,
+   "d7": 1352.0,
    "nick": 1404.9,
    "qbs": {
     "d5": 2,
@@ -31,15 +31,15 @@
    }
   }
  },
- "simulator_offsets": false,
  "total": {
-  "d5": 4545.0,
-  "d7": 4686.6,
-  "nick": 4322.4
+  "d5": 4243.3,
+  "d7": 4365.7,
+  "nick": 4497.5
  },
  "d7_beats_d5": "3 of 3",
  "assistant": "d7",
- "winner_beats_nick": "3 of 3",
- "winner_beats_nick_total": true,
- "note": "Realized lineup points: best season-total lineup from Rounds 1-13 skill picks, keepers included."
+ "winner_beats_nick": "1 of 3",
+ "winner_beats_nick_total": false,
+ "simulator_offsets": true,
+ "note": "Realized lineup points: best season-total lineup from Rounds 1-13 skill picks plus keepers. Review fixes applied Nov 28."
 }

@@ -1,75 +1,75 @@
-season,round,assistant,player,pos,proj,real,gain
-2023,1,d5,Tyreek Hill,WR,195.1,299.2,
-2023,1,d7,Tyreek Hill,WR,195.1,299.2,195.1
-2023,2,d5,Patrick Mahomes II,QB,361.2,280.2,
-2023,2,d7,Patrick Mahomes II,QB,361.2,280.2,361.2
-2023,3,d5,Jahmyr Gibbs,RB,190.7,207.1,
-2023,3,d7,Rhamondre Stevenson,RB,190.7,126.7,190.7
-2023,4,d5,Najee Harris,RB,190.7,159.2,
-2023,4,d7,Najee Harris,RB,190.7,159.2,190.7
-2023,5,d5,Chris Godwin,WR,148.0,0.0,
-2023,5,d7,DeAndre Hopkins,WR,148.0,172.0,148.0
-2023,6,d5,Diontae Johnson,WR,133.2,110.3,
-2023,6,d7,Chris Godwin,WR,148.0,0.0,148.0
-2023,7,d5,Tyler Lockett,WR,126.6,146.8,
-2023,7,d7,Tyler Lockett,WR,126.6,146.8,126.6
-2023,8,d5,Courtland Sutton,WR,113.7,160.0,
-2023,8,d7,Pat Freiermuth,TE,137.7,72.7,137.7
-2023,9,d5,Daniel Jones,QB,242.4,57.0,
-2023,9,d7,David Njoku,TE,126.8,201.2,0.2
-2023,10,d5,Dalton Schultz,TE,126.8,141.3,
-2023,10,d7,JuJu Smith-Schuster,WR,104.5,46.5,0.0
-2023,11,d5,Elijah Moore,WR,104.5,102.6,
-2023,11,d7,Elijah Moore,WR,104.5,102.6,0.0
-2023,12,d5,Allen Lazard,WR,104.5,48.6,
-2023,12,d7,Rashod Bateman,WR,104.5,60.5,0.0
-2023,13,d5,Rashod Bateman,WR,104.5,60.5,
-2023,13,d7,Romeo Doubs,WR,104.5,144.9,0.0
-2024,1,d5,Tyreek Hill,WR,211.1,174.7,
-2024,1,d7,CeeDee Lamb,WR,211.1,212.9,211.1
-2024,2,d5,A.J. Brown,WR,205.4,183.4,
-2024,2,d7,A.J. Brown,WR,205.4,183.4,205.4
-2024,4,d5,Sam LaPorta,TE,272.0,161.3,
-2024,4,d7,Sam LaPorta,TE,272.0,161.3,272.0
-2024,5,d5,Jonathan Taylor,RB,204.9,211.2,
-2024,5,d7,Jonathan Taylor,RB,204.9,211.2,204.9
-2024,6,d5,Puka Nacua,WR,163.1,167.1,
-2024,6,d7,Puka Nacua,WR,163.1,167.1,163.1
-2024,7,d5,De'Von Achane,RB,187.5,242.8,
-2024,7,d7,De'Von Achane,RB,187.5,242.8,187.5
-2024,8,d5,Kyren Williams,RB,187.5,255.1,
-2024,8,d7,Kyren Williams,RB,187.5,255.1,37.0
-2024,9,d5,C.J. Stroud,QB,290.1,214.4,
-2024,9,d7,C.J. Stroud,QB,290.1,214.4,290.1
-2024,10,d5,Trey McBride,TE,161.9,224.3,
-2024,10,d7,Trey McBride,TE,161.9,224.3,0.0
-2024,11,d5,Jaylen Warren,RB,131.9,103.0,
-2024,11,d7,Rashee Rice,WR,129.6,52.9,0.0
-2024,12,d5,Rashee Rice,WR,129.6,52.9,
-2024,12,d7,Tank Dell,WR,121.7,114.5,0.0
-2024,13,d5,Tank Dell,WR,121.7,114.5,
-2024,13,d7,Zack Moss,RB,101.1,70.4,0.0
-2025,2,d5,Brock Bowers,TE,249.9,176.2,
-2025,2,d7,Brock Bowers,TE,249.9,176.2,249.9
-2025,3,d5,Chase Brown,RB,191.0,231.1,
-2025,3,d7,Jayden Daniels,QB,304.7,114.3,304.7
-2025,4,d5,Bucky Irving,RB,191.0,113.2,
-2025,4,d7,Chase Brown,RB,191.0,231.1,191.0
-2025,5,d5,David Njoku,TE,146.8,86.3,
-2025,5,d7,Bucky Irving,RB,191.0,113.2,191.0
-2025,6,d5,Jayden Daniels,QB,304.7,114.3,
-2025,6,d7,Brian Thomas Jr.,WR,161.3,0.0,161.3
-2025,7,d5,Brian Thomas Jr.,WR,161.3,0.0,
-2025,7,d7,Ladd McConkey,WR,155.2,147.9,155.2
-2025,8,d5,Baker Mayfield,QB,281.7,258.7,
-2025,8,d7,Jerry Jeudy,WR,121.8,92.5,121.8
-2025,9,d5,Chuba Hubbard,RB,154.5,107.7,
-2025,9,d7,Chuba Hubbard,RB,154.5,107.7,0.0
-2025,10,d5,Jaylen Warren,RB,120.7,184.7,
-2025,10,d7,Baker Mayfield,QB,281.7,258.7,0.0
-2025,11,d5,Ricky Pearsall,WR,121.8,70.6,
-2025,11,d7,Ricky Pearsall,WR,121.8,70.6,0.0
-2025,12,d5,Jerry Jeudy,WR,121.8,92.5,
-2025,12,d7,Jaylen Warren,RB,120.7,184.7,0.0
-2025,13,d5,Jauan Jennings,WR,102.8,140.3,
-2025,13,d7,Jauan Jennings,WR,102.8,140.3,0.0
+season,round,assistant,player,pos,proj,vor,real,nick_player,nick_pos
+2023,1,d5,Patrick Mahomes II,QB,361.2,118.8,280.2,Derrick Henry,RB
+2023,1,d7,Patrick Mahomes II,QB,361.2,118.8,280.2,Derrick Henry,RB
+2023,2,d5,Jalen Hurts,QB,324.3,81.9,356.2,DK Metcalf,WR
+2023,2,d7,Jahmyr Gibbs,RB,190.7,79.1,207.1,DK Metcalf,WR
+2023,3,d5,Jahmyr Gibbs,RB,190.7,79.1,207.1,Deebo Samuel,WR
+2023,3,d7,Najee Harris,RB,190.7,79.1,159.2,Deebo Samuel,WR
+2023,4,d5,Najee Harris,RB,190.7,79.1,159.2,Najee Harris,RB
+2023,4,d7,Keenan Allen,WR,171.0,58.2,224.9,Najee Harris,RB
+2023,5,d5,Breece Hall,RB,164.4,52.8,224.5,Mike Williams,WR
+2023,5,d7,Breece Hall,RB,164.4,52.8,224.5,Mike Williams,WR
+2023,6,d5,Chris Godwin,WR,148.0,35.2,159.2,Alvin Kamara,RB
+2023,6,d7,Chris Godwin,WR,148.0,35.2,159.2,Alvin Kamara,RB
+2023,7,d5,Jahan Dotson,WR,137.7,24.9,97.6,Deshaun Watson,QB
+2023,7,d7,Jahan Dotson,WR,137.7,24.9,97.6,Deshaun Watson,QB
+2023,8,d5,Pat Freiermuth,TE,137.7,25.2,72.7,Courtland Sutton,WR
+2023,8,d7,Pat Freiermuth,TE,137.7,25.2,72.7,Courtland Sutton,WR
+2023,9,d5,Samaje Perine,RB,111.6,0.0,91.8,David Njoku,TE
+2023,9,d7,Zay Flowers,WR,110.2,-2.7,167.9,David Njoku,TE
+2023,10,d5,Dalton Schultz,TE,126.8,14.3,141.3,Tua Tagovailoa,QB
+2023,10,d7,JuJu Smith-Schuster,WR,110.2,-2.7,46.5,Tua Tagovailoa,QB
+2023,11,d5,Damien Harris,RB,102.0,-9.6,18.0,Elijah Mitchell,RB
+2023,11,d7,Elijah Moore,WR,110.2,-2.7,102.6,Elijah Mitchell,RB
+2023,12,d5,Allen Lazard,WR,110.2,-2.7,48.6,Rondale Moore,WR
+2023,12,d7,Rashod Bateman,WR,110.2,-2.7,60.5,Rondale Moore,WR
+2023,13,d5,Romeo Doubs,WR,108.5,-4.3,144.9,K.J. Osborn,WR
+2023,13,d7,Romeo Doubs,WR,108.5,-4.3,144.9,K.J. Osborn,WR
+2024,1,d5,Garrett Wilson,WR,212.7,95.8,194.3,Saquon Barkley,RB
+2024,1,d7,Garrett Wilson,WR,212.7,95.8,194.3,Saquon Barkley,RB
+2024,2,d5,Josh Jacobs,RB,187.5,75.6,264.0,Joe Mixon,RB
+2024,2,d7,Josh Jacobs,RB,187.5,75.6,264.0,Joe Mixon,RB
+2024,4,d5,Kyler Murray,QB,290.1,63.4,269.4,Calvin Ridley,WR
+2024,4,d7,Kyler Murray,QB,290.1,63.4,269.4,Calvin Ridley,WR
+2024,5,d5,Kyle Pitts,TE,146.0,39.5,127.7,Diontae Johnson,WR
+2024,5,d7,Kyle Pitts,TE,146.0,39.5,127.7,Diontae Johnson,WR
+2024,6,d5,Keenan Allen,WR,137.5,20.6,147.4,Keenan Allen,WR
+2024,6,d7,Keenan Allen,WR,137.5,20.6,147.4,Keenan Allen,WR
+2024,7,d5,Raheem Mostert,RB,131.9,20.0,61.4,Jordan Love,QB
+2024,7,d7,Javonte Williams,RB,131.9,20.0,122.6,Jordan Love,QB
+2024,8,d5,DeAndre Hopkins,WR,116.9,0.0,119.0,Dallas Goedert,TE
+2024,8,d7,DeAndre Hopkins,WR,116.9,0.0,119.0,Dallas Goedert,TE
+2024,9,d5,Caleb Williams,QB,226.7,0.0,243.6,Mike Williams,WR
+2024,9,d7,Pat Freiermuth,TE,120.3,13.8,147.8,Mike Williams,WR
+2024,10,d5,Zach Charbonnet,RB,106.9,-5.0,156.8,Aaron Rodgers,QB
+2024,10,d7,Jared Goff,QB,215.8,-10.8,314.7,Aaron Rodgers,QB
+2024,11,d5,Luke Musgrave,TE,106.5,0.0,8.6,Justin Herbert,QB
+2024,11,d7,Zach Charbonnet,RB,106.9,-5.0,156.8,Justin Herbert,QB
+2024,12,d5,Brandin Cooks,WR,99.7,-17.2,54.1,Tyler Allgeier,RB
+2024,12,d7,Brandin Cooks,WR,99.7,-17.2,54.1,Tyler Allgeier,RB
+2024,13,d5,Josh Downs,WR,94.8,-22.1,133.1,Zach Charbonnet,RB
+2024,13,d7,Rico Dowdle,RB,87.1,-24.8,162.9,Zach Charbonnet,RB
+2025,2,d5,Josh Allen,QB,348.6,118.9,364.6,A.J. Brown,WR
+2025,2,d7,Josh Allen,QB,348.6,118.9,364.6,A.J. Brown,WR
+2025,3,d5,Garrett Wilson,WR,168.6,47.3,81.5,Alvin Kamara,RB
+2025,3,d7,Garrett Wilson,WR,168.6,47.3,81.5,Alvin Kamara,RB
+2025,4,d5,Kenneth Walker III,RB,186.1,76.2,161.1,Kenneth Walker III,RB
+2025,4,d7,Kenneth Walker III,RB,186.1,76.2,161.1,Kenneth Walker III,RB
+2025,5,d5,Bo Nix,QB,281.7,52.0,294.3,Rashee Rice,WR
+2025,5,d7,Travis Kelce,TE,146.8,44.8,189.0,Rashee Rice,WR
+2025,6,d5,Kaleb Johnson,RB,126.6,16.7,8.3,Matthew Golden,WR
+2025,6,d7,Kaleb Johnson,RB,126.6,16.7,8.3,Matthew Golden,WR
+2025,7,d5,Stefon Diggs,WR,136.1,14.9,162.0,Brock Purdy,QB
+2025,7,d7,Stefon Diggs,WR,136.1,14.9,162.0,Brock Purdy,QB
+2025,8,d5,Tucker Kraft,TE,136.5,34.4,117.2,Jordan Addison,WR
+2025,8,d7,Tucker Kraft,TE,136.5,34.4,117.2,Jordan Addison,WR
+2025,9,d5,Jake Ferguson,TE,127.8,25.7,186.6,Kyle Pitts Sr.,TE
+2025,9,d7,Darnell Mooney,WR,110.1,-11.1,62.8,Kyle Pitts Sr.,TE
+2025,10,d5,Najee Harris,RB,107.6,-2.3,10.1,Justin Herbert,QB
+2025,10,d7,Justin Fields,QB,229.7,0.0,142.7,Justin Herbert,QB
+2025,11,d5,Brandon Aiyuk,WR,106.3,-14.9,0.0,Rashid Shaheed,WR
+2025,11,d7,Christian Kirk,WR,106.3,-14.9,43.7,Rashid Shaheed,WR
+2025,12,d5,Christian Kirk,WR,106.3,-14.9,43.7,C.J. Stroud,QB
+2025,12,d7,Brandon Aiyuk,WR,106.3,-14.9,0.0,C.J. Stroud,QB
+2025,13,d5,Ray Davis,RB,85.7,-24.2,34.7,Marquise Brown,WR
+2025,13,d7,Tyjae Spears,RB,85.7,-24.2,83.0,Marquise Brown,WR

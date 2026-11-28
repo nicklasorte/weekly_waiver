@@ -53,7 +53,12 @@ def aggregate_xfp(plays: pd.DataFrame, pos: dict) -> pd.DataFrame:
 
 def hvt_shares(plays: pd.DataFrame) -> pd.DataFrame:
     """Each player's share of his team's high-value touches (targets + carries inside the 10)."""
-    p = plays.assign(hvt=(plays["yardline_100"] <= 10).astype(int))
+    # Gretch's definition: every target, plus carries inside the opponent's 10.
+    if "kind" in plays:
+        hv = (plays["kind"] == "rec") | (plays["yardline_100"] <= 10)
+    else:  # no play type given: treat every row as a carry
+        hv = plays["yardline_100"] <= 10
+    p = plays.assign(hvt=hv.astype(int))
     pl = p.groupby(["season", "week", "posteam", "player_id"], as_index=False)["hvt"].sum()
     tm = pl.groupby(["season", "week", "posteam"])["hvt"].transform("sum")
     pl["hvt_share"] = np.where(tm > 0, pl["hvt"] / tm.where(tm > 0, 1), 0.0)
@@ -66,6 +71,20 @@ def gl_shares(carries: pd.DataFrame) -> pd.DataFrame:
     pl = c.groupby(["season", "week", "posteam", "player_id"], as_index=False).size().rename(columns={"size": "gl"})
     pl["gl_share"] = pl["gl"] / pl.groupby(["season", "week", "posteam"])["gl"].transform("sum")
     return pl
+
+
+def rebuild_hvt() -> pd.DataFrame:
+    """Recompute only the high-value-touch columns of the features file (no play models needed)."""
+    p = load_pbp()
+    tgt = p[(p["pass_attempt"] == 1) & p["receiver_player_id"].notna() & (p["sack"].fillna(0) == 0)]
+    car = p[(p["rush_attempt"] == 1) & p["rusher_player_id"].notna()]
+    plays = pd.concat([tgt.assign(kind="rec", player_id=tgt["receiver_player_id"]),
+                       car.assign(kind="rush", player_id=car["rusher_player_id"])], ignore_index=True)
+    h = hvt_shares(plays[["season", "week", "posteam", "player_id", "kind", "yardline_100"]])
+    f = pd.read_csv(FEATURES).drop(columns=["hvt", "hvt_share"])
+    f = f.merge(h[["season", "week", "player_id", "hvt", "hvt_share"]], on=["season", "week", "player_id"], how="outer")
+    f.to_csv(FEATURES, index=False)
+    return f
 
 
 def build_gl() -> pd.DataFrame:
@@ -158,7 +177,7 @@ def build_features() -> pd.DataFrame:
                        [ROOT / "data" / "history" / "nfl" / "player_week_panel_2013_2022.csv", ROOT / "data" / "processed" / "panel.csv"]])
     pos = panel.drop_duplicates("player_id").set_index("player_id")["position"].to_dict()
     x = aggregate_xfp(allp, pos)
-    h = hvt_shares(pd.concat([tgt, car], ignore_index=True)[["season", "week", "posteam", "player_id", "yardline_100"]])
+    h = hvt_shares(pd.concat([tgt, car], ignore_index=True)[["season", "week", "posteam", "player_id", "kind", "yardline_100"]])
     out = x.merge(h[["season", "week", "player_id", "hvt", "hvt_share"]], on=["season", "week", "player_id"], how="outer")
     FEATURES.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(FEATURES, index=False)
@@ -195,7 +214,11 @@ def x3() -> dict:
     e["season"] = e["sw"].map(lambda t: t[0]); e["week"] = e["sw"].map(lambda t: t[1])
     e["key"] = name_key(e["player"]).to_numpy()
     e = e.sort_values("scrape_date").drop_duplicates(["season", "week", "key", "pos"], keep="last")
+    from src.sources import ours_by_target_week
     r = pd.read_csv(ROOT / "outputs" / "experiments" / "round3" / "e1_rows.csv.gz")
+    # registered "ours" is hgb_all_vegas_rbv, not e1_rows' hgb_all_vegas (review finding)
+    r = r.drop(columns=["pred"]).merge(ours_by_target_week().rename(columns={"ours": "pred"}),
+                                       on=["player_id", "season", "week"], how="left").dropna(subset=["pred"])
     r = r.merge(e[["season", "week", "key", "pos", "ecr"]], on=["season", "week", "key", "pos"], how="inner")
     r["lr"] = np.log(r["ecr"])
     r["ecr_pts"] = np.nan
@@ -266,7 +289,24 @@ def x4() -> dict:
                          margin=float(margin), winner_marginal_from_adds=round(total, 2),
                          flips=flips(margin, total), adds=detail))
     n_flip = sum(x["flips"] for x in rows)
+    # Breakdowns and a sensitivity check added after the review (not part of the registered rule):
+    # a blocked team would start a replacement K or D/ST, not a zero, so score K/DST adds against
+    # the 25th percentile of K/DST points started across the league that week.
+    started = rp[~rp["lineup_slot_id"].isin([20, 21])]
+    q25 = started[started["pos"].isin(["K", "DST"])].groupby(["season", "scoring_period", "pos"])["pts"].quantile(0.25)
+    for x in rows:
+        kd = [a for a in x["adds"] if a["pos"] in ("K", "DST")]
+        sk = [a for a in x["adds"] if a["pos"] not in ("K", "DST")]
+        x["kdst_marginal"] = round(sum(a["marginal"] for a in kd), 2)
+        x["skill_marginal"] = round(sum(a["marginal"] for a in sk), 2)
+        x["kdst_vs_replacement"] = round(sum(a["pts"] - float(q25.get((x["season"], a["week"], a["pos"]), 0.0)) for a in kd), 2)
+        x["flips_kdst_only"] = flips(x["margin"], x["kdst_marginal"])
+        x["flips_skill_only"] = flips(x["margin"], x["skill_marginal"])
+        x["flips_with_replacement"] = flips(x["margin"], x["skill_marginal"] + x["kdst_vs_replacement"])
     return dict(matchups=len(rows), flips=n_flip,
+                flips_kdst_only=sum(x["flips_kdst_only"] for x in rows),
+                flips_skill_only=sum(x["flips_skill_only"] for x in rows),
+                flips_with_replacement_kdst=sum(x["flips_with_replacement"] for x in rows),
                 decision="keep blocking on the checklist" if n_flip >= 1 else "drop checklist item 4",
                 rows=rows)
 
@@ -310,6 +350,9 @@ def main(argv=None) -> int:
     if cmd == "build":
         f = build_features()
         print(f.shape, f.groupby("season").size().to_dict())
+    elif cmd == "hvt":
+        print(rebuild_hvt().shape)
+        return 0
     elif cmd == "gl":
         print(build_gl().shape)
         return 0

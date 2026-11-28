@@ -87,11 +87,12 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
     L += [""]
 
     # 4. Deny your opponent
-    L += ["**4. Deny your opponent, at K and D/ST only (tested, X4).** In 3 of 9 winners-bracket matchups "
-          "(2023–2025), the winner's free-agent adds outscored his bench by more than the margin, and every one of "
-          "those came from kicker and defense pickups. QB, RB, WR, and TE pickups decided none. Claim the best K or "
-          "D/ST when your opponent needs one; don't spend priority on skill players for keep-away.",
-          "- Once the bracket is set, check whether your opponent has a bye or weak K or D/ST, and the best free agent for each.", ""]
+    L += ["**4. Deny your opponent (contested; judgment, not a tested rule).** In 3 of 9 winners-bracket matchups "
+          "(2023–2025), the winner's free-agent pickups outscored his bench by more than the final margin (X4). That's an "
+          "upper bound: K and D/ST pickups alone did it in 2, skill pickups alone in none, and if the blocked team had "
+          "started a replacement K or D/ST, 1 of 9 flips. If you have a spare bench spot, take the best D/ST your "
+          "opponent needs. Don't spend waiver priority on it, or on any kicker.",
+          "- Once the bracket is set, check whether your opponent has a bye or a weak D/ST, and name the best free agent for it.", ""]
 
     # 5. Play the favorite
     L += ["**5. Play the favorite's game.** You're the stronger team, so take fewer surprises: same-team QB "

@@ -1,0 +1,128 @@
+{
+ "slot_source": "d7",
+ "roster_week": 11,
+ "dynasty_scrape": "2026-11-27",
+ "slot_vor_by_round": {
+  "1": 91.3,
+  "2": 120.7,
+  "3": 82.4,
+  "4": 114.5,
+  "5": 75.6,
+  "6": 45.5,
+  "7": 47.7,
+  "8": 41.2,
+  "9": 43.9,
+  "10": 33.0,
+  "11": 6.6,
+  "12": 6.7,
+  "13": -6.0
+ },
+ "note": "Interim: 2027 values come from the latest dynasty consensus, not 2027 redraft rankings. Rounds 14-15 use round 13's slot value.",
+ "eligible": [
+  {
+   "player": "Ja'Marr Chase",
+   "round_cost": 1,
+   "eligible": true,
+   "proj_2027": 207.2,
+   "vor_2027": 91.6,
+   "slot_vor": 91.3,
+   "surplus": 0.3,
+   "fee_if_this_many": 0
+  },
+  {
+   "player": "Breece Hall",
+   "round_cost": 3,
+   "eligible": true,
+   "proj_2027": 197.9,
+   "vor_2027": 82.5,
+   "slot_vor": 82.4,
+   "surplus": 0.0,
+   "fee_if_this_many": 20
+  },
+  {
+   "player": "Brock Purdy",
+   "round_cost": 7,
+   "eligible": true,
+   "proj_2027": 274.4,
+   "vor_2027": 47.6,
+   "slot_vor": 47.7,
+   "surplus": -0.1,
+   "fee_if_this_many": 30
+  },
+  {
+   "player": "Emmett Johnson",
+   "round_cost": 15,
+   "eligible": true,
+   "proj_2027": 97.4,
+   "vor_2027": -18.0,
+   "slot_vor": -6.0,
+   "surplus": -12.0,
+   "fee_if_this_many": 40
+  },
+  {
+   "player": "T.J. Hockenson",
+   "round_cost": 11,
+   "eligible": true,
+   "proj_2027": 96.9,
+   "vor_2027": -10.1,
+   "slot_vor": 6.6,
+   "surplus": -16.7,
+   "fee_if_this_many": 50
+  },
+  {
+   "player": "Matthew Golden",
+   "round_cost": 8,
+   "eligible": true,
+   "proj_2027": 138.3,
+   "vor_2027": 22.7,
+   "slot_vor": 41.2,
+   "surplus": -18.5,
+   "fee_if_this_many": 60
+  },
+  {
+   "player": "Michael Mayer",
+   "round_cost": 15,
+   "eligible": true,
+   "proj_2027": 79.7,
+   "vor_2027": -27.3,
+   "slot_vor": -6.0,
+   "surplus": -21.4,
+   "fee_if_this_many": 70
+  },
+  {
+   "player": "Tony Pollard",
+   "round_cost": 6,
+   "eligible": true,
+   "proj_2027": 115.4,
+   "vor_2027": 0.0,
+   "slot_vor": 45.5,
+   "surplus": -45.5,
+   "fee_if_this_many": 80
+  },
+  {
+   "player": "Alvin Kamara",
+   "round_cost": 15,
+   "eligible": true,
+   "proj_2027": 55.5,
+   "vor_2027": -59.9,
+   "slot_vor": -6.0,
+   "surplus": -53.9,
+   "fee_if_this_many": 90
+  },
+  {
+   "player": "Nico Collins",
+   "round_cost": 2,
+   "eligible": true,
+   "proj_2027": 153.1,
+   "vor_2027": 37.5,
+   "slot_vor": 120.7,
+   "surplus": -83.2,
+   "fee_if_this_many": 100
+  }
+ ],
+ "ineligible": [
+  "Kenneth Walker III",
+  "Kyle Pitts Sr.",
+  "Rashee Rice"
+ ]
+}
