@@ -35,8 +35,8 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
     L = [f"## Edge checklist, Week {week}", ""]
 
     # 1. Lineup discipline
-    L += ["**1. Lineup discipline.** Managers here start about 0.55 points a week below ESPN's own top "
-          "projections; the best possible lineup averages about 10 more. Set the lineup by projection after "
+    L += ["**1. Lineup discipline.** Managers' actual lineups here scored about 0.55 points a week less than "
+          "ESPN-ordered lineups (636 team-weeks); the best possible lineup averages about 10 more. Set the lineup by projection after "
           "Saturday-night news, and start no one likely to score 0."]
     if ranges is not None and "p_play" in ranges:
         risky = ranges[ranges["p_play"].notna() & (ranges["p_play"] < P_FLAG)].sort_values("p_play")
@@ -65,7 +65,12 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
             gap = b["projection"] - m["projection"]
             L += [f"- Mine: {my_dst} {_f(m['projection'])} vs {m['opp']}. Best available: {b['name']} "
                   f"{_f(b['projection'])} vs {b['opp']} ({gap:+.1f}). Method: {b['method']}."]
-            L += ["- Worth a move." if gap >= 2 else "- Gap under 2 points: hold unless a bye or injury forces it."]
+            # Red-team check (Nov 28, 2026): same-week D/ST pairs within 1 point split about 50/50;
+            # Vegas gaps over 3 picked the better unit 72-80% of the time. The pre-lines method is too compressed to act on.
+            if b["method"] != "vegas":
+                L += ["- Lines aren't posted yet, so this gap isn't reliable. Recheck when they post."]
+            else:
+                L += ["- Worth a move." if gap >= 3 else "- Gap under 3 points: about a coin flip. Hold unless a bye or injury forces it."]
         k = streamers[streamers["pos"] == "K"].sort_values("projection", ascending=False)
         km = k[k["name"] == my_k]
         ka = k[k.get("available", pd.Series(False, index=k.index)).fillna(False).astype(bool)]
@@ -76,7 +81,7 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
 
     # 3. Act before Friday
     L += ["**3. Act before Friday.** Wednesday practice reports show who's at risk two days before game "
-          "statuses post. When a starting RB doesn't practice, his backup is the add (validated, round-3 E6)."]
+          "statuses post. When a starting RB is ruled Out or Doubtful, his backup gains carries (round-3 E6 tested game statuses, not practice reports, so a practice-only signal is a judgment call)."]
     if ranges is not None and "practice_status" in ranges:
         dnp = ranges[ranges["practice_status"].astype(str).str.contains("Did Not", na=False)]
         if len(dnp):

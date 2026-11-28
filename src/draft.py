@@ -131,6 +131,18 @@ def season_table(p: pd.DataFrame) -> pd.DataFrame:
     return t.merge(snap, on=["player_id", "season"], how="left")
 
 
+MAX_UNMAPPED = 0.01  # review check, Nov 28, 2026
+
+
+def pool_coverage_gate(d: pd.DataFrame) -> None:
+    """Fail if more than 1% of a season's draftable pool can't be matched to nflverse IDs (it would score as 0)."""
+    p = d[d["in_pool"]]
+    share = p["gsis_id"].isna().groupby(p["season"]).mean()
+    bad = share[share > MAX_UNMAPPED]
+    if len(bad):
+        raise ValueError(f"pool players without an nflverse ID: {bad.round(3).to_dict()} (limit {MAX_UNMAPPED:.0%})")
+
+
 def frame() -> pd.DataFrame:
     e = preseason_ecr()
     s = season_table(panel())
@@ -141,6 +153,7 @@ def frame() -> pd.DataFrame:
     d["age"] = d["season"] - pd.to_datetime(d["birthdate"], errors="coerce").dt.year
     d["log_pos_rank"] = np.log(d["pos_rank"])
     d["in_pool"] = d["pos_rank"] <= d["pos"].map(POOL)
+    pool_coverage_gate(d)
     return d.drop(columns=["player_id"])
 
 
@@ -487,6 +500,8 @@ def replay(n_sims=200, seed=2) -> tuple[dict, pd.DataFrame]:
                 else:
                     rec = recommend_lineup(pool, between, tc, ros[a][["pos", "proj"]], fit, rng, n_sims)
                 c = rec.iloc[0]
+                # review check: never draft a player already kept or picked
+                assert c["espn_id"] not in gone and c["espn_id"] not in took[a], f"{a} drafted unavailable {c['player']}"
                 took[a].add(c["espn_id"])
                 ros[a] = pd.concat([ros[a], pd.DataFrame([dict(pos=c["pos"], proj=c["proj"], pts=c["y"], real_vor=c["real_vor"])])], ignore_index=True)
                 if a == "d5":
@@ -498,6 +513,38 @@ def replay(n_sims=200, seed=2) -> tuple[dict, pd.DataFrame]:
                                  vor_sum={k: round(v, 1) for k, v in vor_sum.items()},
                                  qbs={a: int((ros[a]["pos"] == "QB").sum()) for a in ros})
     return res, pd.DataFrame(rows)
+
+
+def unit_gap(early: pd.Series, late: pd.Series, n=2000, seed=0) -> dict:
+    """Mean early minus mean late, with a bootstrap 95% interval over units."""
+    rng = np.random.default_rng(seed)
+    e, l = early.to_numpy(float), late.to_numpy(float)
+    b = [rng.choice(e, len(e)).mean() - rng.choice(l, len(l)).mean() for _ in range(n)] if len(e) and len(l) else [np.nan]
+    return dict(gap=float(e.mean() - l.mean()) if len(e) and len(l) else float("nan"), ci_lo=float(np.percentile(b, 2.5)),
+                ci_hi=float(np.percentile(b, 97.5)), n_early=int(len(e)), n_late=int(len(l)))
+
+
+def d8() -> dict:
+    """K and D/ST timing: points per rostered week (Weeks 1-13) of units drafted early (R1-13) against late (R14-15)."""
+    dr = pd.read_csv(LEAGUE / "drafts.csv", dtype={"espn_player_id": str})
+    rp = pd.read_csv(LEAGUE / "roster_points_espn_proj.csv", dtype={"espn_player_id": str},
+                     usecols=["season", "scoring_period", "espn_player_id", "pos_id", "pts"])
+    rp = rp[(rp["scoring_period"] <= 13) & rp["pos_id"].isin([5, 16])].drop_duplicates(["season", "scoring_period", "espn_player_id"])
+    ppw = rp.groupby(["season", "espn_player_id"]).agg(ppw=("pts", "mean"), weeks=("pts", "size"), pos_id=("pos_id", "first")).reset_index()
+    u = dr.merge(ppw, on=["season", "espn_player_id"], how="inner")
+    u["pos"] = u["pos_id"].map({5: "K", 16: "DST"})
+    res = {"units": int(len(u)), "by_round": {}}
+    for pos in ("K", "DST"):
+        x = u[u["pos"] == pos]
+        r = unit_gap(x[x["round"] <= 13]["ppw"], x[x["round"] >= 14]["ppw"])
+        r["passes"] = bool(r["gap"] >= 1.0 and r["ci_lo"] > 0)
+        res[pos] = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()}
+        res["by_round"][pos] = {int(k): round(float(v), 2) for k, v in x.groupby("round")["ppw"].mean().items()}
+    k, d = res["K"]["passes"], res["DST"]["passes"]
+    res["rule"] = ("K and D/ST may go in Rounds 12-13" if k and d else "D/ST may go in Round 13; K waits for Rounds 14-15" if d
+                   else "K may go in Round 13; D/ST waits for Rounds 14-15" if k else "keep Rounds 14-15 for K and D/ST")
+    res["note"] = "Points per week while rostered by any team in Weeks 1-13; dropped units leave the sample after the drop."
+    return res
 
 
 def d6(n_sims=200) -> dict:
@@ -623,7 +670,7 @@ def main(argv=None) -> int:
         o = a.parse_args(argv[1:])
         print(assist(o.slot, o.taken).round(1).to_string(index=False))
         return 0
-    res = {"d1": d1, "d2": d2, "d4": d4, "d6": d6, "keepers": keepers, "d7": d7}[cmd]()
+    res = {"d1": d1, "d2": d2, "d4": d4, "d6": d6, "keepers": keepers, "d7": d7, "d8": d8}[cmd]()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{cmd}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))

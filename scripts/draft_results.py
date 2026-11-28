@@ -8,6 +8,7 @@ DOC = ROOT / "docs" / "draft_model.md"
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 j = lambda n, d=O: json.loads((d / f"{n}.json").read_text())
 d1, d2, d4, d6, d7, k = j("d1"), j("d2"), j("d4"), j("d6"), j("d7"), j("keepers")
+d8 = j("d8") if (O / "d8.json").exists() else None
 pre = O / "before_review"
 ba = d1["B_vs_A"]
 best = max(d6["total"], key=d6["total"].get)
@@ -27,7 +28,12 @@ L = [START, "", "## Results (rerun Nov 28, 2026, after the independent review)",
      f"best consensus available {d6['total']['best_ecr']}. Assistant ahead of Nick in {d6['assistant_beats_nick']} drafts. | {'Yes' if d6['passes'] else 'No'} |",
      f"| **D7** lineup-aware assistant, realized lineup points (best season-total lineup from Rounds 1–13 skill picks plus keepers) | "
      f"D7 {d7['total']['d7']}, D5 {d7['total']['d5']}, Nick {d7['total']['nick']}. D7 beat D5 in {d7['d7_beats_d5']} drafts and Nick in {d7['winner_beats_nick']}. | "
-     f"{'Yes: D7 replaces D5' if d7['assistant'] == 'd7' else 'No'}; it doesn't beat Nick's own picks |", ""]
+     f"{'Yes: D7 replaces D5' if d7['assistant'] == 'd7' else 'No'}; it doesn't beat Nick's own picks |"]
+if d8:
+    L.append(f"| **D8** K and D/ST timing, {d8['units']} drafted units 2023–2026, points per rostered week | Drafted in Rounds 1–13 minus Rounds 14–15: "
+             + "; ".join(f"{p} {d8[p]['gap']:+.2f} (95% interval {d8[p]['ci_lo']:+.2f} to {d8[p]['ci_hi']:+.2f}, n = {d8[p]['n_early']} and {d8[p]['n_late']})" for p in ("K", "DST"))
+             + f". | {'No' if d8['rule'].startswith('keep') else 'Yes'}: {d8['rule']} |")
+L += [""]
 if pre.exists():
     b6, b7, b4 = j("d6", pre), j("d7", pre), j("d4", pre)
     L += ["**Before the review fixes,** the same steps reported: "
@@ -56,9 +62,8 @@ L += ["", f"Not eligible (kept in 2026): {', '.join(k['ineligible'])}.", "",
       "- **The replays ignore how other teams would react** to different picks, and they score season totals, not weekly lineups or waiver moves. Three drafts can't establish an edge.",
       "- **Season totals come from nflverse weekly stats** (Weeks 1–17). Prior-season snap share still comes from the panel; 2020–2021 snap shares were built before the panel's name-suffix fix.",
       "- **D3 deviation from the plan:** slot values are in VOR units from D7's picks, not lineup-gain units, because lineup gain depends on the rest of the roster.",
-      "- **K and D/ST rounds:** the plan reserved Rounds 14–15 for K and D/ST unless league history differed. It does: 27% of Round 11, 29% of Round 12, and 50% of Round 13 picks were K or D/ST. "
-      "The replays cover only Rounds 1–13, so this isn't modeled yet.",
-      "- **Not built yet:** the live draft page. The command-line assistant works now (`python -m src.draft assist --slot N --taken picks.csv`, with keepers listed at their pick numbers).",
+      "- **K and D/ST rounds:** the league takes them from Round 11 (27% of Round 11 picks, 50% of Round 13), but D8 found no gain from drafting them before Round 14.",
+      "- **Live draft page:** `docs/draft_page/index.html` (also a private claude.ai artifact). It uses the interim board and the league-fit simulator; the command-line version is `python -m src.draft assist --slot N --taken picks.csv`.",
       "", END]
 txt = DOC.read_text()
 DOC.write_text(txt.split(START)[0].rstrip() + "\n\n" + "\n".join(L) + "\n" + (txt.split(END)[1] if END in txt else ""))

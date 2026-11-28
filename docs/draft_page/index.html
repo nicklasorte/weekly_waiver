@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCFOM Draft Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a draft-day tool, dense and exact
+   IDEA the magnetic draft board on the wall, one colored tag per pick
+   PICTURE the live 12 x 15 board, with the pick on the clock and the assistant's shortlist beside it
+   COLOUR chalkboard slate ground, white tags; position colours QB red, RB blue, WR amber, TE violet, K/DST grey
+   TYPE Barlow Condensed for tags and titles + Barlow
+   LAYOUT laptop: board left two-thirds, shortlist right; phone: title, board (scrolls sideways), shortlist, player list */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#121614);--panel:light-dark(#ffffff,#1b201d);--ink:light-dark(#131715,#eef1ee);--mute:light-dark(#5b625e,#a4aca7);--line:light-dark(#d6dad7,#2d342f);--slate:light-dark(#1f2a26,#0b0f0d);--tag:light-dark(#ffffff,#e9ece9);--qb:#d23b3b;--rb:#2b6fd6;--wr:#d88b10;--te:#7b4bd1;--kd:#7a807c;--acc:#16a06a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+.wall{background:var(--slate);border-radius:14px;padding:12px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:28px repeat(12,minmax(62px,1fr));gap:4px;min-width:820px}
+.hd{color:#cfd6d2;font:600 13px "Barlow Condensed";text-align:center;padding:2px 0}
+.hd.me{color:#fff;background:var(--acc);border-radius:6px}
+.rd{color:#cfd6d2;font:600 13px "Barlow Condensed";display:grid;place-items:center}
+.cell{min-height:38px;border-radius:6px;border:1px dashed #3d4a45;padding:3px 5px;font:600 13px/1.15 "Barlow Condensed";color:#cfd6d2;overflow:hidden}
+.cell.mine{border-color:#4fbf91}
+.cell.now{border:2px solid #fff;box-shadow:0 0 0 3px var(--acc)}
+.cell.t{background:var(--tag);color:#131715;border:0;border-left:6px solid var(--kd)}
+.cell.t.k{background:repeating-linear-gradient(135deg,var(--tag) 0 6px,#e1e5e2 6px 12px)}
+.cell small{display:block;font:400 12px Barlow;color:#5b625e}
+.QB{border-left-color:var(--qb)!important}.RB{border-left-color:var(--rb)!important}.WR{border-left-color:var(--wr)!important}.TE{border-left-color:var(--te)!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.clock{font:700 20px "Barlow Condensed";margin:0 0 4px}
+.clock b{color:var(--acc)}
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pos{font:700 13px "Barlow Condensed";color:#fff;border-radius:5px;padding:2px 7px;background:var(--kd)}
+.pos.QB{background:var(--qb)}.pos.RB{background:var(--rb)}.pos.WR{background:var(--wr)}.pos.TE{background:var(--te)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.why{grid-column:2/4;color:var(--mute);font-size:14px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.list{margin-top:20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font:600 14px Barlow;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.gone td{color:var(--mute);text-decoration:line-through}
+td button{min-height:36px;padding:0 10px;font-size:14px}
+.kbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:12px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
+@media(prefers-reduced-motion:no-preference){.cell.now{transition:box-shadow .3s}}
+</style></head><body>
+<header class="band top">
+  <div><h1>NCFOM 2027 draft board</h1>
+  <p class="sub">Mark each pick as it happens. On your turn, the shortlist ranks players by how much they add to your starting lineup, minus what you'd likely still get at your next pick.</p></div>
+  <div class="ctl">
+    <label for="slot">Your slot<select id="slot"></select></label>
+    <button id="undo">Undo</button><button id="reset">Reset</button>
+  </div>
+</header>
+<main class="band main" style="padding-top:0">
+  <div class="wall" aria-label="Draft board"><div class="grid" id="grid"></div></div>
+  <aside class="panel" aria-live="polite">
+    <p class="clock" id="clock"></p>
+    <p class="note" id="next" style="margin:0 0 8px"></p>
+    <div id="recs"></div>
+    <p class="note" id="kdst"></p>
+    <p class="note">In replays of your 2023–2025 drafts, this assistant beat a simpler value ranking but not your own picks (4,366 against 4,498 lineup points). Treat it as a second opinion.</p>
+  </aside>
+</main>
+<section class="band list" style="padding-top:0">
+  <h2>Players</h2>
+  <div class="filters" id="filters"></div>
+  <div class="kbar">
+    <label for="q">Search<input id="q" type="search" placeholder="Name or team" autocomplete="off"></label>
+    <label for="kslot">Keeper for slot<select id="kslot"></select></label>
+    <label for="kround">in round<select id="kround"></select></label>
+  </div>
+  <p class="note">Draft marks a player taken at the current pick. Keep places him at the chosen slot and round before the draft starts.</p>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Rank</th><th>Player</th><th>Pos</th><th class="hide-s">Team</th><th style="text-align:right">Proj</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" id="src"></p>
+</section>
+<script>
+{
+const D={"board":[["Jaxon Smith-Njigba","WR","SEA",1,211.0],["Ja'Marr Chase","WR","CIN",2,211.0],["Jahmyr Gibbs","RB","DET",3,222.4],["Bijan Robinson","RB","ATL",4,222.4],["Puka Nacua","WR","LAR",5,211.0],["Amon-Ra St. Brown","WR","DET",6,211.0],["CeeDee Lamb","WR","DAL",7,211.0],["Malik Nabers","WR","NYG",8,211.0],["Justin Jefferson","WR","MIN",9,211.0],["Ashton Jeanty","RB","LV",10,222.4],["Drake London","WR","ATL",11,166.5],["Jeremiyah Love","RB","ARI",12,222.4],["Kenneth Walker III","RB","KC",13,222.4],["Brock Bowers","TE","LV",14,237.6],["James Cook III","RB","BUF",15,222.4],["Jonathan Taylor","RB","IND",16,197.9],["Tetairoa McMillan","WR","CAR",17,166.5],["Chris Olave","WR","NO",18,166.5],["De'Von Achane","RB","MIA",19,197.9],["Josh Allen","QB","BUF",20,351.2],["Trey McBride","TE","ARI",21,179.7],["Zay Flowers","WR","BAL",22,166.5],["Nico Collins","WR","HOU",23,166.5],["George Pickens","WR","DAL",24,162.0],["Carnell Tate","WR","TEN",25,162.0],["Luther Burden III","WR","CHI",26,162.0],["Emeka Egbuka","WR","TB",27,162.0],["Drake Maye","QB","NE",28,306.5],["Breece Hall","RB","NYJ",29,197.9],["Colston Loveland","TE","CHI",30,172.4],["Garrett Wilson","WR","NYJ",31,162.0],["Joe Burrow","QB","CIN",32,288.5],["Tee Higgins","WR","CIN",33,156.7],["Caleb Williams","QB","CHI",34,288.5],["Parker Washington","WR","JAC",35,156.7],["DeVonta Smith","WR","PHI",36,156.7],["Chase Brown","RB","CIN",37,197.9],["Bucky Irving","RB","TB",38,197.9],["Jordyn Tyson","WR","NO",39,156.3],["Matthew Golden","WR","GB",40,156.3],["Rashee Rice","WR","KC",41,136.2],["Lamar Jackson","QB","BAL",42,274.4],["Jayden Daniels","QB","WAS",43,274.4],["Omarion Hampton","RB","LAC",44,197.9],["Christian Watson","WR","GB",45,136.2],["Christian McCaffrey","RB","SF",46,184.5],["Ladd McConkey","WR","LAC",47,136.2],["Tyler Warren","TE","IND",48,154.0],["Bhayshul Tuten","RB","JAC",49,184.5],["Trevor Lawrence","QB","JAC",50,274.4],["Quinshon Judkins","RB","CLE",51,184.5],["Brock Purdy","QB","SF",52,274.4],["Tucker Kraft","TE","GB",53,154.0],["Makai Lemon","WR","PHI",54,136.2],["Patrick Mahomes II","QB","KC",55,226.8],["Kyren Williams","RB","LAR",56,152.1],["Jameson Williams","WR","DET",57,136.2],["Harold Fannin Jr.","TE","CLE",58,143.9],["KC Concepcion Jr.","WR","CLE",59,136.2],["Rome Odunze","WR","CHI",60,136.2],["Jordan Love","QB","GB",61,226.8],["Denzel Boston","WR","CLE",62,136.2],["Jaylen Waddle","WR","DEN",63,136.2],["A.J. Brown","WR","NE",64,136.2],["Sam LaPorta","TE","DET",65,142.4],["Saquon Barkley","RB","PHI",66,152.1],["Javonte Williams","RB","DAL",67,151.6],["Dak Prescott","QB","DAL",68,226.8],["Isaiah Likely","TE","NYG",69,142.4],["Cam Skattebo","RB","NYG",70,141.4],["D'Andre Swift","RB","CHI",71,141.4],["Jalen Hurts","QB","PHI",72,226.8],["Dalton Kincaid","TE","BUF",73,137.4],["TreVeyon Henderson","RB","NE",74,141.4],["DJ Moore","WR","BUF",75,136.2],["Justin Herbert","QB","LAC",76,226.8],["Jadarian Price","RB","SEA",77,141.4],["Kyle Pitts Sr.","TE","ATL",78,137.4],["Marvin Harrison Jr.","WR","HOU",79,136.2],["Kenyon Sadiq","TE","NYJ",80,137.4],["George Kittle","TE","SF",81,137.4],["Jonah Coleman","RB","DEN",82,141.4],["Brian Thomas Jr.","WR","JAC",83,136.2],["Bo Nix","QB","DEN",84,226.8],["Jalen Coker","WR","CAR",85,136.2],["Omar Cooper Jr.","WR","NYJ",86,134.4],["Jaxson Dart","QB","NYG",87,226.8],["Jordan Addison","WR","MIN",88,134.4],["Michael Wilson","WR","ARI",89,121.8],["Derrick Henry","RB","BAL",90,141.4],["Travis Etienne Jr.","RB","NO",91,122.0],["Jared Goff","QB","DET",92,226.8],["C.J. Stroud","QB","HOU",93,226.8],["Josh Downs","WR","KC",94,121.8],["Jaylen Warren","RB","PIT",95,122.0],["DK Metcalf","WR","PIT",96,121.8],["Chuba Hubbard","RB","CAR",97,122.0],["Terry McLaurin","WR","WAS",98,115.7],["Antonio Williams","WR","WAS",99,115.7],["Alec Pierce","WR","IND",100,115.7],["Davante Adams","WR","LAR",101,115.7],["Mike Evans","WR","SF",102,105.9],["Josh Jacobs","RB","GB",103,122.0],["Xavier Worthy","WR","KC",104,105.9],["Brenton Strange","TE","JAC",105,123.9],["Tyler Shough","QB","NO",106,226.8],["Fernando Mendoza","QB","LV",107,187.9],["Michael Pittman Jr.","WR","PIT",108,101.9],["Blake Corum","RB","LAR",109,122.0],["Bryce Young","QB","CAR",110,187.9],["Jayden Higgins","WR","HOU",111,101.9],["De'Zhaun Stribling","WR","SF",112,101.9],["Jakobi Meyers","WR","JAC",113,101.9],["Germie Bernard","WR","PIT",114,98.4],["Courtland Sutton","WR","DEN",115,98.4],["Kyle Monangai","RB","CHI",116,118.5],["Quentin Johnston","WR","LAC",117,97.2],["Dallas Goedert","TE","PHI",118,123.9],["Baker Mayfield","QB","TB",119,187.9],["Wan'Dale Robinson","WR","TEN",120,94.8],["Jayden Reed","WR","GB",121,94.8],["Adonai Mitchell","WR","NYJ",122,94.8],["Terrance Ferguson","TE","LAR",123,123.9],["Rhamondre Stevenson","RB","NE",124,118.5],["Oronde Gadsden II","TE","LAC",125,107.0],["Chris Godwin Jr.","WR","TB",126,94.8],["Tony Pollard","RB","TEN",127,118.5],["Chig Okonkwo","TE","WAS",128,107.0],["RJ Harvey","RB","DEN",129,118.5],["Khalil Shakir","WR","BUF",130,94.8],["Cam Ward","QB","TEN",131,187.9],["Jake Ferguson","TE","DAL",132,105.2],["Zach Charbonnet","RB","SEA",133,110.6],["Eli Raridon","TE","NE",134,105.2],["Sam Darnold","QB","SEA",135,183.1],["Chris Bell","WR","MIA",136,94.8],["David Montgomery","RB","HOU",137,110.6],["Caleb Douglas","WR","MIA",138,87.9],["Matthew Stafford","QB","LAR",139,183.1],["Malik Willis","QB","MIA",140,183.1],["Emmett Johnson","RB","KC",141,108.8],["Travis Hunter","WR","JAC",142,80.0],["Eli Stowers","TE","PHI",143,105.2],["Stefon Diggs","WR","WAS",144,80.0],["Romeo Doubs","WR","NE",145,80.0],["Tre' Harris","WR","LAC",146,78.0],["Ja'Kobi Lane","WR","BAL",147,78.0],["Ricky Pearsall","WR","SF",148,78.0],["Pat Bryant","WR","DEN",149,78.0],["Rico Dowdle","RB","PIT",150,103.2],["T.J. Hockenson","TE","MIN",151,105.2],["Kyler Murray","QB","MIN",152,173.6],["Jacory Croskey-Merritt","RB","WAS",153,103.2],["Braelon Allen","RB","NYJ",154,103.2],["Travis Kelce","TE","KC",155,105.2],["Michael Penix Jr.","QB","ATL",156,173.6],["Ty Simpson","QB","LAR",157,173.6],["Rashid Shaheed","WR","SEA",158,78.0],["Juwan Johnson","TE","NO",159,95.2],["Mark Andrews","TE","BAL",160,82.1],["J.J. McCarthy","QB","NYG",161,173.6],["Jonathon Brooks","RB","CAR",162,103.2],["Deebo Samuel Sr.","WR","SF",163,78.0],["Mike Washington Jr.","RB","LV",164,103.2],["Kenny Gainwell","RB","TB",165,80.5],["Malachi Fields","WR","NYG",166,78.0],["Jaylin Noel","WR","HOU",167,78.0],["Jalen McMillan","WR","TB",168,78.0],["Woody Marks","RB","HOU",169,80.5],["Hunter Henry","TE","NE",170,82.1],["Ted Hurst III","WR","TB",171,78.0],["Ryan Flournoy","WR","DAL",172,78.0],["AJ Barner","TE","SEA",173,82.1],["Dylan Sampson","RB","CLE",174,80.5],["Jordan Mason","RB","MIN",175,80.5],["Tyler Allgeier","RB","ARI",176,80.5],["Michael Mayer","TE","LV",177,82.1],["Tre Tucker","WR","LV",178,78.0],["Dalton Schultz","TE","HOU",179,82.1],["Kayshon Boutte","WR","HOU",180,64.4],["Malik Washington","WR","MIA",181,64.4],["Gunnar Helm","TE","TEN",182,82.1],["Max Klare","TE","LAR",183,82.1],["Kaelon Black","RB","SF",184,80.5],["Chris Rodriguez Jr.","RB","JAC",185,80.5],["Ollie Gordon II","RB","MIA",186,80.5],["Jauan Jennings","WR","MIN",187,64.4],["Rachaad White","RB","WAS",188,80.5],["Tank Dell","WR","HOU",189,64.4],["Jerry Jeudy","WR","CLE",190,64.4],["Aaron Jones Sr.","RB","MIN",191,80.5],["Oscar Delp","TE","NO",192,82.1],["Tyrone Tracy Jr.","RB","NYG",193,80.5],["Daniel Jones","QB","FA",194,130.1],["J.K. Dobbins","RB","DEN",195,80.5],["Dontayvion Wicks","WR","PHI",196,64.4],["Mason Taylor","TE","NYJ",197,80.1],["Tyjae Spears","RB","TEN",198,80.5],["Isaac TeSlaa","WR","DET",199,64.4],["Nicholas Singleton","RB","TEN",200,76.0],["Elijah Sarratt","WR","BAL",201,64.4],["Keon Coleman","WR","BUF",202,64.4],["Zachariah Branch","WR","ATL",203,64.4],["Brian Robinson Jr.","RB","ATL",204,76.0],["Elic Ayomanor","WR","TEN",205,64.4],["Greg Dulcich","TE","MIA",206,75.6],["Pat Freiermuth","TE","PIT",207,75.6],["Chimere Dike","WR","TEN",208,64.4],["Troy Franklin","WR","DEN",209,57.8],["Tory Horton","WR","SEA",210,50.9],["Kyle Williams","WR","NE",211,47.9],["Jack Bech","WR","LV",212,47.1],["Aaron Rodgers","QB","FA",213,130.1],["Jalen Nailor","WR","LV",214,47.1],["Cyrus Allen","WR","KC",215,47.1],["Rashod Bateman","WR","BAL",216,47.1],["Kirk Cousins","QB","MIN",217,130.1],["Geno Smith","QB","NYJ",218,130.1],["Cade Otton","TE","TB",219,62.3],["Tank Bigsby","RB","PHI",220,76.0],["Mike Gesicki","TE","CIN",221,46.6],["Skyler Bell","WR","BUF",222,47.1],["David Njoku","TE","LAC",223,46.6],["Kaytron Allen","RB","MIA",224,76.0],["Deshaun Watson","QB","CLE",225,130.1],["Calvin Ridley","WR","TEN",226,47.1],["Seth McGowan","RB","IND",227,76.0],["Keaton Mitchell","RB","LAC",228,71.3],["Brandon Aiyuk","WR","WAS",229,47.1],["Darnell Mooney","WR","NYG",230,47.1],["Tua Tagovailoa","QB","ATL",231,130.1],["DeMario Douglas","WR","NE",232,47.1],["Jacoby Brissett","QB","BAL",233,53.1],["Kimani Vidal","RB","LAC",234,71.3],["Keenan Allen","WR","SF",235,47.1],["Darnell Washington","TE","PIT",236,46.6],["Bryce Lance","WR","NO",237,47.1],["Shedeur Sanders","QB","CLE",238,53.1],["Alvin Kamara","RB","NO",239,57.3],["Kaleb Johnson","RB","GB",240,57.3],["Ray Davis","RB","BUF",241,57.3],["Carson Beck","QB","ARI",242,53.1],["Demond Claiborne","RB","MIN",243,57.3],["Isaiah Bond","WR","CLE",244,47.1],["Chris Brazzell II","WR","CAR",245,47.1],["Anthony Richardson Sr.","QB","IND",246,53.1],["Theo Johnson","TE","NYG",247,46.6],["Devaughn Vele","WR","NO",248,47.1],["Mac Jones","QB","SF",249,53.1],["Drew Allar","QB","PIT",250,53.1],["Cooper Kupp","WR","SEA",251,47.1],["Isiah Pacheco","RB","DET",252,57.3],["MarShawn Lloyd","RB","GB",253,57.3],["Kevin Coleman Jr.","WR","MIA",254,47.1],["Tez Johnson","WR","TB",255,47.1],["Marvin Mims Jr.","WR","DEN",256,47.1],["Justin Fields","QB","KC",257,53.1],["Tyson Bagent","QB","CHI",258,53.1],["Jameis Winston","QB","NYG",259,53.1],["Xavier Legette","WR","CAR",260,47.1]],"off":{"QB":3.0,"RB":-10.0,"TE":-17.0,"WR":-2.0},"sd":{"(0, 3]":8.9,"(3, 8]":13.34,"(8, 15]":19.27},"kdst":{"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.021,"8":0.0,"9":0.0,"10":0.042,"11":0.271,"12":0.271,"13":0.5,"14":0.604,"15":0.354},"cap":{"QB":3,"TE":3},"scrape":"2026-11-27"};
+const N=12,R=15,T=N*R,SL={QB:1,RB:2,WR:3,TE:1};
+const P=D.board.map((r,i)=>({i,name:r[0],pos:r[1],team:r[2],ecr:r[3],proj:r[4]}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slotOf=p=>{const r=Math.floor((p-1)/N),i=(p-1)%N+1;return r%2?N+1-i:i};
+const pickAt=(slot,rnd)=>rnd%2?(rnd-1)*N+slot:rnd*N+1-slot;
+const sdFor=rnd=>rnd<=3?D.sd["(0, 3]"]:rnd<=8?D.sd["(3, 8]"]:D.sd["(8, 15]"];
+let S={slot:7,picks:{},log:[]};
+try{const s=JSON.parse(localStorage.getItem("ncfom-draft")||"null");if(s&&s.picks)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem("ncfom-draft",JSON.stringify(S))}catch(e){}};
+const taken=()=>new Set(Object.values(S.picks).map(x=>x.i));
+const isK=p=>S.picks[p]&&S.picks[p].k;
+const cur=()=>{for(let p=1;p<=T;p++)if(!S.picks[p])return p;return null};
+const myPicks=()=>{const a=[];for(let r=1;r<=R;r++)a.push(pickAt(S.slot,r));return a};
+const lineup=ros=>{let t=0,left=[];for(const k in SL){const v=ros.filter(x=>x.pos===k).map(x=>x.proj).sort((a,b)=>b-a);t+=v.slice(0,SL[k]).reduce((a,b)=>a+b,0);if(k!=="QB")left.push(...v.slice(SL[k]))}return t+(left.length?Math.max(...left):0)};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+function goneProb(pool,between,counts){
+  const n=300,g=new Float64Array(pool.length),base=pool.map(x=>x.ecr+(D.off[x.pos]||0));
+  for(let s=0;s<n;s++){const av=new Uint8Array(pool.length).fill(1),cnt=JSON.parse(JSON.stringify(counts));
+    for(const p of between){const rd=Math.ceil(p/N),tm=slotOf(p);if(rnd()<(D.kdst[rd]||0))continue;const sd=sdFor(rd);let best=-1,bs=1e9;
+      for(let j=0;j<pool.length;j++){if(!av[j])continue;const ps=pool[j].pos;if(D.cap[ps]&&((cnt[tm]||{})[ps]||0)>=D.cap[ps])continue;const sc=base[j]+gauss()*sd;if(sc<bs){bs=sc;best=j}}
+      if(best<0)continue;av[best]=0;cnt[tm]=cnt[tm]||{};cnt[tm][pool[best].pos]=(cnt[tm][pool[best].pos]||0)+1}
+    for(let j=0;j<pool.length;j++)if(!av[j])g[j]++}
+  return Array.from(g,x=>x/n)}
+function recommend(){
+  const now=cur();if(!now)return null;const mine=myPicks();if(!mine.includes(now))return null;
+  const nxt=mine.find(p=>p>now&&!S.picks[p]);const tk=taken();
+  const pool=P.filter(x=>!tk.has(x.i));
+  const between=[];if(nxt)for(let p=now+1;p<nxt;p++)if(!S.picks[p])between.push(p);
+  const counts={};for(const p in S.picks){const t=slotOf(+p),x=P[S.picks[p].i];counts[t]=counts[t]||{};counts[t][x.pos]=(counts[t][x.pos]||0)+1}
+  const ros=mine.filter(p=>S.picks[p]).map(p=>P[S.picks[p].i]);const base=lineup(ros);
+  const gain=(pos,proj)=>lineup(ros.concat([{pos,proj}]))-base;
+  const g=goneProb(pool,between,counts);
+  const out=pool.map((x,j)=>{const same=pool.map((y,k)=>[y,g[k],k]).filter(z=>z[0].pos===x.pos&&z[2]!==j).sort((a,b)=>b[0].proj-a[0].proj);
+    let surv=1,e=0;for(const[y,gi]of same){e+=surv*(1-gi)*y.proj;surv*=gi}
+    const gn=gain(x.pos,x.proj),ng=e>0?gain(x.pos,e):0;return{x,gn,ng,sc:gn-ng,gone:g[j]}});
+  const cap=p=>ros.filter(r=>r.pos===p).length>=2;
+  return{now,nxt,list:out.filter(o=>!((o.x.pos==="QB"||o.x.pos==="TE")&&cap(o.x.pos))).sort((a,b)=>b.sc-a.sc||b.gn-a.gn||a.x.ecr-b.x.ecr).slice(0,8)}}
+let filt="ALL";
+function draw(){
+  const mine=new Set(myPicks()),now=cur();let h='<div></div>';
+  for(let s=1;s<=N;s++)h+=`<div class="hd${s===S.slot?" me":""}">${s===S.slot?"You":"Slot "+s}</div>`;
+  for(let r=1;r<=R;r++){h+=`<div class="rd">${r}</div>`;
+    for(let s=1;s<=N;s++){const p=pickAt(s,r),x=S.picks[p];
+      if(x){const pl=P[x.i];h+=`<div class="cell t ${pl.pos}${x.k?" k":""}" title="Pick ${p}">${esc(pl.name.split(" ").slice(-1)[0])}<small>${pl.pos} ${esc(pl.team)}${x.k?" · kept":""}</small></div>`}
+      else h+=`<div class="cell${mine.has(p)?" mine":""}${p===now?" now":""}">${p}</div>`}}
+  document.getElementById("grid").innerHTML=h;
+  const clock=document.getElementById("clock"),nx=document.getElementById("next"),rec=document.getElementById("recs");
+  if(!now){clock.textContent="Draft complete";nx.textContent="";rec.innerHTML="";}
+  else{const rd=Math.ceil(now/N),you=mine.has(now);clock.innerHTML=you?`<b>You're on the clock</b> · pick ${now}, round ${rd}`:`Slot ${slotOf(now)} is up · pick ${now}, round ${rd}`;
+    const nm=[...mine].find(p=>p>=now&&!S.picks[p]);nx.textContent=you?"":nm?`Your next pick: ${nm} (${nm-now} picks away).`:"";
+    if(you&&rd<14){const r=recommend();rec.innerHTML=r.list.map(o=>`<div class="rec"><span class="pos ${o.x.pos}">${o.x.pos}</span><b>${esc(o.x.name)}</b><span class="num">${o.sc>=0?"+":""}${o.sc.toFixed(1)}</span><span class="why">Adds ${o.gn.toFixed(0)} lineup pts; next pick likely gets ${o.ng.toFixed(0)}. Rank ${o.x.ecr}.</span></div>`).join("")+`<p class="note">Next pick ${r.nxt||"none"}: ${r.nxt?r.nxt-now-1:0} picks between, simulated 300 times.</p>`}
+    else if(you){rec.innerHTML=`<p class="note">Rounds 14–15: take your K and D/ST here. Drafting them earlier didn't pay in this league (D8).</p>`}
+    else rec.innerHTML=`<p class="note">The shortlist appears when you're on the clock.</p>`}
+  document.getElementById("kdst").textContent="K and D/ST: wait for Rounds 14–15, then stream D/ST by Vegas lines in season.";
+  const q=document.getElementById("q").value.trim().toLowerCase(),tk=taken();
+  const rows=P.filter(x=>(filt==="ALL"||x.pos===filt)&&(!q||x.name.toLowerCase().includes(q)||x.team.toLowerCase().includes(q))).slice(0,120);
+  document.getElementById("rows").innerHTML=rows.map(x=>`<tr class="${tk.has(x.i)?"gone":""}"><td class="n">${x.ecr}</td><td>${esc(x.name)}</td><td><span class="pos ${x.pos}">${x.pos}</span></td><td class="hide-s">${esc(x.team)}</td><td class="n">${x.proj.toFixed(0)}</td><td class="n">${tk.has(x.i)?"":`<button data-d="${x.i}">Draft</button> <button data-k="${x.i}">Keep</button>`}</td></tr>`).join("");
+}
+const sel=document.getElementById("slot"),ks=document.getElementById("kslot"),kr=document.getElementById("kround");
+for(let s=1;s<=N;s++){sel.add(new Option(s,s));ks.add(new Option(s,s))}for(let r=1;r<=R;r++)kr.add(new Option(r,r));
+sel.value=S.slot;ks.value=S.slot;kr.value=15;
+sel.onchange=()=>{S.slot=+sel.value;save();draw()};
+document.getElementById("filters").innerHTML=["ALL","QB","RB","WR","TE"].map(f=>`<button data-f="${f}" aria-pressed="${f===filt}">${f==="ALL"?"All":f}</button>`).join("");
+document.getElementById("filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
+document.getElementById("q").oninput=draw;
+document.getElementById("rows").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.d!==undefined){const p=cur();if(!p)return;S.picks[p]={i:+b.dataset.d};S.log.push(p)}
+  else{const p=pickAt(+ks.value,+kr.value);if(S.picks[p])return;S.picks[p]={i:+b.dataset.k,k:1};S.log.push(p)}
+  save();draw()};
+document.getElementById("undo").onclick=()=>{const p=S.log.pop();if(p){delete S.picks[p];save();draw()}};
+document.getElementById("reset").onclick=()=>{S={slot:S.slot,picks:{},log:[]};save();draw()};
+document.getElementById("src").textContent=`Interim board: FantasyPros dynasty consensus of ${D.scrape}, mapped to league points by the D1 model. Refresh with 2027 redraft rankings in July.`;
+draw();
+}
+</script></body></html>

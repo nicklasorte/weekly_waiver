@@ -83,6 +83,20 @@ def fit(d: pd.DataFrame, games: pd.DataFrame, inj: pd.DataFrame) -> dict:
     return models
 
 
+# Status play rates, 2023-2026 walk-forward rows (outputs/experiments/round3/availability_rows.csv.gz):
+# Doubtful 1 of 171 played (0.006), Out 0 of 1,248. The classifier can't learn Doubtful (too few rows per
+# leaf) and gave about 0.45, so these statuses override it (red-team finding, Nov 28, 2026).
+STATUS_CAP = {"Doubtful": 0.01, "Out": 0.0}
+
+
+def apply_status_overrides(f: pd.DataFrame) -> pd.DataFrame:
+    f = f.copy()
+    for st, cap in STATUS_CAP.items():
+        m = f["report_status"] == st
+        f.loc[m, "p_play"] = np.minimum(f.loc[m, "p_play"], cap)
+    return f
+
+
 def play_probability(season: int, target_week: int, player_ids, d: pd.DataFrame | None = None) -> pd.DataFrame:
     """P(plays in target_week) per player, with the injury status it used. Bye week -> 0."""
     d = build_frame() if d is None else d
@@ -98,6 +112,7 @@ def play_probability(season: int, target_week: int, player_ids, d: pd.DataFrame 
         if idx.any():
             f.loc[idx, "p_play"] = m.predict_proba(f.loc[idx, AV_F])[:, 1]
     f.loc[~f["team_plays"], "p_play"] = 0.0
+    f = apply_status_overrides(f)
     f["has_report"] = inj[(inj["season"] == season) & (inj["week"] == target_week)].shape[0] > 0
     return f.rename(columns={"week": "last_played_week"})[
         ["player_id", "p_play", "report_status", "practice_status", "last_played_week", "team_plays", "has_report"]]

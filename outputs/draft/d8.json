@@ -1,0 +1,39 @@
+{
+ "units": 98,
+ "by_round": {
+  "K": {
+   "7": 9.27,
+   "11": 9.08,
+   "12": 8.52,
+   "13": 7.52,
+   "14": 7.69,
+   "15": 8.02
+  },
+  "DST": {
+   "10": 5.62,
+   "11": 7.39,
+   "12": 6.77,
+   "13": 7.68,
+   "14": 6.85,
+   "15": 6.37
+  }
+ },
+ "K": {
+  "gap": 0.45,
+  "ci_lo": -0.76,
+  "ci_hi": 1.76,
+  "n_early": 19,
+  "n_late": 28,
+  "passes": false
+ },
+ "DST": {
+  "gap": 0.61,
+  "ci_lo": -0.91,
+  "ci_hi": 2.1,
+  "n_early": 33,
+  "n_late": 18,
+  "passes": false
+ },
+ "rule": "keep Rounds 14-15 for K and D/ST",
+ "note": "Points per week while rostered by any team in Weeks 1-13; dropped units leave the sample after the drop."
+}

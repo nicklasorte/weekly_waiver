@@ -184,23 +184,59 @@ def load_season(year: int) -> pd.DataFrame | None:
     # snap_counts uses the period-correct code, stats uses the modern one; see
     # RELOCATIONS. Without this the merge below drops three franchises in 2013.
     snaps["team"] = normalize_teams(snaps["team"])
-    stats["join_key"] = join_key(stats["player_display_name"])
-    snaps["join_key"] = join_key(snaps["player"])
+    merged = attach_snaps(stats, snaps)
+    pts = merged.get("fantasy_points_ppr")
+    if pts is not None:
+        coverage_gate(stats, merged, year)
+    print(f"{year}: {len(stats):,} stat rows, {len(merged):,} matched to snaps ({len(merged) / max(len(stats), 1):.1%}), "
+          f"{len(stats) - len(merged):,} dropped")
+    return merged
 
+
+def last_key(names: pd.Series) -> pd.Series:
+    """Last word of the join key (suffixes already removed)."""
+    return join_key(names).str.split().str[-1]
+
+
+def attach_snaps(stats: pd.DataFrame, snaps: pd.DataFrame) -> pd.DataFrame:
+    """Join stats to offensive snap share by name, team, and week; unmatched rows fall back to a
+    last-name match within the same team-week when exactly one snap row has that last name
+    (nicknames: "Gabe Davis" against "Gabriel Davis")."""
+    keys = ["team", "week", "season"]
+    st = stats.copy()
+    sn = snaps.copy()
+    st["join_key"] = join_key(st["player_display_name"])
+    sn["join_key"] = join_key(sn["player"])
     # One snap row per player-team-week: a player can appear twice in a game file,
     # and max() keeps the real offensive workload rather than diluting it.
-    snaps = snaps.groupby(
-        ["join_key", "team", "week", "season"], as_index=False
-    )["offense_pct"].max()
-    snaps = snaps.rename(columns={"offense_pct": "snap"})
+    sn = sn.groupby(["join_key"] + keys, as_index=False)["offense_pct"].max().rename(columns={"offense_pct": "snap"})
+    merged = st.merge(sn, on=["join_key"] + keys, how="left")
+    hit = merged["snap"].notna()
+    left = merged[~hit].drop(columns=["snap"]).copy()
+    if len(left):
+        sn["last"] = last_key(sn["join_key"])
+        used = set(zip(merged.loc[hit, "join_key"], *[merged.loc[hit, k] for k in keys]))
+        free = sn[[(j, *r) not in used for j, *r in zip(sn["join_key"], *[sn[k] for k in keys])]]
+        uniq = free.groupby(["last"] + keys).filter(lambda g: len(g) == 1)
+        left["last"] = last_key(left["join_key"])
+        st_uniq = left.groupby(["last"] + keys)["join_key"].transform("size") == 1
+        fb = left[st_uniq].merge(uniq[["last"] + keys + ["snap"]], on=["last"] + keys, how="inner").drop(columns=["last"])
+        merged = pd.concat([merged[hit], fb], ignore_index=True)
+    else:
+        merged = merged[hit]
+    return merged.reset_index(drop=True)
 
-    merged = stats.merge(snaps, on=["join_key", "team", "week", "season"], how="left")
-    matched = merged["snap"].notna()
-    print(
-        f"{year}: {len(merged):,} stat rows, {int(matched.sum()):,} matched to snaps "
-        f"({matched.mean():.1%}), {int((~matched).sum()):,} dropped"
-    )
-    return merged[matched].copy()
+
+MAX_MISSING_POINTS = 0.01  # review check, Nov 28, 2026
+
+
+def coverage_gate(stats: pd.DataFrame, merged: pd.DataFrame, year: int) -> None:
+    """Fail the build if the snap join drops more than 1% of a season's skill-position fantasy points."""
+    total = stats["fantasy_points_ppr"].abs().sum()
+    kept = merged["fantasy_points_ppr"].abs().sum()
+    share = 1 - kept / total if total else 0.0
+    if share > MAX_MISSING_POINTS:
+        raise ValueError(f"{year}: the snap join drops {share:.2%} of fantasy points (limit {MAX_MISSING_POINTS:.0%})")
 
 
 def league_points(frame: pd.DataFrame) -> pd.Series:

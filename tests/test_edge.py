@@ -49,7 +49,7 @@ class ChecklistTest(unittest.TestCase):
         # red-team finding: same-week D/ST pairs within 1 point split about 50/50; Vegas gaps over 3 hit 72-80%
         self.assertIn("Worth a move", self.md)  # Vegas gap +4.5
         st = _streamers()
-        st.loc[st["name"] == "Bills D/ST", "projection"] = 8.2  # gap +2.5
+        st.loc[st["name"].isin(["Bills D/ST", "Eagles D/ST"]), "projection"] = [8.2, 7.9]  # best gap +2.5
         md = checklist(_ranges(), st, None, my_dst="Lions D/ST", my_k="Jake Bates", week=12,
                        today=date(2026, 11, 27), trade_deadline=date(2027, 1, 6))
         self.assertNotIn("Worth a move", md)
