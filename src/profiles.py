@@ -45,6 +45,15 @@ def week_metrics(r: pd.DataFrame) -> dict:
                 zero_starts=int(((r["pts"] <= 0) & r["started"]).sum()))
 
 
+def dst_changes(wk: pd.DataFrame) -> pd.Series:
+    """1 when a team starts a different D/ST than the last one it started that season, 0 when the same, NaN
+    for its first week and for weeks with no D/ST started (an empty week is not two changes; RT-13)."""
+    wk = wk.sort_values(["team_id", "season", "week"])
+    prev = wk.groupby(["team_id", "season"])["dst"].transform(lambda s: s.ffill().shift())
+    ch = (prev != wk["dst"]).astype(float)
+    return ch.where(wk["dst"].notna() & prev.notna())
+
+
 def team_seasons() -> pd.DataFrame:
     rp = pd.read_csv(L / "roster_points_espn_proj.csv")
     rp = rp[rp["pos_id"].isin(POS)].assign(pos=lambda x: x["pos_id"].map(POS))
@@ -58,8 +67,7 @@ def team_seasons() -> pd.DataFrame:
         dst = r.loc[r["started"] & (r["pos"] == "DST"), "espn_player_id"]
         rows.append(dict(season=s, week=w, team_id=t, dst=int(dst.iloc[0]) if len(dst) else None, **m))
     wk = pd.DataFrame(rows).sort_values(["team_id", "season", "week"])
-    wk["dst_change"] = (wk.groupby(["team_id", "season"])["dst"].shift() != wk["dst"]).astype(float)
-    wk.loc[wk.groupby(["team_id", "season"]).head(1).index, "dst_change"] = np.nan  # first week has no prior
+    wk["dst_change"] = dst_changes(wk)
     ts = wk.groupby(["season", "team_id"]).agg(weeks=("week", "size"), bench_loss=("bench_loss", "mean"),
                                                espn_gap=("espn_gap", "mean"), zero_starts=("zero_starts", "mean"),
                                                dst_change=("dst_change", "mean")).reset_index()

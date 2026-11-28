@@ -106,8 +106,8 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
             gap = b["projection"] - m["projection"]
             L += [f"- Mine: {my_dst} {_f(m['projection'])} vs {m['opp']}. Best available: {b['name']} "
                   f"{_f(b['projection'])} vs {b['opp']} ({gap:+.1f}). Method: {b['method']}."]
-            # Red-team check (Nov 28, 2026): same-week D/ST pairs within 1 point split about 50/50;
-            # Vegas gaps over 3 picked the better unit 72-80% of the time. The pre-lines method is too compressed to act on.
+            # Registered 3-point rule. The red team (RT-07) found 2-3 point gaps still gain about 3.5 points on average;
+            # a new rule needs Nick's approval. The pre-lines method is too compressed to act on.
             if b["method"] != "vegas":
                 L += ["- Lines aren't posted yet, so this gap isn't reliable. Recheck when they post."]
             elif clinched:

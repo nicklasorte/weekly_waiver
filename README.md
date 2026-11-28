@@ -45,11 +45,11 @@ The repo runs one fantasy team: NCFOM team 7 (Always Call Tails) in ESPN league 
 | Decision | Tool | Rule in use |
 |---|---|---|
 | Waiver claims | `playoffs.py` | Rank by playoff lineup gain (`shrunk_ppg`); insure the riskiest starters |
-| Start or sit | ESPN projection | ESPN sets the lineup; the model flags only calls outside the tie band (`is_tie`) |
+| Start or sit | ESPN projection, `edge.py` | ESPN sets the lineup; the checklist lists byes, players under 0.85 to play, and lineup lock times |
 | Who might sit | `availability.py`, `q_calib.py` | Out = 0, Doubtful = 0.01, Questionable recalibrated by team (adopted although it missed its calibration bar) |
-| D/ST | `streamers.py` | Stream by Vegas; switch only on a gap of 3 or more points |
+| D/ST | `streamers.py` | Stream by Vegas; switch only on a gap of 3 or more points; no claims once the seed is clinched |
 | Kicker | `streamers.py` | Never spend waiver priority; check the wind |
-| Trades | `trades.py` | Gain must beat the projection noise, the partner must not lose, and the change in keeper value is shown |
+| Trades | `trades.py`, `scripts/trade_search_live.py` | Gain must beat the noise in every injury case and on both our and ESPN's projections, with byes counted; the partner must not lose; trades that give away a flagged keeper are marked |
 | Rival claims | `profiles.py` | Plan around the stable habits only (D/ST churn, add volume) |
 | Draft and keepers (2027) | `draft.py` | League-fit board, keeper option value, assistant as a second opinion |
 
@@ -93,7 +93,7 @@ tests/             unit tests, each committed before the code it covers
 - Validation is walk-forward with a player-cluster bootstrap. A results section is written by a script from result files, never by hand.
 - The panel and draft pool stop on more than 1% unmatched points, and every new join checks that its key is unique.
 - Draft replays assert that each pick was available at the time.
-- Four earlier reviews (three code and methods reviews and one red team) are logged with their status in [docs/plans_and_reviews.md](docs/plans_and_reviews.md). The full map is in [docs/system_map.md](docs/system_map.md), and the open gaps are in [docs/edge_gaps_plan.md](docs/edge_gaps_plan.md).
+- Five earlier reviews are logged with their status in [docs/plans_and_reviews.md](docs/plans_and_reviews.md). Red team reports are in `reviews/red-team/`, with the one-rule-per-concept list in [REVIEW.md](REVIEW.md). The full map is in [docs/system_map.md](docs/system_map.md), and the open gaps are in [docs/edge_gaps_plan.md](docs/edge_gaps_plan.md).
 - No credentials are stored in the repo. `data/roster.yaml` is gitignored, and the props key is read only from `ODDS_API_KEY`.
 
 ## Setup

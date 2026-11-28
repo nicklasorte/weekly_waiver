@@ -39,7 +39,7 @@ def pull(season: int, week: int) -> Path:
                          pos=pl.get("position"), team=x.get("team"), pts=round(league_from_sleeper(st, pl.get("position")), 3),
                          updated_at=x.get("updated_at")))
     SNAP.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%MZ")
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = SNAP / f"{season}_wk{week:02d}_{ts}.csv"
     pd.DataFrame(rows).to_csv(out, index=False)
     return out

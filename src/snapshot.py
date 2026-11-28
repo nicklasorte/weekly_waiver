@@ -21,7 +21,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAP = ROOT / "data" / "external" / "snapshots"
-FMT = "%Y%m%dT%H%MZ"
+FMT = "%Y%m%dT%H%M%SZ"  # seconds, so two snapshots in one minute don't overwrite (RT-12)
+OLD_FMT = "%Y%m%dT%H%MZ"
 
 
 def _save(kind: str, season: int, week: int, df: pd.DataFrame, ts: str) -> Path:
@@ -75,11 +76,27 @@ def take(season: int, week: int, espn: str | None = None) -> list[Path]:
 
 
 def as_of(kind: str, season: int, week: int, when: str):
-    """Latest snapshot of `kind` taken before `when` (ISO time, UTC), or None."""
+    """Latest snapshot of `kind` taken before `when` (ISO time; no zone means UTC), or None.
+    RotoWire snapshots are read from src.sleeper_snapshot's folder (RT-12)."""
     t = datetime.fromisoformat(when.replace("Z", "+00:00"))
-    files = sorted((SNAP / kind / f"{season}_wk{week:02d}").glob("*.csv"))
-    ok = [f for f in files if datetime.strptime(f.stem, FMT).replace(tzinfo=timezone.utc) < t]
-    return pd.read_csv(ok[-1]) if ok else None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    if kind == "rotowire":
+        from src import sleeper_snapshot
+        pre = f"{season}_wk{week:02d}_"
+        files = [(f, f.stem[len(pre):]) for f in sleeper_snapshot.SNAP.glob(pre + "*.csv")]
+    else:
+        files = [(f, f.stem) for f in (SNAP / kind / f"{season}_wk{week:02d}").glob("*.csv")]
+
+    def stamp(s):
+        for fmt in (FMT, OLD_FMT):
+            try:
+                return datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
+            except ValueError:
+                pass
+        return None
+    ok = sorted((stamp(s), f) for f, s in files if stamp(s) is not None and stamp(s) < t)
+    return pd.read_csv(ok[-1][1]) if ok else None
 
 
 def main(argv=None) -> int:

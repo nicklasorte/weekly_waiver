@@ -103,7 +103,7 @@ def fit(d: pd.DataFrame, games: pd.DataFrame, inj: pd.DataFrame) -> dict:
 
 
 # Status play rates, 2023-2026 walk-forward rows (outputs/experiments/round3/availability_rows.csv.gz):
-# Doubtful 1 of 171 played (0.006), Out 0 of 1,248. The classifier can't learn Doubtful (too few rows per
+# Doubtful 1 of 171 played (0.006), Out 0 of 1,248 (all rows in the file, 2022-2026). The classifier can't learn Doubtful (too few rows per
 # leaf) and gave about 0.45, so these statuses override it (red-team finding, Nov 28, 2026).
 STATUS_CAP = {"Doubtful": 0.01, "Out": 0.0}
 
