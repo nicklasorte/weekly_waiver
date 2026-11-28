@@ -246,3 +246,40 @@ class ByeNotInjury(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------- RT-12, RT-13 (review 5, still open)
+
+class SnapshotAsOf(unittest.TestCase):
+    def test_naive_time_seconds_format_and_rotowire(self):
+        import src.sleeper_snapshot as ss
+        import src.snapshot as sn
+        with tempfile.TemporaryDirectory() as tmp:
+            old = (sn.SNAP, ss.SNAP)
+            sn.SNAP, ss.SNAP = Path(tmp) / "snap", Path(tmp) / "sleeper"
+            try:
+                d = sn.SNAP / "lines" / "2026_wk14"
+                d.mkdir(parents=True)
+                pd.DataFrame(dict(v=[1])).to_csv(d / "20261130T1200Z.csv", index=False)     # minute format (old)
+                pd.DataFrame(dict(v=[2])).to_csv(d / "20261201T120030Z.csv", index=False)   # seconds format (new)
+                ss.SNAP.mkdir(parents=True)
+                pd.DataFrame(dict(v=[3])).to_csv(ss.SNAP / "2026_wk14_20261130T1200Z.csv", index=False)
+                # hand check: a time with no zone is read as UTC; Dec 1 00:00 is after only the Nov 30 file -> v 1
+                self.assertEqual(int(sn.as_of("lines", 2026, 14, "2026-12-01T00:00")["v"].iloc[0]), 1)
+                # Dec 2 is after both -> the later one (seconds format) -> v 2
+                self.assertEqual(int(sn.as_of("lines", 2026, 14, "2026-12-02T00:00Z")["v"].iloc[0]), 2)
+                # RotoWire snapshots live in the Sleeper folder -> v 3
+                self.assertEqual(int(sn.as_of("rotowire", 2026, 14, "2026-12-01T00:00Z")["v"].iloc[0]), 3)
+            finally:
+                sn.SNAP, ss.SNAP = old
+
+
+class DstChangeEmptyWeek(unittest.TestCase):
+    def test_empty_week_is_not_two_changes(self):
+        from src.profiles import dst_changes
+        wk = pd.DataFrame(dict(team_id=1, season=2025, week=[1, 2, 3, 4, 5], dst=[10, 10, None, 10, 20]))
+        # hand check: week 1 has no prior (NaN); week 2 same (0); week 3 no D/ST (NaN); week 4 same as the last
+        # unit seen, 10 (0); week 5 changed (1) -> [NaN, 0, NaN, 0, 1]
+        got = dst_changes(wk).tolist()
+        self.assertTrue(pd.isna(got[0]) and pd.isna(got[2]))
+        self.assertEqual([got[1], got[3], got[4]], [0.0, 0.0, 1.0])
