@@ -22,5 +22,17 @@ class TestSnapshot(unittest.TestCase):
             self.assertIsNone(snapshot.as_of("lines", 2030, 9, "2030-10-01T00:00Z"))
 
 
+
+class TestTrending(unittest.TestCase):
+    def test_trending_rows(self):
+        from src.snapshot import trending_rows
+        j = [{"count": 500, "player_id": "10219"}, {"count": 300, "player_id": "4017"}]
+        r = trending_rows(j, "add")
+        # hand check: two rows, ranked 1 and 2 by count, kind "add"
+        self.assertEqual(r["rank"].tolist(), [1, 2])
+        self.assertEqual(r["sleeper_id"].tolist(), ["10219", "4017"])
+        self.assertEqual(set(r["kind"]), {"add"})
+
+
 if __name__ == "__main__":
     unittest.main()
