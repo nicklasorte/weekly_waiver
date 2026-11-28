@@ -55,3 +55,17 @@ class FeaturesForTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestStatusOverride(unittest.TestCase):
+    """Red-team finding (Nov 28, 2026): the classifier gave Doubtful players about 0.45; 0.6% played."""
+
+    def test_doubtful_and_out_capped(self):
+        import pandas as pd
+        from src.availability import apply_status_overrides
+        f = pd.DataFrame(dict(p_play=[0.45, 0.9, 0.8, 0.95], report_status=["Doubtful", "Out", "Questionable", None]))
+        g = apply_status_overrides(f)
+        self.assertLessEqual(g["p_play"].iloc[0], 0.02)
+        self.assertEqual(g["p_play"].iloc[1], 0.0)
+        self.assertAlmostEqual(g["p_play"].iloc[2], 0.8)
+        self.assertAlmostEqual(g["p_play"].iloc[3], 0.95)
