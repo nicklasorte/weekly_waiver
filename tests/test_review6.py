@@ -321,3 +321,22 @@ class QCalibCombine(unittest.TestCase):
         # hand check: p (2022) has no prediction in the main frame (its warm-up season) -> keep the
         # replication row, 0.5; q has both -> keep the main frame's, 0.7 (RT-11)
         self.assertEqual(out.to_dict(), {"p": 0.5, "q": 0.7})
+
+
+class ExternalPaths(unittest.TestCase):
+    def test_env_override_and_clear_error(self):
+        env = dict(os.environ, WW_EXTERNAL="/nonexistent/src", WW_DP="/nonexistent/dp", PYTHONPATH=str(ROOT))
+        code = ("from src import paths\n"
+                "print(paths.EXTERNAL, paths.DP)\n"
+                "try:\n    paths.require(paths.DP / 'fpecr.parquet')\n"
+                "except FileNotFoundError as e:\n    print('ERR', e)\n")
+        out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True).stdout
+        # hand check: the env vars move both folders; a missing file names the folder setting to fix
+        self.assertIn("/nonexistent/src /nonexistent/dp", out)
+        self.assertIn("ERR", out)
+        self.assertIn("WW_DP", out)
+
+    def test_pyarrow_pinned(self):
+        req = (ROOT / "requirements.txt").read_text()
+        # hand check: src/draft.py and src/xfp.py call read_parquet, which needs pyarrow
+        self.assertIn("pyarrow==", req)
