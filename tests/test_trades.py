@@ -22,5 +22,16 @@ class TestSearch(unittest.TestCase):
         self.assertGreater(both["their_gain"], 0)
 
 
+class TestKeeperAware(unittest.TestCase):
+    def test_keeper_change(self):
+        from src.trades import keeper_change
+        mine = pd.Series([0.0, 10.0, 3.0], index=["a", "g", "h"])  # g is my best keeper (10), h next (3)
+        incoming = pd.Series([4.0], index=["x"])
+        # hand check: give g, get x -> best keeper goes from 10 to max(0, 3, 4) = 4 -> change -6
+        self.assertAlmostEqual(keeper_change(mine, ["g"], incoming), -6.0)
+        # give a (no keeper value), get x -> best stays 10 -> change 0
+        self.assertAlmostEqual(keeper_change(mine, ["a"], incoming), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
