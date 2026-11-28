@@ -1,0 +1,17 @@
+{
+ "rows": 142,
+ "diff": -0.1148,
+ "ci_lo": -0.2551,
+ "ci_hi": 0.0217,
+ "by_season": {
+  "2023": 0.0,
+  "2024": -0.1629,
+  "2025": -0.2579,
+  "2026": 0.0258
+ },
+ "better_seasons": 2,
+ "tied_seasons": 1,
+ "non_rb_max_abs_diff": 0.0,
+ "passes": false,
+ "decision": "checklist drops the E6 claim; rbv's gain is not established"
+}

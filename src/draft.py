@@ -659,6 +659,63 @@ def assist(slot: int, taken_csv: str | None = None, n: int = 10, n_sims: int = 3
     return rec[["pick", "next_pick", "player", "pos", "team", "ecr_overall", "proj", "gain", "next_gain", "score"]].head(n)
 
 
+# --------------------------------------------------------------------------
+# Improvement #8: league pick-value curve and P(surplus > 0) for keepers
+# --------------------------------------------------------------------------
+
+def pick_value_curve(picks: pd.DataFrame):
+    """Monotone (non-increasing) projected VOR by overall pick, fit on non-keeper picks.
+    Fit on this league's own keeper drafts, so it already carries keeper inflation."""
+    from sklearn.isotonic import IsotonicRegression
+    iso = IsotonicRegression(increasing=False, out_of_bounds="clip").fit(picks["pick"], picks["vor"])
+    return lambda p: float(iso.predict([p])[0])
+
+
+def p_surplus(vor: float, slot_value: float, resid) -> float:
+    """Chance the keeper's true VOR beats the slot value, from past projection errors."""
+    r = np.asarray(resid, float)
+    return float(np.mean(vor + r - slot_value > 0))
+
+
+def keepers_v2(team: int = 7) -> dict:
+    """Keeper surplus against the league pick-value curve; keep only with P(surplus > 0) of 0.7 or more."""
+    d = frame()
+    for s in (2023, 2024, 2025):
+        m = d["season"] == s
+        d.loc[m, "A"] = project(d, s, "A")[m]
+    picks = league_picks()
+    rows = []
+    for s in (2023, 2024, 2025):
+        b = board(d, s)
+        b["espn_id"] = d.loc[b.index, "espn_id"]
+        x = picks[(picks["season"] == s) & (picks["keeper"] == 0) & picks["pos"].isin(POOL)].merge(
+            b[["espn_id", "vor"]], left_on="espn_player_id", right_on="espn_id", how="inner")
+        rows.append(x[["season", "pick", "vor"]])
+    pk = pd.concat(rows, ignore_index=True)
+    curve = pick_value_curve(pk)
+    # projection errors of model A by position, 2022-2025 test rows (outputs/draft/d1_rows.csv.gz)
+    d1r = pd.read_csv(OUT / "d1_rows.csv.gz")
+    resid = {p: (g["y"] - g["A"]).to_numpy() for p, g in d1r.groupby("pos")}
+    k = pd.read_csv(OUT / "keepers_2027_interim.csv")
+    ib = interim_2027()
+    posmap = dict(zip(ib["player"], ib["pos"]))
+    mid = lambda rnd: (rnd - 1) * N_TEAMS + 6.5  # 2027 slot unknown: a mid-round pick
+    out = []
+    for r in k.itertuples():
+        if not r.eligible or pd.isna(r.vor_2027):
+            continue
+        pos = posmap.get(r.player)
+        sv = curve(mid(r.round_cost))
+        ps = p_surplus(r.vor_2027, sv, resid.get(pos, np.concatenate(list(resid.values()))))
+        out.append(dict(player=r.player, pos=pos, round_cost=int(r.round_cost), vor_2027=r.vor_2027, slot_value=round(sv, 1),
+                        surplus=round(r.vor_2027 - sv, 1), p_surplus=round(ps, 2), keep=bool(ps >= 0.7)))
+    out = sorted(out, key=lambda x: -x["p_surplus"])
+    curve_pts = {rnd: round(curve(mid(rnd)), 1) for rnd in range(1, 16)}
+    return dict(picks_used=int(len(pk)), curve_mid_round=curve_pts, keepers=out,
+                rule="keep only with P(surplus > 0) of 0.7 or more",
+                note="Interim: 2027 VOR from the dynasty consensus; slot values at mid-round picks; errors from D1 model A, 2022-2025.")
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else "d1"
@@ -670,7 +727,7 @@ def main(argv=None) -> int:
         o = a.parse_args(argv[1:])
         print(assist(o.slot, o.taken).round(1).to_string(index=False))
         return 0
-    res = {"d1": d1, "d2": d2, "d4": d4, "d6": d6, "keepers": keepers, "d7": d7, "d8": d8}[cmd]()
+    res = {"d1": d1, "d2": d2, "d4": d4, "d6": d6, "keepers": keepers, "d7": d7, "d8": d8, "keepers_v2": keepers_v2}[cmd]()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{cmd}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))

@@ -1,0 +1,124 @@
+{
+ "picks_used": 416,
+ "curve_mid_round": {
+  "1": 88.1,
+  "2": 63.3,
+  "3": 53.4,
+  "4": 42.8,
+  "5": 28.9,
+  "6": 19.5,
+  "7": 7.3,
+  "8": 0.1,
+  "9": -6.1,
+  "10": -6.2,
+  "11": -13.8,
+  "12": -19.5,
+  "13": -29.0,
+  "14": -30.9,
+  "15": -44.7
+ },
+ "keepers": [
+  {
+   "player": "Emmett Johnson",
+   "pos": "RB",
+   "round_cost": 15,
+   "vor_2027": -9.7,
+   "slot_value": -44.7,
+   "surplus": 35.0,
+   "p_surplus": 0.72,
+   "keep": true
+  },
+  {
+   "player": "Matthew Golden",
+   "pos": "WR",
+   "round_cost": 8,
+   "vor_2027": 34.5,
+   "slot_value": 0.1,
+   "surplus": 34.4,
+   "p_surplus": 0.7,
+   "keep": false
+  },
+  {
+   "player": "Michael Mayer",
+   "pos": "TE",
+   "round_cost": 15,
+   "vor_2027": -24.9,
+   "slot_value": -44.7,
+   "surplus": 19.8,
+   "p_surplus": 0.69,
+   "keep": false
+  },
+  {
+   "player": "Breece Hall",
+   "pos": "RB",
+   "round_cost": 3,
+   "vor_2027": 79.4,
+   "slot_value": 53.4,
+   "surplus": 26.0,
+   "p_surplus": 0.67,
+   "keep": false
+  },
+  {
+   "player": "Brock Purdy",
+   "pos": "QB",
+   "round_cost": 7,
+   "vor_2027": 47.6,
+   "slot_value": 7.3,
+   "surplus": 40.3,
+   "p_surplus": 0.66,
+   "keep": false
+  },
+  {
+   "player": "T.J. Hockenson",
+   "pos": "TE",
+   "round_cost": 11,
+   "vor_2027": -1.9,
+   "slot_value": -13.8,
+   "surplus": 11.9,
+   "p_surplus": 0.62,
+   "keep": false
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "pos": "WR",
+   "round_cost": 1,
+   "vor_2027": 89.2,
+   "slot_value": 88.1,
+   "surplus": 1.1,
+   "p_surplus": 0.46,
+   "keep": false
+  },
+  {
+   "player": "Alvin Kamara",
+   "pos": "RB",
+   "round_cost": 15,
+   "vor_2027": -61.1,
+   "slot_value": -44.7,
+   "surplus": -16.4,
+   "p_surplus": 0.42,
+   "keep": false
+  },
+  {
+   "player": "Tony Pollard",
+   "pos": "RB",
+   "round_cost": 6,
+   "vor_2027": 0.0,
+   "slot_value": 19.5,
+   "surplus": -19.5,
+   "p_surplus": 0.4,
+   "keep": false
+  },
+  {
+   "player": "Nico Collins",
+   "pos": "WR",
+   "round_cost": 2,
+   "vor_2027": 44.7,
+   "slot_value": 63.3,
+   "surplus": -18.6,
+   "p_surplus": 0.33,
+   "keep": false
+  }
+ ],
+ "rule": "keep only with P(surplus > 0) of 0.7 or more",
+ "note": "Interim: 2027 VOR from the dynasty consensus; slot values at mid-round picks; errors from D1 model A, 2022-2025."
+}

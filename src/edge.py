@@ -81,7 +81,7 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
 
     # 3. Act before Friday
     L += ["**3. Act before Friday.** Wednesday practice reports show who's at risk two days before game "
-          "statuses post. When a starting RB is ruled Out or Doubtful, his backup gains carries (round-3 E6 tested game statuses, not practice reports, so a practice-only signal is a judgment call)."]
+          "statuses post. A backup RB's gain when the starter sits is a judgment call: the vacated-carries model didn't beat the base model on the same rows (improvement #3)."]
     if ranges is not None and "practice_status" in ranges:
         dnp = ranges[ranges["practice_status"].astype(str).str.contains("Did Not", na=False)]
         if len(dnp):

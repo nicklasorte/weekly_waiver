@@ -1,0 +1,173 @@
+{
+ "team_matchups": 18,
+ "differ": 1,
+ "better": 1,
+ "worse": 0,
+ "mean_diff_when_differ": 4.2,
+ "passes": false,
+ "rows": [
+  {
+   "season": 2023,
+   "period": 15,
+   "team": 3,
+   "differ": false,
+   "wp_pts": 204.6,
+   "espn_pts": 204.6,
+   "diff": 0.0
+  },
+  {
+   "season": 2023,
+   "period": 15,
+   "team": 5,
+   "differ": false,
+   "wp_pts": 204.2,
+   "espn_pts": 204.2,
+   "diff": -0.0
+  },
+  {
+   "season": 2023,
+   "period": 15,
+   "team": 12,
+   "differ": false,
+   "wp_pts": 261.3,
+   "espn_pts": 261.3,
+   "diff": 0.0
+  },
+  {
+   "season": 2023,
+   "period": 15,
+   "team": 9,
+   "differ": false,
+   "wp_pts": 212.9,
+   "espn_pts": 212.9,
+   "diff": 0.0
+  },
+  {
+   "season": 2023,
+   "period": 16,
+   "team": 12,
+   "differ": false,
+   "wp_pts": 92.2,
+   "espn_pts": 92.2,
+   "diff": 0.0
+  },
+  {
+   "season": 2023,
+   "period": 16,
+   "team": 5,
+   "differ": false,
+   "wp_pts": 105.9,
+   "espn_pts": 105.9,
+   "diff": 0.0
+  },
+  {
+   "season": 2024,
+   "period": 15,
+   "team": 12,
+   "differ": true,
+   "wp_pts": 247.3,
+   "espn_pts": 243.1,
+   "diff": 4.2
+  },
+  {
+   "season": 2024,
+   "period": 15,
+   "team": 4,
+   "differ": false,
+   "wp_pts": 222.2,
+   "espn_pts": 222.2,
+   "diff": 0.0
+  },
+  {
+   "season": 2024,
+   "period": 15,
+   "team": 3,
+   "differ": false,
+   "wp_pts": 262.6,
+   "espn_pts": 262.6,
+   "diff": 0.0
+  },
+  {
+   "season": 2024,
+   "period": 15,
+   "team": 9,
+   "differ": false,
+   "wp_pts": 236.3,
+   "espn_pts": 236.3,
+   "diff": 0.0
+  },
+  {
+   "season": 2024,
+   "period": 16,
+   "team": 12,
+   "differ": false,
+   "wp_pts": 100.6,
+   "espn_pts": 100.6,
+   "diff": 0.0
+  },
+  {
+   "season": 2024,
+   "period": 16,
+   "team": 3,
+   "differ": false,
+   "wp_pts": 137.5,
+   "espn_pts": 137.5,
+   "diff": 0.0
+  },
+  {
+   "season": 2025,
+   "period": 15,
+   "team": 6,
+   "differ": false,
+   "wp_pts": 259.6,
+   "espn_pts": 259.6,
+   "diff": 0.0
+  },
+  {
+   "season": 2025,
+   "period": 15,
+   "team": 12,
+   "differ": false,
+   "wp_pts": 249.1,
+   "espn_pts": 249.1,
+   "diff": 0.0
+  },
+  {
+   "season": 2025,
+   "period": 15,
+   "team": 5,
+   "differ": false,
+   "wp_pts": 201.9,
+   "espn_pts": 201.9,
+   "diff": 0.0
+  },
+  {
+   "season": 2025,
+   "period": 15,
+   "team": 4,
+   "differ": false,
+   "wp_pts": 274.9,
+   "espn_pts": 274.9,
+   "diff": 0.0
+  },
+  {
+   "season": 2025,
+   "period": 16,
+   "team": 6,
+   "differ": false,
+   "wp_pts": 83.5,
+   "espn_pts": 83.5,
+   "diff": 0.0
+  },
+  {
+   "season": 2025,
+   "period": 16,
+   "team": 4,
+   "differ": false,
+   "wp_pts": 133.2,
+   "espn_pts": 133.2,
+   "diff": 0.0
+  }
+ ],
+ "decision": "ESPN keeps setting lineups"
+}

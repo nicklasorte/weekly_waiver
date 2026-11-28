@@ -15,7 +15,8 @@ This file indexes every plan in this repo and records the independent reviews of
 | [draft_model.md](draft_model.md) | 2027 draft system, D1–D8, and keepers | Built; refresh in July 2027 |
 | [system_map.md](system_map.md) | What is built, and which tool drives each live decision | Current |
 | [gaps_research.md](gaps_research.md) | What published research uses that this system does not | Current |
-| [improvements.md](improvements.md) | Ranked improvements with pass rules | Proposed |
+| [improvements.md](improvements.md) | Ranked improvements with pass rules, and their results | Done Nov 28 (#10 waits on an API key) |
+| [moneyball.md](moneyball.md) | Where this league misprices value, and how to exploit it | Current |
 | [next_season_system.md](next_season_system.md) | 2027 system design | Plan |
 | [comparison_protocol.md](comparison_protocol.md) | Three-arm comparison (retired in favor of historical replay) | Retired |
 
@@ -65,14 +66,14 @@ The shared panel dropped players whose stats name carried a suffix (Jr., Sr., II
 
 | # | Weak point | Severity | Status |
 |---|---|---|---|
-| 1 | Chance to play: Doubtful players got about 0.45; 0.6% played. The model is blind before game statuses post. | High | Fixed: Doubtful is capped at 0.01 and Out at 0, with a test. The ranges warn when no report exists yet. Questionable calibration is still open. |
-| 2 | 80% ranges cover only 51–63% for startable players | High | Disclosed in the weekly prompt (treat floors as optimistic). Open: tier-aware ranges. |
+| 1 | Chance to play: Doubtful players got about 0.45; 0.6% played. The model is blind before game statuses post. | High | Fixed: Doubtful is capped at 0.01 and Out at 0, with a test. The ranges warn when no report exists yet. Questionable recalibration (#1) improved Brier in 4 of 4 seasons but missed its calibration bar, so it isn't adopted. |
+| 2 | 80% ranges cover only 51–63% for startable players | High | Fixed (#2): tier-aware ranges cover 78–81% for league starters. |
 | 3 | The ours+ESPN blend picks the better player 50% of the time on close calls | High | Fixed: ESPN orders lineups, close calls included. The blend no longer overrides ESPN. |
-| 4 | The `hgb_all_vegas_rbv` "win" mixed two panel versions; overall it's a null | Medium | Open: re-score against `hgb_all_vegas` on one frame. The checklist no longer cites E6 for practice-only signals. |
-| 5 | Refit noise moves projections more than the 1-point tie threshold | Medium | Open: bag the model and report its spread |
-| 6 | Timing: closing Vegas lines and final injury reports in training | Medium | Open: record what data existed at run time; backtest with Wednesday features |
+| 4 | The `hgb_all_vegas_rbv` "win" mixed two panel versions; overall it's a null | Medium | Re-scored (#3): not established (2 of 4 seasons). The checklist no longer cites E6. |
+| 5 | Refit noise moves projections more than the 1-point tie threshold | Medium | Done (#9): bagged spread and `is_tie` |
+| 6 | Timing: closing Vegas lines and final injury reports in training | Medium | Started (#5): weekly run-time snapshots from Week 14; backtests can use them once a season accumulates |
 | 7 | D/ST gaps of 1 point or less are coin flips | Medium | Fixed: a D/ST move needs a Vegas gap of 3 points or more, with a test |
-| 8 | Keeper surpluses are within noise | Medium | Disclosed. Open: a monotone slot curve from all 12 teams' picks, and P(surplus > 0). |
+| 8 | Keeper surpluses are within noise | Medium | Done (#8): monotone curve from 416 picks, P(surplus > 0) per keeper |
 | 9 | Many comparisons; the core winners hold under a week-block bootstrap | Low | No action |
 | 10 | Several "no effect" findings can't rule out a real effect | Low | Disclosed: minimum detectable effects |
 | 11 | Stale docs and outputs | Low | Fixed in this pass |

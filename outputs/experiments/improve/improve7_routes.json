@@ -1,0 +1,50 @@
+{
+ "wr_te": {
+  "a": "hgb_rbv_routes",
+  "b": "hgb_all_vegas_rbv",
+  "n": 10668,
+  "diff": 0.0088,
+  "ci_lo": -0.0045,
+  "ci_hi": 0.0218,
+  "better_seasons": 1,
+  "seasons": 4,
+  "by_season": {
+   "2023": 0.0044,
+   "2024": 0.0165,
+   "2025": -0.0126,
+   "2026": 0.0427
+  }
+ },
+ "WR": {
+  "a": "hgb_rbv_routes",
+  "b": "hgb_all_vegas_rbv",
+  "n": 7132,
+  "diff": 0.0093,
+  "ci_lo": -0.0023,
+  "ci_hi": 0.0208,
+  "better_seasons": 1,
+  "seasons": 4,
+  "by_season": {
+   "2023": -0.002,
+   "2024": 0.0035,
+   "2025": 0.0118,
+   "2026": 0.0366
+  }
+ },
+ "TE": {
+  "a": "hgb_rbv_routes",
+  "b": "hgb_all_vegas_rbv",
+  "n": 3536,
+  "diff": 0.0078,
+  "ci_lo": -0.0228,
+  "ci_hi": 0.0402,
+  "better_seasons": 1,
+  "seasons": 4,
+  "by_season": {
+   "2023": 0.018,
+   "2024": 0.0427,
+   "2025": -0.0612,
+   "2026": 0.054
+  }
+ }
+}

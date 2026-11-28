@@ -66,6 +66,7 @@ USAGE = ["snap", "targets", "carries", "receptions", "tgt_share", "carry_share",
 KEY = ["player_id", "season", "week"]
 XFP = ROOT / "data" / "processed" / "xfp_features.csv"
 GL = ROOT / "data" / "processed" / "gl_features.csv"
+ROUTES = ROOT / "data" / "processed" / "route_features.csv"
 
 REGISTRY: dict[str, tuple[str, Callable]] = {}
 
@@ -155,7 +156,8 @@ def build_frame(refresh: bool = False) -> pd.DataFrame:
     if CACHE.exists() and not refresh and CACHE.stat().st_mtime > PANEL.stat().st_mtime:
         cached = pd.read_pickle(CACHE)
         if "vacated_report" in cached and ("us_xfp" in cached or not XFP.exists()) \
-                and ("us_gl_share" in cached or not GL.exists()):
+                and ("us_gl_share" in cached or not GL.exists()) \
+                and ("us_tprr" in cached or not ROUTES.exists()):
             return cached
     panel = pd.read_csv(PANEL, low_memory=False)
     games = pd.read_csv(GAMES, low_memory=False)
@@ -174,6 +176,9 @@ def build_frame(refresh: bool = False) -> pd.DataFrame:
     if XFP.exists():  # edge-research X1/X2 features; new columns only, existing ideas don't read them
         from src.xfp import add_xfp_features
         d = add_xfp_features(d, pd.read_csv(XFP))
+    if ROUTES.exists():  # improvement #7: route share, targets and yards per route (participation data, 2016-2025)
+        from src.routes import add_route_features
+        d = add_route_features(d, pd.read_csv(ROUTES))
     if GL.exists():  # edge-research G1 goal-line carry share
         from src.xfp import add_gl_features
         d = add_gl_features(d, pd.read_csv(GL))
@@ -413,6 +418,25 @@ def quantile_eval(d: pd.DataFrame | None = None) -> pd.DataFrame:
     return t
 
 
+STARTABLE = {"QB": 12, "RB": 30, "WR": 42, "TE": 12}  # league starters incl. FLEX (draft D2 split, rounded)
+
+
+def projection_tier(d: pd.DataFrame, pred: pd.Series) -> pd.Series:
+    """Tier from a player's projection rank among his position that week: top (best half of startable),
+    starter (rest of startable), fringe (improvement #2, red-team finding that ranges under-cover starters)."""
+    r = pred.groupby([d["season"], d["week"], d["position"]]).rank(ascending=False, method="first")
+    n = d["position"].map(STARTABLE)
+    return pd.Series(np.where(r <= n / 2, "top", np.where(r <= n, "starter", "fringe")), index=d.index)
+
+
+def tier_quantiles(d: pd.DataFrame, p: pd.Series, m: pd.Series, level: float = 0.8):
+    """Error quantiles by (position, tier) from the rows in mask m."""
+    a = (1 - level) / 2
+    tier = projection_tier(d, p)
+    e = (d.loc[m, "y"] - p[m]).groupby([d.loc[m, "position"], tier[m]])
+    return e.quantile(a), e.quantile(1 - a), tier
+
+
 def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, target_week: int | None = None,
            espn_path: str | Path | None = None) -> pd.DataFrame:
     """Next-game and approximate two-game 10/50/90 for each rostered skill player.
@@ -425,15 +449,16 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, 
     d = build_frame()
     p = _load_pred(d, DEFAULT_PROJECTION)
     m = eval_mask(d) & p.notna() & (d["season"] < season)
-    resid = (d.loc[m, "y"] - p[m]).groupby(d.loc[m, "position"])
     a = (1 - level) / 2
-    lo_q, hi_q = resid.quantile(a), resid.quantile(1 - a)
+    # Tier-aware next-game ranges (improvement #2): error quantiles by position and weekly projection tier.
+    lo_q, hi_q, tier = tier_quantiles(d, p, m, level)
     # A player who sat out `week` (bye, injury) uses his latest game before it.
-    now = d[(d["season"] == season) & (d["week"] <= week)].assign(q50=p).dropna(subset=["q50"])
+    now = d[(d["season"] == season) & (d["week"] <= week)].assign(q50=p, tier=tier).dropna(subset=["q50"])
     now = now.sort_values("week").groupby("player_id").tail(1)
-    now = now[["player_id", "player_display_name", "position", "team", "week", "q50"]].rename(columns={"week": "as_of_week"}).copy()
-    now["q10"] = now["q50"] + now["position"].map(lo_q)
-    now["q90"] = now["q50"] + now["position"].map(hi_q)
+    now = now[["player_id", "player_display_name", "position", "team", "week", "q50", "tier"]].rename(columns={"week": "as_of_week"}).copy()
+    key = list(zip(now["position"], now["tier"]))
+    now["q10"] = now["q50"] + [lo_q.get(k, np.nan) for k in key]
+    now["q90"] = now["q50"] + [hi_q.get(k, np.nan) for k in key]
     now["key"] = name_key(now["player_display_name"]).to_numpy()
     # Two-game range: empirical two-game errors from earlier seasons (round-3 E5b,
     # which passed coverage in 2024-2026 and 2014-2022; the normal approximation
@@ -465,6 +490,35 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, 
         cols = cols[:9] + ["espn_proj", "blend"] + cols[9:]
     t = t[cols].sort_values(["position", "q50"], ascending=[True, False])
     return t.round({c: 1 for c in cols if c not in ("p_play",)}).round({"p_play": 2})
+
+
+def is_tie(a_proj: float, b_proj: float, a_spread: float, b_spread: float) -> bool:
+    """Two projections are a tie when their gap is smaller than the spread of the gap itself,
+    sqrt(a_spread^2 + b_spread^2), from the bagged refits (improvement #9)."""
+    return abs(a_proj - b_proj) < float(np.hypot(a_spread, b_spread))
+
+
+def bagged_spread(season: int, week: int, n_bags: int = 10, frac: float = 0.9, seed: int = 0) -> pd.DataFrame:
+    """Refit the default projection on 10 random 90% subsamples of training players (seasons before `season`);
+    report each player's mean and standard deviation for his latest game through `week`."""
+    REG = _registry()
+    _, fn = REG[DEFAULT_PROJECTION]
+    d = build_frame()
+    train = d[d["season"] < season]
+    test = d[(d["season"] == season) & (d["week"] <= week)]
+    test = test.sort_values("week").groupby("player_id").tail(1)
+    players = train["player_id"].unique()
+    rng = np.random.default_rng(seed)
+    preds = []
+    for _ in range(n_bags):
+        keep = set(rng.choice(players, int(frac * len(players)), replace=False))
+        preds.append(np.asarray(fn(train[train["player_id"].isin(keep)], test), float))
+    P = np.vstack(preds)
+    out = test[["player_id", "player_display_name", "position", "team", "week"]].copy()
+    out["bag_mean"], out["spread"] = P.mean(0), P.std(0, ddof=1)
+    OUT.mkdir(parents=True, exist_ok=True)
+    out.to_csv(OUT / f"bagged_spread_{season}_wk{week:02d}.csv", index=False)
+    return out
 
 
 def blend_with_espn(t: pd.DataFrame, espn: pd.DataFrame) -> pd.DataFrame:

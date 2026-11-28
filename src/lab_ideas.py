@@ -203,3 +203,17 @@ def _(train, test):
 @idea("hgb_rbv_gl", "G1: hgb_all_vegas_rbv plus, for RBs, share of team carries inside the 5 (season, last 3)")
 def _(train, test):
     return _rbv_plus(train, test, [], ["us_gl_share", "u3_gl_share"])
+
+
+ROUTE_F = ["us_route_share", "u3_route_share", "us_tprr", "u3_tprr", "us_yprr", "u3_yprr"]
+
+
+@idea("hgb_rbv_routes", "Improvement #7: hgb_all_vegas_rbv plus route share, targets per route and yards per route for WR and TE")
+def _(train, test):
+    out = pd.Series(_rbv_plus(train, test, [], []), index=test.index)
+    f = POINTS_F + USAGE_F + PRIOR_F + VEGAS_F + ROUTE_F
+    for pos in ("WR", "TE"):
+        tr, te = train[train["position"] == pos], test[test["position"] == pos]
+        if not te.empty:
+            out.loc[te.index] = _fit_per_position(tr, te, f, _hgb())
+    return out.to_numpy()

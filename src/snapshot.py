@@ -1,0 +1,73 @@
+"""Improvement #5: record what was known when a weekly run happened, so later backtests can use
+features as of that moment instead of closing lines and final injury reports.
+
+    python -m src.snapshot take --season 2026 --week 14 [--espn data/history/league/espn_proj_2026_wk14.csv]
+
+Saves, under data/external/snapshots/<kind>/<season>_wk<NN>/<UTC timestamp>.csv:
+  lines     that week's spread and total for every game (nflverse schedule as fetched)
+  injuries  that week's injury report rows so far
+  espn      ESPN projections file, if given
+  rotowire  RotoWire (Sleeper) projections in league scoring
+"""
+
+from __future__ import annotations
+
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+SNAP = ROOT / "data" / "external" / "snapshots"
+FMT = "%Y%m%dT%H%MZ"
+
+
+def _save(kind: str, season: int, week: int, df: pd.DataFrame, ts: str) -> Path:
+    p = SNAP / kind / f"{season}_wk{week:02d}" / f"{ts}.csv"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(p, index=False)
+    return p
+
+
+def take(season: int, week: int, espn: str | None = None) -> list[Path]:
+    ts = datetime.now(timezone.utc).strftime(FMT)
+    out = []
+    g = pd.read_csv(ROOT / "data" / "raw" / "games.csv", low_memory=False)
+    g = g[(g["season"] == season) & (g["week"] == week)]
+    out.append(_save("lines", season, week, g[["game_id", "gameday", "gametime", "home_team", "away_team", "spread_line", "total_line"]], ts))
+    inj = pd.read_csv(ROOT / "data" / "history" / "nfl" / "injuries_2013_2026.csv", low_memory=False)
+    out.append(_save("injuries", season, week, inj[(inj["season"] == season) & (inj["week"] == week)], ts))
+    if espn:
+        out.append(_save("espn", season, week, pd.read_csv(espn), ts))
+    try:
+        from src.sleeper_snapshot import pull
+        out.append(pull(season, week))
+    except Exception as e:  # network refusal shouldn't stop the other snapshots
+        print(f"rotowire snapshot skipped: {e}")
+    return out
+
+
+def as_of(kind: str, season: int, week: int, when: str):
+    """Latest snapshot of `kind` taken before `when` (ISO time, UTC), or None."""
+    t = datetime.fromisoformat(when.replace("Z", "+00:00"))
+    files = sorted((SNAP / kind / f"{season}_wk{week:02d}").glob("*.csv"))
+    ok = [f for f in files if datetime.strptime(f.stem, FMT).replace(tzinfo=timezone.utc) < t]
+    return pd.read_csv(ok[-1]) if ok else None
+
+
+def main(argv=None) -> int:
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument("cmd", choices=["take"])
+    p.add_argument("--season", type=int, required=True)
+    p.add_argument("--week", type=int, required=True)
+    p.add_argument("--espn")
+    o = p.parse_args(argv)
+    for f in take(o.season, o.week, o.espn):
+        print(f)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
