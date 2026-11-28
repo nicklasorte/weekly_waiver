@@ -53,4 +53,4 @@ for t in items:
     lab=f"{nm[t]}  {'clinched' if cur[t]>=.999 else ('<1%' if cur[t]<.005 else f'{cur[t]*100:.0f}%')}"
     ax.plot([13.08,13.35],[cur[t]*100,pos[t]],color=c,lw=.8,zorder=1)
     ax.text(13.4,pos[t],lab,va='center',ha='left',fontsize=T.label_pt,color=T.text,fontweight='bold' if (t in cols or t==7) else 'normal')
-p.save('/home/claude/pr/out/fig17_playoff_odds_by_week')
+p.save(__import__('os').path.join(__import__('os').environ.get('WW_PR_OUT', __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'out')), 'fig17_playoff_odds_by_week'))

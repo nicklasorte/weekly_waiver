@@ -12,6 +12,8 @@ import json
 import sys
 from pathlib import Path
 
+from src.paths import DP, EXTERNAL, require  # noqa: F401
+
 import numpy as np
 import pandas as pd
 
@@ -21,7 +23,7 @@ FEATURES = ROOT / "data" / "processed" / "xfp_features.csv"
 GL = ROOT / "data" / "processed" / "gl_features.csv"
 OUT = ROOT / "outputs" / "experiments" / "edge"
 LEAGUE = ROOT / "data" / "history" / "league"
-FPECR = Path("/tmp/dp/fpecr.parquet")  # dynastyprocess/data files/db_fpecr.parquet (untrusted download)
+FPECR = DP / "fpecr.parquet"  # dynastyprocess/data files/db_fpecr.parquet (untrusted download)
 
 PBP_COLS = ["season", "week", "season_type", "play_type", "posteam", "yardline_100", "down", "ydstogo",
             "air_yards", "pass_attempt", "rush_attempt", "complete_pass", "receiving_yards", "rushing_yards",
@@ -205,7 +207,7 @@ def x3() -> dict:
     from src.playoffs import name_key
     from src.round3 import _boot_players
     games = pd.read_csv(RAW / "games.csv", low_memory=False)
-    e = pd.read_parquet(FPECR, columns=["fp_page", "ecr_type", "scrape_date", "player", "pos", "ecr"])
+    e = pd.read_parquet(require(FPECR), columns=["fp_page", "ecr_type", "scrape_date", "player", "pos", "ecr"])
     e = e[(e["ecr_type"] == "wp") & e["pos"].isin(["QB", "RB", "WR", "TE"])].copy()
     e["scrape_date"] = pd.to_datetime(e["scrape_date"])
     sw = {d: scrape_to_week(d, games) for d in e["scrape_date"].unique()}

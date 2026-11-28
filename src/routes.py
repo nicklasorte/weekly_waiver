@@ -9,11 +9,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from src.paths import DP, EXTERNAL, require  # noqa: F401
+
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-PART = Path("/tmp/src/part")
+PART = EXTERNAL / "part"
 FEATURES = ROOT / "data" / "processed" / "route_features.csv"
 SKILL = {"WR", "TE", "RB", "FB"}
 

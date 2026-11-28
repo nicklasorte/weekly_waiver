@@ -23,4 +23,4 @@ for i,(n,g) in enumerate(cards):
     ax.text(x+w/2,26.5,'WIN OUT = IN',ha='center',va='center',fontsize=T.label_pt+1,color='white',fontweight='bold')
     ax.text(x+2.2,35,'Must win',ha='left',va='center',fontsize=T.label_pt,color=T.muted)
     for k,t in enumerate(g): ax.text(x+2.2,40+k*4.6,t,ha='left',va='center',fontsize=T.label_pt,color=T.text)
-page.save('/home/claude/pr/out/fig9_three_teams_win_out')
+page.save(__import__('os').path.join(__import__('os').environ.get('WW_PR_OUT', __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'out')), 'fig9_three_teams_win_out'))

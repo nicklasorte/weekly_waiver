@@ -48,5 +48,5 @@ a2.text(3,1.15,"Win both",fontsize=T.label_pt,color='white',va='center',fontweig
 a2.text(3,2.15,"Win one",fontsize=T.label_pt,color=T.text,va='center'); a2.text(97,2.15,f"{S['k1']*100:.0f}% in",ha='right',fontsize=T.label_pt,color=T.text,va='center')
 a2.text(0,3.2,f"Wk 12 vs {sh[opp[M][12]]}  |  Wk 13 vs {sh[opp[M][13]]}",fontsize=T.label_pt,color=T.text,va='center')
 a2.text(0,3.85,"Also needs Interns or nondescript to slip",fontsize=T.tick_pt+.5,color=T.muted,va='center')
-p.save('/home/claude/pr/out/t7_mahomes_hot_but_losing')
+p.save(__import__('os').path.join(__import__('os').environ.get('WW_PR_OUT', __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'out')), 't7_mahomes_hot_but_losing'))
 print(rk, ap3, W3)

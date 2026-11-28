@@ -2,7 +2,7 @@ import sys, glob, json, re
 sd=glob.glob('/root/.claude/skills/synced/*/dataviz-resources/scripts')[0]; sys.path.insert(0,sd)
 import numpy as np, pandas as pd
 from onepager import OnePager
-OUT='/home/claude/pr/out/'
+import os; OUT=os.environ.get('WW_PR_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')) + '/'
 rec=pd.read_csv('ncfom_weekly_records_2023_2026.csv'); rec['season']=rec.season.astype(str)
 pr=pd.read_csv('playoff_prob.csv'); pr['season']=pr.season.astype(str)
 g=pd.read_csv('race_summary.csv'); g['season']=g.season.astype(str)

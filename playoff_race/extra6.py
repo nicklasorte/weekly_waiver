@@ -2,7 +2,7 @@ import sys, glob, json, numpy as np
 sd=glob.glob('/root/.claude/skills/synced/*/dataviz-resources/scripts')[0]; sys.path.insert(0,sd)
 from matplotlib.patches import Rectangle
 from onepager import OnePager
-S=json.load(open('sched.json')); B=json.load(open('bench.json')); OUT='/home/claude/pr/out/'
+S=json.load(open('sched.json')); B=json.load(open('bench.json')); import os; OUT=os.environ.get('WW_PR_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')) + '/'
 nm={1:"Chancellor's Chumps",2:"Fearsome Creatures",3:"Anton's Haircut",4:"nondescript humans",5:"Grim Keeper",6:"Mahomes Cookin",7:"Always Call Tails",8:"Rather be skiing",9:"Pro Bowlers",10:"Unpaid Interns",11:"Hounds of Higgins",12:"Zorpwave"}
 sh={1:"Chumps",2:"Fearsome",3:"Anton's",4:"nondescript",5:"Grim Keeper",6:"Mahomes",7:"Call Tails",8:"Skiing",9:"Pro Bowlers",10:"Interns",11:"Hounds",12:"Zorpwave"}
 G='#8A93A3'; DK='#4B5262'; SRC="Source: ESPN league 1693524206, 2026 Weeks 1 to 11. "

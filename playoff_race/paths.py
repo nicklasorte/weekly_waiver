@@ -47,4 +47,4 @@ for i,t in enumerate(order):
     ax.text(70,i-.17,s[0],ha='left',va='center',fontsize=T.tick_pt,color=T.text)
     ax.text(70,i+.2,s[1],ha='left',va='center',fontsize=T.tick_pt,color=T.text)
 ax.text(0,7.95,'Root-for results: top four rows are measured across all outcomes; bottom four rows when the team wins out.',ha='left',va='center',fontsize=T.tick_pt,color=T.muted)
-page.save('/home/claude/pr/out/fig8_paths_to_playoffs')
+page.save(__import__('os').path.join(__import__('os').environ.get('WW_PR_OUT', __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'out')), 'fig8_paths_to_playoffs'))

@@ -77,4 +77,4 @@ for i,r in df.iterrows():
         ax.text(x0+2.7,y,f"{p*100:.0f}%",ha='center',va='center',fontsize=T.label_pt,color=T.text)
 for v in (3,5,7,9,11,13): ax.text(57+(v-3)/10*16,11.85,str(v),ha='center',va='center',fontsize=T.tick_pt,color=T.muted)
 ax.text(57,12.35,'Dot is the expected total; line spans the 10th to 90th percentile.',ha='left',va='center',fontsize=T.tick_pt,color=T.muted) if False else None
-page.save('/home/claude/pr/out/fig7_forecast_board')
+page.save(__import__('os').path.join(__import__('os').environ.get('WW_PR_OUT', __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'out')), 'fig7_forecast_board'))

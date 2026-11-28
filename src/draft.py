@@ -11,14 +11,16 @@ import json
 import sys
 from pathlib import Path
 
+from src.paths import DP, EXTERNAL, require  # noqa: F401
+
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs" / "draft"
 LEAGUE = ROOT / "data" / "history" / "league"
-FPECR = Path("/tmp/dp/fpecr.parquet")          # untrusted download, read with python -I
-IDS = Path("/tmp/src/ids/db_playerids.csv")
+FPECR = DP / "fpecr.parquet"          # untrusted download, read with python -I
+IDS = EXTERNAL / "ids" / "db_playerids.csv"
 POOL = {"QB": 36, "RB": 72, "WR": 96, "TE": 36}
 TEST = (2022, 2023, 2024, 2025)
 LAST_COMPLETE = 2025  # latest season with all of Weeks 1-17 played; later seasons never train D1
@@ -75,14 +77,14 @@ def lineup_points(r: pd.DataFrame, col: str = "pts") -> float:
 # --------------------------------------------------------------------------
 
 def ids() -> pd.DataFrame:
-    return pd.read_csv(IDS, usecols=["fantasypros_id", "gsis_id", "espn_id", "birthdate", "name", "position"], dtype=str)
+    return pd.read_csv(require(IDS), usecols=["fantasypros_id", "gsis_id", "espn_id", "birthdate", "name", "position"], dtype=str)
 
 
 def preseason_ecr() -> pd.DataFrame:
     """Last PPR redraft consensus scrape before each season's first kickoff."""
     g = pd.read_csv(ROOT / "data" / "raw" / "games.csv", low_memory=False)
     first = pd.to_datetime(g[g["game_type"] == "REG"].groupby("season")["gameday"].min())
-    e = pd.read_parquet(FPECR, columns=["fp_page", "ecr_type", "scrape_date", "player", "id", "pos", "team", "ecr", "sd"])
+    e = pd.read_parquet(require(FPECR), columns=["fp_page", "ecr_type", "scrape_date", "player", "id", "pos", "team", "ecr", "sd"])
     e = e[(e["ecr_type"] == "ro") & e["fp_page"].str.contains("ppr-cheatsheets") & e["pos"].isin(POOL)].copy()
     e["d"] = pd.to_datetime(e["scrape_date"])
     rows = []
@@ -578,7 +580,7 @@ def d7(n_sims=200) -> dict:
 
 def interim_2027() -> pd.DataFrame:
     """2027 board from the latest FantasyPros dynasty consensus, mapped to points with model A. Replace in July."""
-    e = pd.read_parquet(FPECR, columns=["fp_page", "ecr_type", "scrape_date", "player", "id", "pos", "team", "ecr", "sd"])
+    e = pd.read_parquet(require(FPECR), columns=["fp_page", "ecr_type", "scrape_date", "player", "id", "pos", "team", "ecr", "sd"])
     e = e[(e["ecr_type"] == "do") & e["pos"].isin(POOL)]
     e = e[e["scrape_date"] == e["scrape_date"].max()].sort_values("ecr").drop_duplicates("id").copy()
     e["season"] = 2027

@@ -3,7 +3,7 @@ sd=glob.glob('/root/.claude/skills/synced/*/dataviz-resources/scripts')[0]; sys.
 from matplotlib.patches import Rectangle
 from onepager import OnePager
 D=pickle.load(open('D.pkl','rb')); S3=pickle.load(open('scen3.pkl','rb'))
-OUT='/home/claude/pr/out/'
+import os; OUT=os.environ.get('WW_PR_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')) + '/'
 nm={1:"Chancellor's Chumps",2:"Fearsome Creatures",3:"Anton's Haircut",4:"nondescript humans",5:"Grim Keeper",6:"Mahomes Cookin",7:"Always Call Tails",8:"Rather be skiing",9:"Pro Bowlers",10:"Unpaid Interns",11:"Hounds of Higgins",12:"Zorpwave"}
 sh={1:"Chumps",2:"Fearsome",3:"Anton's",4:"nondescript",5:"Grim Keeper",6:"Mahomes",7:"Call Tails",8:"Skiing",9:"Pro Bowlers",10:"Interns",11:"Hounds",12:"Zorpwave"}
 SRC="Source: ESPN league 1693524206 through Week 10. "

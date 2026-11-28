@@ -2,7 +2,7 @@ import sys, glob, pickle, json, numpy as np
 sd=glob.glob('/root/.claude/skills/synced/*/dataviz-resources/scripts')[0]; sys.path.insert(0,sd)
 from matplotlib.patches import Rectangle
 from onepager import OnePager
-U=pickle.load(open('U.pkl','rb')); OUT='/home/claude/pr/out/'
+U=pickle.load(open('U.pkl','rb')); import os; OUT=os.environ.get('WW_PR_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')) + '/'
 nm={1:"Chancellor's Chumps",2:"Fearsome Creatures",3:"Anton's Haircut",4:"nondescript humans",5:"Grim Keeper",6:"Mahomes Cookin",7:"Always Call Tails",8:"Rather be skiing",9:"Pro Bowlers",10:"Unpaid Interns",11:"Hounds of Higgins",12:"Zorpwave"}
 sh={1:"Chumps",2:"Fearsome",3:"Anton's",4:"nondescript",5:"Grim Keeper",6:"Mahomes",7:"Call Tails",8:"Skiing",9:"Pro Bowlers",10:"Interns",11:"Hounds",12:"Zorpwave"}
 W=U['W']; G=U['G']; P=U['p_in']; SC=U['sc']; LAD=U['lad']

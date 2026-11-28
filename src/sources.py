@@ -16,14 +16,16 @@ import json
 import sys
 from pathlib import Path
 
+from src.paths import DP, EXTERNAL, require  # noqa: F401
+
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs" / "experiments" / "edge"
-SLEEPER = Path("/tmp/src/sleeper")   # untrusted downloads, read only
-FFO = Path("/tmp/src/ffo")
-IDS = Path("/tmp/src/ids/db_playerids.csv")
+SLEEPER = EXTERNAL / "sleeper"   # untrusted downloads, read only
+FFO = EXTERNAL / "ffo"
+IDS = EXTERNAL / "ids" / "db_playerids.csv"
 SOURCES = ["ours", "espn", "rw", "ecr", "ffo"]  # ffo: ffopportunity expected points, season to date
 
 
@@ -81,7 +83,7 @@ def build() -> pd.DataFrame:
     # e1_rows' pred is hgb_all_vegas; the registered "ours" is hgb_all_vegas_rbv (review finding)
     r = r.drop(columns=["pred"]).merge(ours_by_target_week(), on=["player_id", "season", "week"], how="left")
     r = r.rename(columns={"proj": "espn"})
-    ids = pd.read_csv(IDS, usecols=["gsis_id", "sleeper_id"], dtype=str).dropna().drop_duplicates("gsis_id")
+    ids = pd.read_csv(require(IDS), usecols=["gsis_id", "sleeper_id"], dtype=str).dropna().drop_duplicates("gsis_id")
     r = r.merge(ids, left_on="player_id", right_on="gsis_id", how="left")
     r = r.merge(load_sleeper(), on=["season", "week", "sleeper_id"], how="left")
     x3 = pd.read_csv(OUT / "x3_rows.csv.gz")[["season", "week", "player_id", "ecr_pts"]].rename(columns={"ecr_pts": "ecr"})

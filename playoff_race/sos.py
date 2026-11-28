@@ -44,5 +44,5 @@ for i,t in enumerate(ordr):
     ax.text(80,i,f"{W[t]}-{11-W[t]}",ha='center',va='center',fontsize=T.label_pt,color=T.text)
     ax.text(90,i,f"{ap[t]:.1f}",ha='center',va='center',fontsize=T.label_pt,color=T.muted)
     d=dw[t]; ax.text(101,i,f"{d:+.1f}".replace('-','−'),ha='center',va='center',fontsize=T.label_pt,color=T.accent if (d>=1 and not tails) else ('#4B5262' if d<=-1 else T.muted),fontweight='bold' if abs(d)>=1 else 'normal')
-p.save('/home/claude/pr/out/t6_strength_of_schedule')
+p.save(__import__('os').path.join(__import__('os').environ.get('WW_PR_OUT', __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'out')), 't6_strength_of_schedule'))
 for t in ordr: print(sh[t],round(pa[t],1),round(q[t],1),W[t],round(ap[t],1),round(dw[t],1))
