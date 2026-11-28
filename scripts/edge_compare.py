@@ -25,6 +25,8 @@ def paired(d, a, b, mask):
 d = lab.build_frame()
 res = {"x1_all": paired(d, "hgb_rbv_xfp", "hgb_all_vegas_rbv", d["position"].notna()),
        "x2_rb": paired(d, "hgb_rbv_hvt", "hgb_all_vegas_rbv", d["position"] == "RB")}
+if (Path(lab.PREDS) / "hgb_rbv_gl.csv.gz").exists():
+    res["g1b_rb"] = paired(d, "hgb_rbv_gl", "hgb_all_vegas_rbv", d["position"] == "RB")
 for pos in lab.POSITIONS:
     res[f"x1_{pos}"] = paired(d, "hgb_rbv_xfp", "hgb_all_vegas_rbv", d["position"] == pos)
 out = Path(lab.OUT) / "edge_compare.json"

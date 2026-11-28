@@ -18,6 +18,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 FEATURES = ROOT / "data" / "processed" / "xfp_features.csv"
+GL = ROOT / "data" / "processed" / "gl_features.csv"
 OUT = ROOT / "outputs" / "experiments" / "edge"
 LEAGUE = ROOT / "data" / "history" / "league"
 FPECR = Path("/tmp/dp/fpecr.parquet")  # dynastyprocess/data files/db_fpecr.parquet (untrusted download)
@@ -57,6 +58,31 @@ def hvt_shares(plays: pd.DataFrame) -> pd.DataFrame:
     tm = pl.groupby(["season", "week", "posteam"])["hvt"].transform("sum")
     pl["hvt_share"] = np.where(tm > 0, pl["hvt"] / tm.where(tm > 0, 1), 0.0)
     return pl
+
+
+def gl_shares(carries: pd.DataFrame) -> pd.DataFrame:
+    """Each player's share of his team's carries inside the opponent's 5 (G1)."""
+    c = carries[carries["yardline_100"] <= 5]
+    pl = c.groupby(["season", "week", "posteam", "player_id"], as_index=False).size().rename(columns={"size": "gl"})
+    pl["gl_share"] = pl["gl"] / pl.groupby(["season", "week", "posteam"])["gl"].transform("sum")
+    return pl
+
+
+def build_gl() -> pd.DataFrame:
+    p = load_pbp()
+    car = p[(p["rush_attempt"] == 1) & p["rusher_player_id"].notna()]
+    g = gl_shares(car.assign(player_id=car["rusher_player_id"]))
+    g[["season", "week", "player_id", "gl", "gl_share"]].to_csv(GL, index=False)
+    return g
+
+
+def add_gl_features(d: pd.DataFrame, g: pd.DataFrame) -> pd.DataFrame:
+    d = d.merge(g[["season", "week", "player_id", "gl_share"]], on=["season", "week", "player_id"], how="left")
+    d = d.sort_values(["player_id", "season", "week"])
+    s = d["gl_share"].fillna(0).groupby([d["player_id"], d["season"]])
+    d["us_gl_share"] = s.transform(lambda x: x.expanding().mean())
+    d["u3_gl_share"] = s.transform(lambda x: x.rolling(3, min_periods=1).mean())
+    return d.drop(columns=["gl_share"])
 
 
 def scrape_to_week(ts: pd.Timestamp, games: pd.DataFrame) -> tuple[int, int] | None:
@@ -245,6 +271,38 @@ def x4() -> dict:
                 rows=rows)
 
 
+def g1a() -> dict:
+    """T1 RB regression, with and without season-to-date goal-line carry share."""
+    from sklearn.linear_model import LinearRegression
+    p = load_pbp()
+    rec = p[(p["pass_attempt"] == 1) & p["receiver_player_id"].notna() & (p["sack"].fillna(0) == 0)]
+    car = p[(p["rush_attempt"] == 1) & p["rusher_player_id"].notna()]
+    td = pd.concat([rec.assign(player_id=rec["receiver_player_id"], td=rec["pass_touchdown"].fillna(0)),
+                    car.assign(player_id=car["rusher_player_id"], td=car["rush_touchdown"].fillna(0))])
+    td = td.groupby(["season", "week", "player_id"], as_index=False)["td"].sum()
+    f = pd.read_csv(FEATURES)[["season", "week", "player_id", "tdoe"]].dropna()
+    g = td.merge(f, on=["season", "week", "player_id"])
+    g["xtd"] = g["td"] - g["tdoe"]
+    pos = pd.concat([pd.read_csv(x, usecols=["player_id", "position"]) for x in
+                     [ROOT / "data" / "history" / "nfl" / "player_week_panel_2013_2022.csv", ROOT / "data" / "processed" / "panel.csv"]]) \
+        .drop_duplicates("player_id").set_index("player_id")["position"]
+    g = g[g["player_id"].map(pos) == "RB"]
+    gl = pd.read_csv(GL)[["season", "week", "player_id", "gl_share"]]
+    g = g.merge(gl, on=["season", "week", "player_id"], how="left").fillna({"gl_share": 0}).sort_values(["player_id", "season", "week"])
+    gg = g.groupby(["player_id", "season"])
+    g["n"] = gg.cumcount() + 1
+    for a, b in [("td", "act_rate"), ("xtd", "exp_rate"), ("gl_share", "gl_rate")]:
+        g[b] = gg[a].transform(lambda x: x.expanding().mean())
+    g["next_td"] = gg["td"].shift(-1)
+    r = g[(g["n"] >= 3) & g["next_td"].notna() & g["season"].between(2014, 2022)]
+    m0 = LinearRegression().fit(r[["act_rate", "exp_rate"]], r["next_td"])
+    m1 = LinearRegression().fit(r[["act_rate", "exp_rate", "gl_rate"]], r["next_td"])
+    w0, w1 = float(m0.coef_[0]), float(m1.coef_[0])
+    return dict(rows=int(len(r)), w_actual_without_gl=round(w0, 3), w_actual_with_gl=round(w1, 3),
+                w_expected_with_gl=round(float(m1.coef_[1]), 3), w_gl=round(float(m1.coef_[2]), 3),
+                drop_fraction=round(1 - w1 / w0, 3), explains=bool(w1 < w0 / 2))
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     OUT.mkdir(parents=True, exist_ok=True)
@@ -252,8 +310,11 @@ def main(argv=None) -> int:
     if cmd == "build":
         f = build_features()
         print(f.shape, f.groupby("season").size().to_dict())
-    elif cmd in ("x3", "x4", "t1"):
-        res = {"x3": x3, "x4": x4, "t1": t1}[cmd]()
+    elif cmd == "gl":
+        print(build_gl().shape)
+        return 0
+    elif cmd in ("x3", "x4", "t1", "g1a"):
+        res = {"x3": x3, "x4": x4, "t1": t1, "g1a": g1a}[cmd]()
         (OUT / f"{cmd}.json").write_text(json.dumps(res, indent=1, default=float))
         print(json.dumps(res, indent=1, default=float)[:4000])
     return 0

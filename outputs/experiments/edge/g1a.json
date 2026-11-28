@@ -1,0 +1,9 @@
+{
+ "rows": 8289,
+ "w_actual_without_gl": 0.253,
+ "w_actual_with_gl": 0.253,
+ "w_expected_with_gl": 0.392,
+ "w_gl": 0.007,
+ "drop_fraction": 0.001,
+ "explains": false
+}

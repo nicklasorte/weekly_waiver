@@ -47,6 +47,13 @@ L.append(f"| **S2** stacked model on all sources, rostered rows | Against the S1
          f"(interval {s['S2_vs_S1']['ci_lo']:+.4f} to {s['S2_vs_S1']['ci_hi']:+.4f}), by season "
          + ", ".join(f"{k} {v:+.3f}" for k, v in s['S2_vs_S1']['by_season'].items()) + f". n = {s['S2_rows']:,}. | "
          f"{'Yes' if s['S2_vs_S1']['passes'] else 'No'} |")
+if "g1b_rb" in main:
+    g1 = json.loads((E / "edge" / "g1a.json").read_text())
+    L.append(f"| **G1a** does goal-line share explain the RB actual-TD weight? 2014–2022 RB rows | Actual-TD weight {g1['w_actual_without_gl']:.3f} "
+             f"without the goal-line share, {g1['w_actual_with_gl']:.3f} with it (goal-line weight {g1['w_gl']:.3f}), n = {g1['rows']:,}. | "
+             f"{'Yes' if g1['explains'] else 'No'} |")
+    L.append(f"| **G1b** goal-line share in the model, RB rows | 2023–2026: {cmp(main['g1b_rb'])}. 2014–2022: {cmp(rep['g1b_rb'])}. | "
+             f"{'Yes' if passes(main['g1b_rb'], rep['g1b_rb']) else 'No'} |")
 L += ["", "Source MAE on the S rows (points per player-week): " +
       ", ".join(f"{k.upper()} {v:.3f}" for k, v in s["source_mae"].items()) + ".", ""]
 L += ["### What the results mean", "",
@@ -61,6 +68,8 @@ L += ["### What the results mean", "",
       "alone, but it's statistically the same as the ours-plus-ESPN average already in use. The stacked model loses, probably because "
       "it has only one to three seasons of source data to learn from; its deficit shrank each season, and it was slightly better in 2026. "
       "Rerun S2 after the 2027 season.",
+      "- **Goal-line role (G1) isn't the missing piece.** Expected touchdowns already price goal-line carries, so the goal-line share "
+      "added nothing beside them, and it didn't improve the model. What makes past RB touchdowns count stays unexplained.",
       "- **Blocking: keep item 4, narrowed to K and D/ST.** Under the registered rule, 3 flips keeps the item. Every flip came from "
       "kicker and defense pickups, so the item now says to claim the best K or D/ST when your opponent needs one, and not to burn "
       "priority on skill players for keep-away.", "",

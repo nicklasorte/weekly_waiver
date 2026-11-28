@@ -31,6 +31,22 @@
    "2026": 0.0016
   }
  },
+ "g1b_rb": {
+  "a": "hgb_rbv_gl",
+  "b": "hgb_all_vegas_rbv",
+  "n": 4214,
+  "diff": -0.0051,
+  "ci_lo": -0.0194,
+  "ci_hi": 0.0095,
+  "better_seasons": 2,
+  "seasons": 4,
+  "by_season": {
+   "2023": -0.0217,
+   "2024": 0.0039,
+   "2025": -0.0122,
+   "2026": 0.023
+  }
+ },
  "x1_QB": {
   "a": "hgb_rbv_xfp",
   "b": "hgb_all_vegas_rbv",

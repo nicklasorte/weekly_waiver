@@ -198,3 +198,8 @@ def _(train, test):
 @idea("hgb_rbv_hvt", "X2: hgb_all_vegas_rbv plus, for RBs, share of team high-value touches (targets + carries inside the 10)")
 def _(train, test):
     return _rbv_plus(train, test, [], HVT_F)
+
+
+@idea("hgb_rbv_gl", "G1: hgb_all_vegas_rbv plus, for RBs, share of team carries inside the 5 (season, last 3)")
+def _(train, test):
+    return _rbv_plus(train, test, [], ["us_gl_share", "u3_gl_share"])
