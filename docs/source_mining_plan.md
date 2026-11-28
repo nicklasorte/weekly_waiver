@@ -37,3 +37,16 @@ Each candidate source is scored on three things: the decision it changes, whethe
 - Open-Meteo forecast: `https://api.open-meteo.com/v1/forecast` (HTTP 429 from this environment, Nov 28)
 - nflverse FTN charting and depth charts releases (HTTP 200, Nov 28)
 - The Odds API player props: [the-odds-api.com](https://the-odds-api.com/sports/nfl-odds.html)
+
+## Registered rule for #1, manager profiles (Nov 28, 2026, before any profile code)
+
+- **Unit:** a team-season, kept only where the same manager ran the team in both seasons of a pair. Teams 9 and 10 changed managers in 2025, so their 2024→2025 pairs are dropped.
+- **Metrics** (from `roster_points_espn_proj.csv` lineups, Weeks 1–17, 2026 through Week 11; claims from `transactions.csv`):
+  - `bench_loss`: hindsight-best lineup points minus actual starters' points, per week.
+  - `espn_gap`: actual starters' points minus the ESPN-ordered lineup's points, per week.
+  - `zero_starts`: started players who scored 0 or less, per week.
+  - `dst_change`: share of weeks the started D/ST differs from the week before.
+  - `adds`: executed waiver and free-agent adds per week (2023–2025 only; 2026 transactions stop at Week 4).
+- **Season pairs available:** 2023→2024 (12 teams), 2024→2025 (10), and 2025→2026 (12) for lineup metrics; the first two pairs only for `adds`.
+- **Rule:** a metric counts as a stable manager trait if its mean Spearman correlation across the available pairs is 0.3 or more, with every pair having 10 or more teams. Stable traits go into the profile and the trade notes; unstable ones are reported and not used.
+- **Privacy:** profiles use team IDs and in-game behavior only, nothing about the managers as people.
