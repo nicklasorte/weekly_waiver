@@ -36,3 +36,9 @@ Drawn from the [system map](system_map.md), the [gaps research](gaps_research.md
 
 - **FTN charting features:** context without a clear decision they'd change. Revisit after #7.
 - **Following the most accurate individual experts:** FantasyPros' leaderboards change every year, and this repo hasn't tested whether accuracy persists.
+
+## Clarification for #6 (registered Nov 28, 2026, before any #6 code ran)
+
+The #6 rule didn't say whose lineup is tested or how ties count. It's applied to both teams in each of the 9 winners-bracket matchups (18 team-matchups), for each week with ESPN projections (Weeks 15–17, since Week 18 has none). At each week, the win-probability lineup maximizes the chance of winning the two-week matchup. That chance uses ESPN projections as means, tier-based spreads from the lab's past errors, the first week's actual margin when deciding the second week, and the opponent's ESPN-best lineup. K and D/ST are left as they are.
+
+It passes if the win-probability lineup's realized points beat the ESPN lineup's in at least two-thirds of the team-matchups where the two lineups differ, and in at least 6 team-matchups. Otherwise ESPN keeps setting lineups.
