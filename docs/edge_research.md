@@ -59,3 +59,42 @@ Not testable with free data: per-route stats (yards per route run, targets per r
 - 4for4, "Streaming Kickers": https://4for4.com/node/126108
 - CBS Sports, Inside the Lines start/sit (props as predictors): https://www.cbssports.com/betting/news/fantasy-football-startsit-week-4-start-jones-over-baker-and-goff-vs-browns-bench-herbert-vs-giants
 - Baseball Prospectus, "A behavioral look at lineup setting": https://baseballprospectus.com/fantasy/article/24577/fantasy-freestyle-a-behavioral-look-at-lineup-setting
+
+---
+
+## Implementation notes (registered Nov 28, 2026, before any X1–X4 run)
+
+### X1: expected fantasy points (`src/xfp.py`)
+
+- **Play models:** for each season S, fit on regular-season plays from all seasons before S (2013 on), gradient boosting:
+  - **Targets:** P(catch), expected receiving yards, and P(receiving TD), from air yards, yard line, down, distance, and pass location.
+  - **Carries:** expected rushing yards and P(rushing TD), from yard line, down, distance, and scramble flag.
+  - **Pass attempts:** expected passing yards, P(TD), and P(interception), from the same pass features.
+- **Expected points per play** in league scoring (`src/features.py:203`):
+  - receiving: 0.5 (TE 1.0) × P(catch) + 0.1 × yards + 6 × P(TD)
+  - rushing: 0.1 × yards + 6 × P(TD)
+  - passing: 0.04 × yards + 4 × P(TD) − 2 × P(INT)
+- **Player-game features:** expected points (`xfp`), and actual minus expected touchdowns (`tdoe`), summed per game. Lab features: season-to-date `us_xfp` and `us_tdoe`, last-3 `u3_xfp`.
+- **Test:** idea `hgb_rbv_xfp` = `hgb_all_vegas_rbv` plus those three features, all positions, against `hgb_all_vegas_rbv`.
+- **Secondary (descriptive):** rank correlation between `us_tdoe` and the next game's residual against the season average.
+
+### X2: RB high-value touches
+
+- **Definition:** targets plus carries inside the opponent's 10, per game. Lab features: the player's season-to-date and last-3 share of his team's high-value touches (`us_hvt_share`, `u3_hvt_share`).
+- **Test:** idea `hgb_rbv_hvt` adds them for RBs only, against `hgb_all_vegas_rbv`, scored on RB rows.
+
+### X3: a third source (changed before running)
+
+- **Source:** FantasyPros weekly position consensus *ranks* (PPR pages), from the public `dynastyprocess/data` archive (`files/db_fpecr.parquet`, `ecr_type == "wp"`), scraped each Friday, 2023–2026. FantasyPros weekly *projections* history isn't public, so ranks replace projections.
+- **Week:** a Friday scrape maps to the NFL week of the Sunday after it.
+- **Ranks to points:** per position, isotonic regression of league points on log rank, fit on earlier seasons. For 2023, the first season, the fit uses 2023 weeks before the week scored.
+- **Rows:** E1's rows (rostered players who played) that also have a consensus rank.
+- **Rule:** the three-way average (ours, ESPN, consensus) passes if its MAE beats the two-way average in at least 3 of 4 seasons with the interval below zero. No replication (no ESPN data before 2023).
+
+### X4: blocking
+
+- **Matchups:** winners-bracket matchups, 2023–2025: 9 matchups, each two NFL weeks (Weeks 15–16, 17–18). Week 18 rosters are pulled from ESPN for this test.
+- **Adds:** for each team, executed free-agent or waiver adds processed from the week before the matchup through its last week, where the added player started for that team in the matchup.
+- **Marginal value:** his points in the weeks he started, minus the best benched player at the same position that week.
+- **Rule:** a matchup "flips" if the winner's marginal value from such adds is larger than his winning margin. That's the case in which the loser blocking those adds would have changed the result. Blocking stays on the checklist only if at least 1 of the 9 matchups flips (1 in 10 rounds to 1). Otherwise, item 4 is dropped.
+- **Caveat:** blocking requires the loser to have had priority and a roster spot; this test assumes both, so it overstates blocking's value.
