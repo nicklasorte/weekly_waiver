@@ -84,5 +84,20 @@ class TestChecks(unittest.TestCase):
         self.assertAlmostEqual(r["gap"], 2.0)
 
 
+class TestPickCurve(unittest.TestCase):
+    def test_curve_is_monotone(self):
+        from src.draft import pick_value_curve
+        picks = pd.DataFrame(dict(pick=[1, 2, 3, 4, 5, 6], vor=[100, 80, 90, 40, 50, 10]))
+        f = pick_value_curve(picks)
+        v = [f(p) for p in range(1, 7)]
+        self.assertTrue(all(a >= b for a, b in zip(v, v[1:])))
+
+    def test_p_surplus(self):
+        import numpy as np
+        from src.draft import p_surplus
+        resid = np.array([-10.0, 0.0, 10.0, 20.0])
+        self.assertAlmostEqual(p_surplus(5.0, 0.0, resid), 0.75)
+
+
 if __name__ == "__main__":
     unittest.main()
