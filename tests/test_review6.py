@@ -283,3 +283,14 @@ class DstChangeEmptyWeek(unittest.TestCase):
         got = dst_changes(wk).tolist()
         self.assertTrue(pd.isna(got[0]) and pd.isna(got[2]))
         self.assertEqual([got[1], got[3], got[4]], [0.0, 0.0, 1.0])
+
+
+class SearchUsesTopThreeKeepers(unittest.TestCase):
+    def test_keeper_change_in_search(self):
+        r = two_teams()
+        r["keeper"] = 0.0
+        for name, v in (("w3", 10.0), ("w1", 5.0), ("w2", 3.0), ("w4", 1.0)):
+            r.loc[r["player"] == name, "keeper"] = v
+        row = search(r, me=1, weeks=1, max_size=1).query("give == 'w3' and get == 'u1'").iloc[0]
+        # hand check: best three before 10+5+3 = 18; give w3 (u1 brings 0): 5+3+1 = 9 -> -9 (best one only: -5)
+        self.assertAlmostEqual(row["keeper_change"], -9.0)

@@ -108,6 +108,10 @@ Checked and held: no evaluation trains on the season it scores; the live Questio
 
 Week 13 trade search rerun with the fixes (`outputs/playoffs/2026/trade_search_live_wk13_review5.csv`; cases: as listed, Walker back with Johnson at ESPN's 6.08, Purdy back): 239 trades pass in every case, none gives away Johnson. Top: Breece Hall and Matthew Golden to team 5 for Bijan Robinson (+12.5 in every case; team 5 +2.0 by our projections, not checked on ESPN's).
 
+## Red team review (Nov 28, 2026)
+
+Run with the `red-team-review` skill after review 5. Report, findings RT-17 to RT-30, and fix status: [reviews/red-team/2026-11-28-framework.md](../reviews/red-team/2026-11-28-framework.md). Review 5's rows #1–#16 are RT-01 to RT-16 there. Rules that came out of it are in [REVIEW.md](../REVIEW.md).
+
 ## Open issues worked on Nov 28
 
 - **Replication panel bug:** fixed. Both panels were rebuilt, and the replications were rerun.

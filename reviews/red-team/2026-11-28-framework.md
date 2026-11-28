@@ -4,6 +4,7 @@
 - **Target:** `weekly_waiver@3cae8c8` (after the review 5 fixes)
 - **Reviewer:** two independent agents. Agent A ran the code and a mutation check. Agent B covered decisions, numbers, and the prior findings. Both are the same model family as the drafter.
 - **Verdict:** ship with fixes. Don't send the top trade, and don't run the Dec 1 claims, until RT-17, RT-18, and RT-19 are fixed.
+- **Fixes:** made the same day on `main` (commits `d381de9` to `281d51c`); status in [Fix status](#fix-status).
 - **Prior review:** `docs/plans_and_reviews.md`, review 5. Its rows #1–#16 are numbered RT-01 to RT-16 here.
 
 ## Summary
@@ -219,7 +220,43 @@ Mutation check (tests run: `test_review5`, `test_trades`, `test_availability`, `
 - 9 attempted breaks failed: ESPN's order in playoff weeks; the top trade with Walker and Purdy both back; the coverage verdict; the kicker wind coefficient; D/ST 0.35 vs. 0.24; the D4 offsets; the test suite; Bijan injured; Week 14 byes on our roster.
 - 4 others: rounding at `min_gain == noise`; a NaN status crash; the guard breaking a caller; the CSV failing to reproduce.
 
-## Lessons (proposed, not applied)
+## Fix status
 
-- Projection disagreements decided two findings across reviews: the Johnson projection in review 5 and the Golden projection here. A new pass condition would prevent the next one: "any decision that rests on our projection also clears the bar on ESPN's".
-- "Last completed week" is defined twice in the code. Reviews 4, 5, and this one each found a timing bug at that boundary. A rule for `REVIEW.md`: one function defines it, and every caller uses it.
+Fixed on Nov 28, 2026, after the review. Tests were committed before the code (`d381de9`, then RT-12 and RT-13 in their own commit), and all 219 tests pass. A mutation rerun on a scratch clone caught 10 of 10 targeted mutants (T1, T2, T5, T8, T11, A1, A3, dropping the ESPN view, dropping byes, best-one keeper value; the last needed one more test, `SearchUsesTopThreeKeepers`, written after the fix it covers, so it passed on its first run).
+
+| ID | Status | Check that now passes |
+|---|---|---|
+| RT-17 | Fixed for my side; partner side open | `trades.py` scores every trade on our projections and ESPN's and lists it only if both pass (`EspnView`). The live search uses ESPN numbers for our roster; other rosters have none on file (`espn_missing`), so the partner's ESPN view is still ours |
+| RT-18 | Fixed | `last_completed_week` needs every game final and never passes the stats frame (`GamesAheadOfFrame`, `GuardBoundary`); the prompt says `FORCE=1 make data` |
+| RT-19 | Fixed | `keeper_flags` marks players within 0.05 of the 0.70 cutoff (`NearKeepers`); `keeper_change` sums the best three option values |
+| RT-20 | Fixed | Byes are listed apart from "Might sit" and get no risk value on the insurance board (`ByeNotInjury`) |
+| RT-21 | Fixed | `seed_clinched` puts a clinch line at the top of the checklist and stops D/ST claims (`Clinch`); on the live files it returns True |
+| RT-22 | Fixed | `add_byes` zeroes players in bye weeks, summed week by week (`ByeWeek`) |
+| RT-23 | Fixed | `kickoff_table` lists starters whose games lock before Sunday (`LockTable`) |
+| RT-24 | Fixed | Coverage join realigned; results match the reviewer's recompute (tier-aware 0.77–0.81, fringe 0.54–0.58, Week 14+ 0.71) and the verdict holds |
+| RT-25 | Fixed in the procedure | Prompt step 1 pulls the waiver position and the opponent's roster |
+| RT-26 | Partly fixed | Mutation rerun: T1, T2, T5, T8, T11, A1, A3 now caught. Not yet covered: T6, T7 (RB cap), T9, T10, T12, A6, E1 |
+| RT-27 | Fixed | Unknown case names raise (`CaseTypo`) |
+| RT-28 | Fixed | Untraced numbers removed or sourced in the prompt, `moneyball.md`, and `edge.py` |
+| RT-29 | Fixed | README, `improvements.md` (Week 13; row 11 now from the corrected search), the "lost" wording, and the 2022–2026 label |
+| RT-30 | Mostly fixed | Status spellings, keeper file path, and NaN spreads fixed (`StatusSpellings`, `KeepersPath`). Open: `pyarrow` in `requirements.txt`, the `/tmp/dp` path in `draft.interim_2027`, `playoff_race` paths |
+| RT-07 | Open | Needs Nick's approval to register a two-week D/ST rule; the prompt and checklist no longer call smaller gaps a coin flip |
+| RT-11 | Open | 2022 Questionable rows still dropped; verdict unchanged |
+| RT-12 | Fixed | `as_of` reads RotoWire snapshots, treats a time with no zone as UTC, and new snapshots carry seconds (`SnapshotAsOf`) |
+| RT-13 | Fixed | `dst_changes` skips empty weeks (`DstChangeEmptyWeek`); stability mean 0.43 |
+
+Live trade search after the fixes (`scripts/trade_search_live.py`, `outputs/playoffs/2026/trade_search_live_wk13_rt.csv`): 29 trades pass in every injury case, on both views, with byes counted. The Hall and Golden trade no longer passes. Top: Rashee Rice and Tony Pollard to team 5 for Bijan Robinson (worst case +10.5 over Weeks 14–17). The partner's side uses our projection for Bijan, so check it on ESPN before offering.
+
+## Lessons
+
+Both lessons repeat across reviews, so they became rules in [REVIEW.md](../../REVIEW.md) (applied Nov 28 at Nick's request), each with a test that checks it:
+
+1. **Every decision clears the bar on ESPN's projections too** (REVIEW.md rule 1). Projection disagreements decided a finding in review 5 (Johnson) and here (Golden, RT-17). Check: `EspnView`.
+2. **One function defines "last completed week"** (REVIEW.md rule 2). Reviews 4 and 5 and this review each found a timing bug at that boundary (RT-04, RT-18). Check: `GamesAheadOfFrame`, `GuardBoundary`.
+
+Two more rules came from this review alone and are in REVIEW.md because they're cheap to keep: a bye is not an injury (rule 3), and numbers in docs come from files (rule 4).
+
+Proposed, not applied (each edits a skill, so it needs Nick's approval):
+
+- Add a lens to the `red-team-review` skill: "For decision tools, recompute the top recommendation with a second, independent source for every input it depends on, such as another projection set."
+- Add a pass condition to the `loop-graph-workflow` skill: "A test fixture that stands in for live data includes a partly finished state (a week in progress, a missing file, stale data), not only complete ones."
