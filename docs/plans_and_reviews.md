@@ -69,7 +69,7 @@ The shared panel dropped players whose stats name carried a suffix (Jr., Sr., II
 
 | # | Weak point | Severity | Status |
 |---|---|---|---|
-| 1 | Chance to play: Doubtful players got about 0.45; 0.6% played. The model is blind before game statuses post. | High | Fixed: Doubtful is capped at 0.01 and Out at 0, with a test. The ranges warn when no report exists yet. Questionable recalibration (#1) improved Brier in 4 of 4 seasons but missed its calibration bar, so it isn't adopted. |
+| 1 | Chance to play: Doubtful players got about 0.45; 0.6% played. The model is blind before game statuses post. | High | Fixed: Doubtful is capped at 0.01 and Out at 0, with a test. The ranges warn when no report exists yet. Questionable recalibration (#1) improved Brier in 4 of 4 seasons but missed its calibration bar; Nick adopted it anyway, and it's live (labeled in review 5). |
 | 2 | 80% ranges cover only 51–63% for startable players | High | Fixed (#2): tier-aware ranges cover 78–81% for league starters. |
 | 3 | The ours+ESPN blend picks the better player 50% of the time on close calls | High | Fixed: ESPN orders lineups, close calls included. The blend no longer overrides ESPN. |
 | 4 | The `hgb_all_vegas_rbv` "win" mixed two panel versions; overall it's a null | Medium | Re-scored (#3): not established (2 of 4 seasons). The checklist no longer cites E6. |
@@ -80,6 +80,33 @@ The shared panel dropped players whose stats name carried a suffix (Jr., Sr., II
 | 9 | Many comparisons; the core winners hold under a week-block bootstrap | Low | No action |
 | 10 | Several "no effect" findings can't rule out a real effect | Low | Disclosed: minimum detectable effects |
 | 11 | Stale docs and outputs | Low | Fixed in this pass |
+
+## Review 5: framework review and red team (Nov 28, 2026)
+
+Two independent agents: a code and methods review, and a red team that followed the weekly prompt as a live run. Calendar correction from the red team: Tuesday Dec 1 is the Week 13 run, and the semifinal is Weeks 14–15.
+
+| # | Finding | Source | Severity | Status |
+|---|---|---|---|---|
+| 1 | Trade search counted Out players (Purdy, Walker) as healthy for four weeks; with them at 0, the top six Week 13 trades were worth −0.2 to −4.5, not +15.6 to +18.9 | Both | High | Fixed: Out, Doubtful, IR, and suspended players count as 0; `--case` adds injury cases, and a trade must pass in every one (`min_gain`). Test first (`test_review5`). |
+| 2 | `keeper_change` hid the loss of Emmett Johnson, the only player the #8 rule keeps | Both | High | Fixed: `gives_keeper` flags a trade that gives a player `keepers_v2.json` keeps; the prompt says not to offer those |
+| 3 | Questionable recalibration is live, but three docs said it wasn't adopted or called it validated | Review | High | Fixed: labeled "adopted by Nick despite missing its calibration bar" in improvements.md (generator), this file, and the weekly prompt |
+| 4 | Chance to play counted unplayed games as missed when the target was past the next week (Pollard 0.92, 0.55, 0.35 for Weeks 12–14) | Red team | High | Fixed: `gap` counts completed weeks only, and `features_for` stops unless the target is the last completed week plus one. Test first |
+| 5 | Trade noise scaled by √weeks, though one projection is reused every week | Review | Medium | Fixed: scales by weeks |
+| 6 | "78–81% coverage for league starters" excluded the fringe tier (a quarter of starters); two-game ranges are pooled and ignore `p_play`; Week 14+ coverage 0.74 | Both | Medium | Labeled in improvements.md and the prompt. Fitting playoff-week quantiles and multiplying the two-game range by `p_play` are open |
+| 7 | The 3-point D/ST rule leaves points: gaps of 2–3 points gain about +3.7 on average (66% pick the better unit) | Red team | Medium | Open: a new rule (expected gain over the two-week matchup) needs Nick's approval to register |
+| 8 | Rival D/ST advice had rolling waivers backwards | Red team | Medium | Fixed in the prompt |
+| 9 | Trades were listed as a Moneyball edge with no evidence of league mispricing (no trades in the export) | Red team | Medium | Fixed: moved to judgment in moneyball.md |
+| 10 | `is_tie` measures refit wobble, not outcome spread; it labels 11% of pairs ties, and the higher projection wins only 55% of 1–2 point gaps | Red team | Medium-low | Labeled in the prompt; it drives no decision. Correlated-refit concern not measured |
+| 11 | #1 evaluation and live fit dropped 2022 Questionable rows (414) in a de-duplication | Both | Number only | Open: verdict unchanged (Brier better 4 of 4, still fails calibration) |
+| 12 | `as_of` can't find RotoWire snapshots (different directory), raises on times without a zone, and same-minute snapshots overwrite | Review | Number only | Open; must be fixed before any snapshot backtest |
+| 13 | An empty D/ST week counts as two changes in profiles (team 8's whole 0.125) | Review | Cosmetic | Open; corrected mean 0.43, still stable |
+| 14 | Profiles are underpowered (a true 0.3 correlation passes 43% of the time) | Red team | Low | Noted; no decision rests on it this month |
+| 15 | `roster.yaml` has no status field, so the insurance board treats Purdy as the starter; edge item 1 said "by projection" | Red team | Low | Item 1 now says the ESPN order. Status field in `roster.yaml` open |
+| 16 | Small #3 and #6 notes (142 of 143 rows, Week 1 margin carried, tier ranking population) | Review | Cosmetic | Open |
+
+Checked and held: no evaluation trains on the season it scores; the live Questionable model isn't biased against its walk-forward version (both agents simulated it); both results sections regenerate exactly; the top trade's numbers recompute; 190 tests passed before the fixes and 197 after.
+
+Week 13 trade search rerun with the fixes (`outputs/playoffs/2026/trade_search_live_wk13_review5.csv`; cases: as listed, Walker back with Johnson at ESPN's 6.08, Purdy back): 239 trades pass in every case, none gives away Johnson. Top: Breece Hall and Matthew Golden to team 5 for Bijan Robinson (+12.5 in every case; team 5 +2.0 by our projections, not checked on ESPN's).
 
 ## Open issues worked on Nov 28
 

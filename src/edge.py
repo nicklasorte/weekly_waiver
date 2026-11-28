@@ -36,7 +36,7 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
 
     # 1. Lineup discipline
     L += ["**1. Lineup discipline.** Managers' actual lineups here scored about 0.55 points a week less than "
-          "ESPN-ordered lineups (636 team-weeks); the best possible lineup averages about 10 more. Set the lineup by projection after "
+          "ESPN-ordered lineups (636 team-weeks); the best possible lineup averages about 10 more. Set the ESPN-ordered lineup after "
           "Saturday-night news, and start no one likely to score 0."]
     if ranges is not None and "p_play" in ranges:
         risky = ranges[ranges["p_play"].notna() & (ranges["p_play"] < P_FLAG)].sort_values("p_play")

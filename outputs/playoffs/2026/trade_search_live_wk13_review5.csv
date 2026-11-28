@@ -1,0 +1,240 @@
+team,give,get,my_gain,min_gain,their_gain,noise,keeper_change,gives_keeper
+5,"Breece Hall, Matthew Golden",Bijan Robinson,12.5,12.5,2.0,5.0,0.0,False
+5,"Breece Hall, Matthew Golden","Bijan Robinson, A.J. Brown",12.5,12.5,2.0,5.4,0.0,False
+5,"Breece Hall, Matthew Golden","Bijan Robinson, Xavier Worthy",12.5,12.5,2.0,5.3,0.0,False
+5,"Breece Hall, Matthew Golden","Bijan Robinson, Patrick Mahomes",14.9,12.5,2.0,6.0,0.0,False
+5,"Breece Hall, Matthew Golden","Bijan Robinson, DeMario Douglas",12.5,12.5,2.0,5.0,0.0,False
+5,"Breece Hall, Matthew Golden","Bijan Robinson, Jordyn Tyson",12.5,12.5,0.0,5.3,24.5,False
+5,"Rashee Rice, Tony Pollard",Bijan Robinson,11.8,11.8,2.7,4.8,0.0,False
+5,"Rashee Rice, Tony Pollard","Bijan Robinson, A.J. Brown",11.8,11.8,2.7,5.2,0.0,False
+5,"Rashee Rice, Tony Pollard","Bijan Robinson, Xavier Worthy",11.8,11.8,2.7,5.1,0.0,False
+5,"Rashee Rice, Tony Pollard","Bijan Robinson, Patrick Mahomes",14.1,11.8,2.7,5.8,0.0,False
+5,"Rashee Rice, Tony Pollard","Bijan Robinson, DeMario Douglas",11.8,11.8,2.7,4.8,0.0,False
+5,"Rashee Rice, Tony Pollard","Bijan Robinson, Jordyn Tyson",11.8,11.8,0.8,5.1,24.5,False
+5,"Rashee Rice, Tony Pollard","Bijan Robinson, Tyler Shough",16.5,11.8,0.3,5.9,0.0,False
+12,"Tony Pollard, Matthew Golden",Chuba Hubbard,11.2,11.2,0.9,4.4,0.0,False
+12,"Tony Pollard, Matthew Golden","Lamar Jackson, Chuba Hubbard",11.2,11.2,0.9,9.7,0.0,False
+12,"Tony Pollard, Matthew Golden","Chuba Hubbard, Jalen Coker",11.2,11.2,0.9,5.4,0.0,False
+12,"Tony Pollard, Matthew Golden","Chuba Hubbard, Jakobi Meyers",11.2,11.2,0.9,5.0,0.0,False
+12,"Tony Pollard, Matthew Golden","Chuba Hubbard, Konata Mumpfield",11.2,11.2,0.9,4.5,0.0,False
+12,"Tony Pollard, Matthew Golden","Chuba Hubbard, Jauan Jennings",11.2,11.2,0.9,4.6,0.0,False
+6,"Nico Collins, Rashee Rice",George Pickens,9.3,9.3,0.7,4.8,0.0,False
+6,"Nico Collins, Rashee Rice","Ladd McConkey, George Pickens",9.3,9.3,0.7,5.2,0.0,False
+6,"Nico Collins, Rashee Rice","George Pickens, Parker Washington",9.3,9.3,0.7,5.6,0.0,False
+6,"Nico Collins, Rashee Rice","George Pickens, Caleb Williams",13.2,9.3,0.7,5.4,9.4,False
+6,"Nico Collins, Rashee Rice","George Pickens, Tyreek Hill",9.3,9.3,0.7,4.8,0.0,False
+6,"Nico Collins, Rashee Rice","George Pickens, Ryan Flournoy",9.3,9.3,0.7,4.9,0.0,False
+6,"Rashee Rice, T.J. Hockenson",Isaiah Likely,9.3,9.3,0.6,4.9,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Ladd McConkey, Isaiah Likely",9.3,9.3,0.6,5.3,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Parker Washington, Isaiah Likely",9.3,9.3,0.6,5.8,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Caleb Williams, Isaiah Likely",13.3,9.3,0.6,5.5,9.4,False
+6,"Rashee Rice, T.J. Hockenson","Isaiah Likely, Tyreek Hill",9.3,9.3,0.6,5.0,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Isaiah Likely, Ryan Flournoy",9.3,9.3,0.6,5.1,0.0,False
+6,"Nico Collins, Rashee Rice","George Pickens, Jared Goff",13.7,9.3,0.2,5.0,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Isaiah Likely, Jared Goff",13.7,9.3,0.2,5.1,0.0,False
+5,"Nico Collins, Tony Pollard",Bijan Robinson,9.1,9.1,5.4,5.2,0.0,False
+5,"Nico Collins, Tony Pollard","Bijan Robinson, A.J. Brown",9.1,9.1,5.4,5.7,0.0,False
+5,"Nico Collins, Tony Pollard","Bijan Robinson, Xavier Worthy",9.1,9.1,5.4,5.5,0.0,False
+5,"Nico Collins, Tony Pollard","Bijan Robinson, Patrick Mahomes",11.4,9.1,5.4,6.2,0.0,False
+5,"Nico Collins, Tony Pollard","Bijan Robinson, DeMario Douglas",9.1,9.1,5.4,5.3,0.0,False
+5,"Nico Collins, Tony Pollard","Bijan Robinson, Jordyn Tyson",9.1,9.1,3.5,5.6,24.5,False
+5,"Nico Collins, Tony Pollard","Bijan Robinson, Tyler Shough",13.8,9.1,3.0,6.3,0.0,False
+11,"Nico Collins, Matthew Golden",CeeDee Lamb,9.1,9.1,1.5,4.7,0.0,False
+11,"Nico Collins, Matthew Golden","CeeDee Lamb, Deebo Samuel Sr.",9.1,9.1,1.5,4.9,0.0,False
+11,"Nico Collins, Matthew Golden","CeeDee Lamb, Aaron Rodgers",10.5,9.1,1.5,5.4,0.0,False
+11,"Nico Collins, Matthew Golden","CeeDee Lamb, Keenan Allen",9.1,9.1,1.5,4.9,0.0,False
+11,"Nico Collins, Matthew Golden","CeeDee Lamb, Jordan Love",11.4,9.1,0.7,5.8,0.0,False
+6,"Nico Collins, Breece Hall",James Cook III,8.8,8.8,1.1,4.0,0.0,False
+6,"Nico Collins, Breece Hall","James Cook III, Ladd McConkey",8.8,8.8,1.1,4.5,0.0,False
+6,"Nico Collins, Breece Hall","James Cook III, Parker Washington",8.8,8.8,1.1,5.0,0.0,False
+6,"Nico Collins, Breece Hall","James Cook III, Caleb Williams",12.8,8.8,1.1,4.7,9.4,False
+6,"Nico Collins, Breece Hall","James Cook III, Tyreek Hill",8.8,8.8,1.1,4.1,0.0,False
+6,"Nico Collins, Breece Hall","James Cook III, Ryan Flournoy",8.8,8.8,1.1,4.2,0.0,False
+6,"Nico Collins, Breece Hall","James Cook III, Jared Goff",13.2,8.8,0.7,4.2,0.0,False
+4,"Nico Collins, Rashee Rice",Chris Olave,8.0,8.0,1.9,5.0,0.0,False
+4,"Nico Collins, Rashee Rice","Puka Nacua, Chris Olave",8.0,8.0,1.9,5.9,0.0,False
+4,"Nico Collins, Rashee Rice","Chris Olave, Hunter Henry",8.0,8.0,1.9,5.3,0.0,False
+4,"Nico Collins, Rashee Rice","Chris Olave, Josh Downs",8.0,8.0,1.9,5.5,0.0,False
+4,"Nico Collins, Rashee Rice","Chris Olave, Antonio Williams",8.0,8.0,1.9,5.4,0.0,False
+4,"Nico Collins, Rashee Rice","Chris Olave, Xavier Hutchinson",8.0,8.0,1.9,5.1,0.0,False
+4,"Nico Collins, Rashee Rice","Chris Olave, Elic Ayomanor",8.0,8.0,1.9,5.1,0.0,False
+4,"Breece Hall, Matthew Golden",Bucky Irving,7.9,7.9,2.0,5.0,0.0,False
+4,"Breece Hall, Matthew Golden","Puka Nacua, Bucky Irving",7.9,7.9,2.0,5.9,0.0,False
+4,"Breece Hall, Matthew Golden","Bucky Irving, Hunter Henry",7.9,7.9,2.0,5.4,0.0,False
+4,"Breece Hall, Matthew Golden","Bucky Irving, Josh Downs",7.9,7.9,2.0,5.5,0.0,False
+4,"Breece Hall, Matthew Golden","Bucky Irving, Antonio Williams",7.9,7.9,2.0,5.4,0.0,False
+4,"Breece Hall, Matthew Golden","Bucky Irving, Xavier Hutchinson",7.9,7.9,2.0,5.2,0.0,False
+4,"Breece Hall, Matthew Golden","Bucky Irving, Elic Ayomanor",7.9,7.9,2.0,5.1,0.0,False
+9,"Breece Hall, Matthew Golden",Javonte Williams,7.9,7.9,1.2,4.9,0.0,False
+9,"Breece Hall, Matthew Golden","Marvin Harrison Jr., Javonte Williams",7.9,7.9,1.2,5.0,0.0,False
+9,"Breece Hall, Matthew Golden","Javonte Williams, Tre Tucker",7.9,7.9,1.2,5.5,0.0,False
+9,"Breece Hall, Matthew Golden","Javonte Williams, Jaxson Dart",7.9,7.9,1.2,6.6,0.0,False
+9,"Breece Hall, Matthew Golden","Javonte Williams, Keon Coleman",7.9,7.9,1.2,5.1,0.0,False
+9,"Breece Hall, Matthew Golden","Javonte Williams, Darren Waller",7.9,7.9,0.8,5.4,0.0,False
+6,"Rashee Rice, T.J. Hockenson",Harold Fannin Jr.,7.8,7.8,2.1,5.0,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Ladd McConkey, Harold Fannin Jr.",7.8,7.8,2.1,5.4,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Parker Washington, Harold Fannin Jr.",7.8,7.8,2.1,5.9,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Caleb Williams, Harold Fannin Jr.",11.8,7.8,2.1,5.6,9.4,False
+6,"Rashee Rice, T.J. Hockenson","Harold Fannin Jr., Tyreek Hill",7.8,7.8,2.1,5.1,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Harold Fannin Jr., Ryan Flournoy",7.8,7.8,2.1,5.2,0.0,False
+6,"Rashee Rice, T.J. Hockenson","Jared Goff, Harold Fannin Jr.",12.2,7.8,1.7,5.2,0.0,False
+6,Rashee Rice,Harold Fannin Jr.,7.8,7.8,0.9,4.5,0.0,False
+6,Rashee Rice,"Ladd McConkey, Harold Fannin Jr.",7.8,7.8,0.9,4.9,0.0,False
+6,Rashee Rice,"Parker Washington, Harold Fannin Jr.",7.8,7.8,0.9,5.4,0.0,False
+6,Rashee Rice,"Caleb Williams, Harold Fannin Jr.",11.8,7.8,0.9,5.1,9.4,False
+6,Rashee Rice,"Harold Fannin Jr., Tyreek Hill",7.8,7.8,0.9,4.6,0.0,False
+6,Rashee Rice,"Harold Fannin Jr., Ryan Flournoy",7.8,7.8,0.9,4.7,0.0,False
+6,"Rashee Rice, Kyle Pitts Sr.",Harold Fannin Jr.,7.8,7.8,0.9,5.9,0.0,False
+6,"Rashee Rice, Alvin Kamara",Harold Fannin Jr.,7.8,7.8,0.9,5.5,0.0,False
+6,"Rashee Rice, Michael Mayer",Harold Fannin Jr.,7.8,7.8,0.9,4.7,0.0,False
+6,"Rashee Rice, Kyle Pitts Sr.","Ladd McConkey, Harold Fannin Jr.",7.8,7.8,0.9,6.2,0.0,False
+6,"Rashee Rice, Kyle Pitts Sr.","Parker Washington, Harold Fannin Jr.",7.8,7.8,0.9,6.6,0.0,False
+6,"Rashee Rice, Kyle Pitts Sr.","Caleb Williams, Harold Fannin Jr.",11.8,7.8,0.9,6.4,9.4,False
+6,"Rashee Rice, Kyle Pitts Sr.","Harold Fannin Jr., Tyreek Hill",7.8,7.8,0.9,6.0,0.0,False
+6,"Rashee Rice, Kyle Pitts Sr.","Harold Fannin Jr., Ryan Flournoy",7.8,7.8,0.9,6.0,0.0,False
+6,"Rashee Rice, Alvin Kamara","Ladd McConkey, Harold Fannin Jr.",7.8,7.8,0.9,5.9,0.0,False
+6,"Rashee Rice, Alvin Kamara","Parker Washington, Harold Fannin Jr.",7.8,7.8,0.9,6.3,0.0,False
+6,"Rashee Rice, Alvin Kamara","Caleb Williams, Harold Fannin Jr.",11.8,7.8,0.9,6.1,9.4,False
+6,"Rashee Rice, Alvin Kamara","Harold Fannin Jr., Tyreek Hill",7.8,7.8,0.9,5.6,0.0,False
+6,"Rashee Rice, Alvin Kamara","Harold Fannin Jr., Ryan Flournoy",7.8,7.8,0.9,5.7,0.0,False
+6,"Rashee Rice, Michael Mayer","Ladd McConkey, Harold Fannin Jr.",7.8,7.8,0.9,5.1,0.0,False
+6,"Rashee Rice, Michael Mayer","Parker Washington, Harold Fannin Jr.",7.8,7.8,0.9,5.6,0.0,False
+6,"Rashee Rice, Michael Mayer","Caleb Williams, Harold Fannin Jr.",11.8,7.8,0.9,5.3,9.4,False
+6,"Rashee Rice, Michael Mayer","Harold Fannin Jr., Tyreek Hill",7.8,7.8,0.9,4.8,0.0,False
+6,"Rashee Rice, Michael Mayer","Harold Fannin Jr., Ryan Flournoy",7.8,7.8,0.9,4.9,0.0,False
+6,"Rashee Rice, Kirk Cousins","Caleb Williams, Harold Fannin Jr.",11.8,7.8,0.9,5.7,9.4,False
+6,"Tony Pollard, Matthew Golden","Christian McCaffrey, Isaiah Likely",7.8,7.8,0.9,7.1,0.0,False
+6,Rashee Rice,"Jared Goff, Harold Fannin Jr.",12.2,7.8,0.5,4.7,0.0,False
+6,"Rashee Rice, Kyle Pitts Sr.","Jared Goff, Harold Fannin Jr.",12.2,7.8,0.5,6.1,0.0,False
+6,"Rashee Rice, Alvin Kamara","Jared Goff, Harold Fannin Jr.",12.2,7.8,0.5,5.7,0.0,False
+6,"Rashee Rice, Michael Mayer","Jared Goff, Harold Fannin Jr.",12.2,7.8,0.5,4.9,0.0,False
+6,"Rashee Rice, Kirk Cousins","Jared Goff, Harold Fannin Jr.",12.2,7.8,0.5,5.4,0.0,False
+6,"Nico Collins, Breece Hall",Christian McCaffrey,7.6,7.6,2.3,6.2,0.0,False
+6,"Nico Collins, Breece Hall","Christian McCaffrey, Ladd McConkey",7.6,7.6,2.3,6.5,0.0,False
+6,"Nico Collins, Breece Hall","Christian McCaffrey, Parker Washington",7.6,7.6,2.3,6.9,0.0,False
+6,"Nico Collins, Breece Hall","Christian McCaffrey, Caleb Williams",11.5,7.6,2.3,6.7,9.4,False
+6,"Nico Collins, Breece Hall","Christian McCaffrey, Tyreek Hill",7.6,7.6,2.3,6.2,0.0,False
+6,"Nico Collins, Breece Hall","Christian McCaffrey, Ryan Flournoy",7.6,7.6,2.3,6.3,0.0,False
+6,"Nico Collins, Breece Hall","Christian McCaffrey, Jared Goff",12.0,7.6,1.9,6.3,0.0,False
+6,"Tony Pollard, Matthew Golden","James Cook III, Harold Fannin Jr.",7.6,7.6,1.1,5.3,0.0,False
+4,"Rashee Rice, Tony Pollard",Bucky Irving,7.1,7.1,2.8,4.8,0.0,False
+4,"Rashee Rice, Tony Pollard","Puka Nacua, Bucky Irving",7.1,7.1,2.8,5.8,0.0,False
+4,"Rashee Rice, Tony Pollard","Bucky Irving, Hunter Henry",7.1,7.1,2.8,5.2,0.0,False
+4,"Rashee Rice, Tony Pollard","Bucky Irving, Josh Downs",7.1,7.1,2.8,5.3,0.0,False
+4,"Rashee Rice, Tony Pollard","Bucky Irving, Antonio Williams",7.1,7.1,2.8,5.2,0.0,False
+4,"Rashee Rice, Tony Pollard","Bucky Irving, Xavier Hutchinson",7.1,7.1,2.8,5.0,0.0,False
+4,"Rashee Rice, Tony Pollard","Bucky Irving, Elic Ayomanor",7.1,7.1,2.8,4.9,0.0,False
+9,"Rashee Rice, Tony Pollard",Javonte Williams,7.1,7.1,2.0,4.7,0.0,False
+9,"Rashee Rice, Tony Pollard","Marvin Harrison Jr., Javonte Williams",7.1,7.1,2.0,4.8,0.0,False
+9,"Rashee Rice, Tony Pollard","Javonte Williams, Tre Tucker",7.1,7.1,2.0,5.3,0.0,False
+9,"Rashee Rice, Tony Pollard","Javonte Williams, Jaxson Dart",7.1,7.1,2.0,6.4,0.0,False
+9,"Rashee Rice, Tony Pollard","Javonte Williams, Keon Coleman",7.1,7.1,2.0,4.9,0.0,False
+9,"Rashee Rice, Tony Pollard","Javonte Williams, Darren Waller",7.1,7.1,1.5,5.3,0.0,False
+6,"Nico Collins, T.J. Hockenson",Isaiah Likely,6.6,6.6,3.3,5.4,0.0,False
+6,"Nico Collins, T.J. Hockenson","Ladd McConkey, Isaiah Likely",6.6,6.6,3.3,5.7,0.0,False
+6,"Nico Collins, T.J. Hockenson","Parker Washington, Isaiah Likely",6.6,6.6,3.3,6.2,0.0,False
+6,"Nico Collins, T.J. Hockenson","Caleb Williams, Isaiah Likely",10.6,6.6,3.3,5.9,9.4,False
+6,"Nico Collins, T.J. Hockenson","Isaiah Likely, Tyreek Hill",6.6,6.6,3.3,5.4,0.0,False
+6,"Nico Collins, T.J. Hockenson","Isaiah Likely, Ryan Flournoy",6.6,6.6,3.3,5.5,0.0,False
+6,"Nico Collins, T.J. Hockenson","Isaiah Likely, Jared Goff",11.0,6.6,2.9,5.6,0.0,False
+6,Nico Collins,Isaiah Likely,6.6,6.6,2.1,4.9,0.0,False
+6,Nico Collins,"Ladd McConkey, Isaiah Likely",6.6,6.6,2.1,5.3,0.0,False
+6,Nico Collins,"Parker Washington, Isaiah Likely",6.6,6.6,2.1,5.7,0.0,False
+6,Nico Collins,"Caleb Williams, Isaiah Likely",10.6,6.6,2.1,5.5,9.4,False
+6,Nico Collins,"Isaiah Likely, Tyreek Hill",6.6,6.6,2.1,5.0,0.0,False
+6,Nico Collins,"Isaiah Likely, Ryan Flournoy",6.6,6.6,2.1,5.0,0.0,False
+6,"Nico Collins, Kyle Pitts Sr.",Isaiah Likely,6.6,6.6,2.1,6.2,0.0,False
+6,"Nico Collins, Alvin Kamara",Isaiah Likely,6.6,6.6,2.1,5.8,0.0,False
+6,"Nico Collins, Michael Mayer",Isaiah Likely,6.6,6.6,2.1,5.0,0.0,False
+6,"Nico Collins, Kyle Pitts Sr.","Ladd McConkey, Isaiah Likely",6.6,6.6,2.1,6.5,0.0,False
+6,"Nico Collins, Kyle Pitts Sr.","Isaiah Likely, Tyreek Hill",6.6,6.6,2.1,6.3,0.0,False
+6,"Nico Collins, Kyle Pitts Sr.","Isaiah Likely, Ryan Flournoy",6.6,6.6,2.1,6.3,0.0,False
+6,"Nico Collins, Alvin Kamara","Ladd McConkey, Isaiah Likely",6.6,6.6,2.1,6.2,0.0,False
+6,"Nico Collins, Alvin Kamara","Parker Washington, Isaiah Likely",6.6,6.6,2.1,6.6,0.0,False
+6,"Nico Collins, Alvin Kamara","Caleb Williams, Isaiah Likely",10.6,6.6,2.1,6.4,9.4,False
+6,"Nico Collins, Alvin Kamara","Isaiah Likely, Tyreek Hill",6.6,6.6,2.1,5.9,0.0,False
+6,"Nico Collins, Alvin Kamara","Isaiah Likely, Ryan Flournoy",6.6,6.6,2.1,6.0,0.0,False
+6,"Nico Collins, Michael Mayer","Ladd McConkey, Isaiah Likely",6.6,6.6,2.1,5.4,0.0,False
+6,"Nico Collins, Michael Mayer","Parker Washington, Isaiah Likely",6.6,6.6,2.1,5.9,0.0,False
+6,"Nico Collins, Michael Mayer","Caleb Williams, Isaiah Likely",10.6,6.6,2.1,5.6,9.4,False
+6,"Nico Collins, Michael Mayer","Isaiah Likely, Tyreek Hill",6.6,6.6,2.1,5.1,0.0,False
+6,"Nico Collins, Michael Mayer","Isaiah Likely, Ryan Flournoy",6.6,6.6,2.1,5.2,0.0,False
+6,"Nico Collins, Kirk Cousins","Caleb Williams, Isaiah Likely",10.6,6.6,2.1,6.0,9.4,False
+6,Nico Collins,"Isaiah Likely, Jared Goff",11.0,6.6,1.7,5.1,0.0,False
+6,"Nico Collins, Kyle Pitts Sr.","Isaiah Likely, Jared Goff",11.0,6.6,1.7,6.4,0.0,False
+6,"Nico Collins, Alvin Kamara","Isaiah Likely, Jared Goff",11.0,6.6,1.7,6.0,0.0,False
+6,"Nico Collins, Michael Mayer","Isaiah Likely, Jared Goff",11.0,6.6,1.7,5.3,0.0,False
+6,"Nico Collins, Kirk Cousins","Isaiah Likely, Jared Goff",11.0,6.6,1.7,5.7,0.0,False
+6,"Rashee Rice, Matthew Golden",George Pickens,6.5,6.5,3.5,4.4,0.0,False
+6,"Rashee Rice, Matthew Golden","Ladd McConkey, George Pickens",6.5,6.5,3.5,4.9,0.0,False
+6,"Rashee Rice, Matthew Golden","George Pickens, Parker Washington",6.5,6.5,3.5,5.4,0.0,False
+6,"Rashee Rice, Matthew Golden","George Pickens, Caleb Williams",10.4,6.5,3.5,5.1,9.4,False
+6,"Rashee Rice, Matthew Golden","George Pickens, Tyreek Hill",6.5,6.5,3.5,4.5,0.0,False
+6,"Rashee Rice, Matthew Golden","George Pickens, Ryan Flournoy",6.5,6.5,3.5,4.6,0.0,False
+6,"Rashee Rice, Matthew Golden","George Pickens, Jared Goff",10.9,6.5,3.0,4.7,0.0,False
+5,"Rashee Rice, T.J. Hockenson",Tyler Warren,6.3,6.3,8.2,4.0,0.0,False
+5,"Tony Pollard, Matthew Golden",Bijan Robinson,6.3,6.3,8.2,4.9,0.0,False
+5,"Rashee Rice, T.J. Hockenson","A.J. Brown, Tyler Warren",6.3,6.3,8.2,4.6,0.0,False
+5,"Rashee Rice, T.J. Hockenson","Tyler Warren, Xavier Worthy",6.3,6.3,8.2,4.4,0.0,False
+5,"Rashee Rice, T.J. Hockenson","Tyler Warren, Patrick Mahomes",8.7,6.3,8.2,5.2,0.0,False
+5,"Rashee Rice, T.J. Hockenson","Tyler Warren, DeMario Douglas",6.3,6.3,8.2,4.1,0.0,False
+5,"Tony Pollard, Matthew Golden","Bijan Robinson, A.J. Brown",6.3,6.3,8.2,5.4,0.0,False
+5,"Tony Pollard, Matthew Golden","Bijan Robinson, Xavier Worthy",6.3,6.3,8.2,5.3,0.0,False
+5,"Tony Pollard, Matthew Golden","Bijan Robinson, Patrick Mahomes",8.6,6.3,8.2,6.0,0.0,False
+5,"Tony Pollard, Matthew Golden","Bijan Robinson, DeMario Douglas",6.3,6.3,8.2,5.0,0.0,False
+5,"Tony Pollard, Matthew Golden","Bijan Robinson, Jordyn Tyson",6.3,6.3,6.3,5.3,24.5,False
+5,"Rashee Rice, T.J. Hockenson","Tyler Warren, Jordyn Tyson",6.3,6.3,6.2,4.4,24.5,False
+5,"Tony Pollard, Matthew Golden","Bijan Robinson, Tyler Shough",11.1,6.3,5.8,6.1,0.0,False
+12,"Ja'Marr Chase, Breece Hall",Chuba Hubbard,6.3,6.3,5.8,5.4,0.0,False
+12,"Ja'Marr Chase, Breece Hall","Chuba Hubbard, Jalen Coker",6.3,6.3,5.8,6.2,0.0,False
+12,"Ja'Marr Chase, Breece Hall","Chuba Hubbard, Jakobi Meyers",6.3,6.3,5.8,5.9,0.0,False
+12,"Ja'Marr Chase, Breece Hall","Chuba Hubbard, Konata Mumpfield",6.3,6.3,5.8,5.5,0.0,False
+12,"Ja'Marr Chase, Breece Hall","Chuba Hubbard, Jauan Jennings",6.3,6.3,5.8,5.6,0.0,False
+5,"Rashee Rice, T.J. Hockenson","Tyler Warren, Tyler Shough",11.1,6.3,5.7,5.3,0.0,False
+5,"Rashee Rice, Kyle Pitts Sr.",Tyler Warren,6.3,6.3,2.5,5.0,0.0,False
+5,"Rashee Rice, Kyle Pitts Sr.","A.J. Brown, Tyler Warren",6.3,6.3,2.5,5.5,0.0,False
+5,"Rashee Rice, Kyle Pitts Sr.","Tyler Warren, Xavier Worthy",6.3,6.3,2.5,5.4,0.0,False
+5,"Rashee Rice, Kyle Pitts Sr.","Tyler Warren, Patrick Mahomes",8.7,6.3,2.5,6.0,0.0,False
+5,"Rashee Rice, Kyle Pitts Sr.","Tyler Warren, DeMario Douglas",6.3,6.3,2.5,5.1,0.0,False
+5,"Tony Pollard, Matthew Golden","Bijan Robinson, Rome Odunze",6.3,6.3,0.8,5.3,0.0,False
+5,"Rashee Rice, T.J. Hockenson","Rome Odunze, Tyler Warren",6.3,6.3,0.7,4.4,0.0,False
+5,"Rashee Rice, Kyle Pitts Sr.","Tyler Warren, Jordyn Tyson",6.3,6.3,0.6,5.4,24.5,False
+5,"Rashee Rice, Michael Mayer",Tyler Warren,6.3,6.3,0.4,3.5,0.0,False
+5,"Rashee Rice, Michael Mayer","A.J. Brown, Tyler Warren",6.3,6.3,0.4,4.2,0.0,False
+5,"Rashee Rice, Michael Mayer","Tyler Warren, Xavier Worthy",6.3,6.3,0.4,4.0,0.0,False
+5,"Rashee Rice, Michael Mayer","Tyler Warren, Patrick Mahomes",8.7,6.3,0.4,4.9,0.0,False
+5,"Rashee Rice, Michael Mayer","Tyler Warren, DeMario Douglas",6.3,6.3,0.4,3.6,0.0,False
+5,"Rashee Rice, Kyle Pitts Sr.","Tyler Warren, Tyler Shough",11.1,6.3,0.1,6.2,0.0,False
+6,"Breece Hall, Matthew Golden",James Cook III,6.0,6.0,3.9,3.6,0.0,False
+6,"Breece Hall, Matthew Golden","James Cook III, Ladd McConkey",6.0,6.0,3.9,4.1,0.0,False
+6,"Breece Hall, Matthew Golden","James Cook III, Parker Washington",6.0,6.0,3.9,4.7,0.0,False
+6,"Breece Hall, Matthew Golden","James Cook III, Caleb Williams",10.0,6.0,3.9,4.3,9.4,False
+6,"Breece Hall, Matthew Golden","James Cook III, Tyreek Hill",6.0,6.0,3.9,3.7,0.0,False
+6,"Breece Hall, Matthew Golden","James Cook III, Ryan Flournoy",6.0,6.0,3.9,3.8,0.0,False
+6,"Breece Hall, Matthew Golden","James Cook III, Jared Goff",10.4,6.0,3.5,3.9,0.0,False
+2,"Nico Collins, Breece Hall","George Kittle, Blake Corum",5.3,5.3,0.1,5.1,0.0,False
+4,"Rashee Rice, Matthew Golden",Chris Olave,5.2,5.2,4.7,4.7,0.0,False
+4,"Rashee Rice, Matthew Golden","Chris Olave, Hunter Henry",5.2,5.2,4.7,5.1,0.0,False
+4,"Rashee Rice, Matthew Golden","Chris Olave, Josh Downs",5.2,5.2,4.7,5.2,0.0,False
+4,"Rashee Rice, Matthew Golden","Chris Olave, Antonio Williams",5.2,5.2,4.7,5.1,0.0,False
+4,"Rashee Rice, Matthew Golden","Chris Olave, Xavier Hutchinson",5.2,5.2,4.7,4.9,0.0,False
+4,"Rashee Rice, Matthew Golden","Chris Olave, Elic Ayomanor",5.2,5.2,4.7,4.8,0.0,False
+6,"Rashee Rice, Tony Pollard",James Cook III,5.2,5.2,4.7,3.3,0.0,False
+6,"Rashee Rice, Tony Pollard","James Cook III, Ladd McConkey",5.2,5.2,4.7,3.9,0.0,False
+6,"Rashee Rice, Tony Pollard","James Cook III, Parker Washington",5.2,5.2,4.7,4.5,0.0,False
+6,"Rashee Rice, Tony Pollard","James Cook III, Caleb Williams",9.2,5.2,4.7,4.1,9.4,False
+6,"Rashee Rice, Tony Pollard","James Cook III, Tyreek Hill",5.2,5.2,4.7,3.4,0.0,False
+6,"Rashee Rice, Tony Pollard","James Cook III, Ryan Flournoy",5.2,5.2,4.7,3.5,0.0,False
+6,"Rashee Rice, Tony Pollard","James Cook III, Jared Goff",9.6,5.2,4.2,3.6,0.0,False
+2,"Rashee Rice, Matthew Golden",Amon-Ra St. Brown,5.2,5.2,2.4,4.6,0.0,False
+2,"Rashee Rice, Matthew Golden","Amon-Ra St. Brown, Courtland Sutton",5.2,5.2,2.4,5.1,0.0,False
+2,"Rashee Rice, Matthew Golden","Amon-Ra St. Brown, Matthew Stafford",5.7,5.2,2.4,4.8,0.0,False
+2,"Rashee Rice, Matthew Golden","Amon-Ra St. Brown, Mark Andrews",5.2,5.2,2.4,4.9,0.0,False
+6,Nico Collins,Harold Fannin Jr.,5.1,5.1,3.6,5.0,0.0,False
+6,Nico Collins,"Harold Fannin Jr., Tyreek Hill",5.1,5.1,3.6,5.1,0.0,False
+2,"Breece Hall, Rashee Rice",Jonah Coleman,5.1,5.1,2.5,5.1,24.1,False
+4,"Rashee Rice, T.J. Hockenson",Sam LaPorta,4.7,4.7,5.3,4.1,0.0,False
+4,"Rashee Rice, T.J. Hockenson","Sam LaPorta, Hunter Henry",4.7,4.7,5.3,4.5,0.0,False
+4,"Rashee Rice, T.J. Hockenson","Sam LaPorta, Antonio Williams",4.7,4.7,5.3,4.6,0.0,False
+4,"Rashee Rice, T.J. Hockenson","Sam LaPorta, Xavier Hutchinson",4.7,4.7,5.3,4.3,0.0,False
+4,"Rashee Rice, T.J. Hockenson","Sam LaPorta, Elic Ayomanor",4.7,4.7,5.3,4.2,0.0,False

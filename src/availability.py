@@ -48,12 +48,23 @@ def features_for(d: pd.DataFrame, games: pd.DataFrame, inj: pd.DataFrame, season
                  player_ids) -> pd.DataFrame:
     """Availability features for each player's latest appearance before `target_week`."""
     sched = team_schedule(games)
+    # Last completed week: the latest regular-season week with final scores, or the frame's latest week.
+    g = games[(games["season"] == season) & (games["game_type"] == "REG")]
+    if "home_score" in g and g["home_score"].notna().any():
+        last = int(g.loc[g["home_score"].notna(), "week"].max())
+    else:
+        done = d.loc[d["season"] == season, "week"]
+        last = int(done.max()) if len(done) else 0
+    if target_week > last + 1:
+        # Review 5 (Nov 28, 2026): a target more than one week past the data counted unplayed games as missed.
+        raise ValueError(f"target week {target_week} is past the data (last completed week {last}); "
+                         f"refresh the data or target week {last + 1}")
     rows = d[(d["season"] == season) & (d["week"] < target_week) & d["player_id"].isin(list(player_ids))]
     rows = rows.sort_values("week").groupby("player_id").tail(1)
     out = []
     for r in rows.itertuples(index=False):
         ws = sched.get((int(r.season), r.team), [])
-        gap = sum(1 for w in ws if r.week < w < target_week)
+        gap = sum(1 for w in ws if r.week < w < target_week and w <= last)
         played_games = sum(1 for w in ws if w <= r.week)
         out.append(dict(player_id=r.player_id, season=int(r.season), week=int(r.week), t=int(target_week),
                         position=r.position, team=r.team, g=r.g, snap=r.snap, u3_snap=r.u3_snap, us_snap=r.us_snap,

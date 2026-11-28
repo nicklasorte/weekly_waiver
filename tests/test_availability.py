@@ -44,6 +44,8 @@ class FeaturesForTest(unittest.TestCase):
     def test_gap_counts_missed_team_games(self) -> None:
         d, games, inj = _setup()
         d = d[d["week"] < 4]  # as of week 3, he last played week 2 and missed week 3
+        # Review 5: features_for now needs to know week 3 is complete; final scores say so.
+        games = games.assign(home_score=[20.0, 20.0, 20.0, None])
         live = features_for(d, games, inj, 2030, 4, ["p"]).iloc[0]
         self.assertEqual(live["week"], 2)
         self.assertEqual(live["gap"], 1)
