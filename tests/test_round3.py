@@ -28,10 +28,12 @@ class NextTeamWeekTest(unittest.TestCase):
 
 class ConformalTest(unittest.TestCase):
     def test_widen_by_score_quantile(self) -> None:
-        # scores: max(q10 - y, y - q90) = [-1, 2, 0, 5]; 80th pct (higher) of 4 -> 5? use numpy 'higher'
+        # scores max(q10 - y, y - q90) = [-1, 2, 0, 5]. Split-conformal takes the
+        # ceil((n + 1) * level)-th smallest: ceil(5 * 0.75) = 4th -> 5.
         cal = pd.DataFrame({"q10": [0, 0, 0, 0.0], "q90": [10, 10, 10, 10.0], "y": [9, 12, 10, 15.0]})
-        q = conformal_widen(cal, level=0.75)
-        self.assertAlmostEqual(q, 2.0)
+        self.assertAlmostEqual(conformal_widen(cal, level=0.75), 5.0)
+        # with level 0.5: ceil(5 * 0.5) = 3rd smallest -> 2
+        self.assertAlmostEqual(conformal_widen(cal, level=0.5), 2.0)
 
 
 class TwoAheadTest(unittest.TestCase):
