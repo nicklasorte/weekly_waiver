@@ -68,6 +68,46 @@ def calibrated(a: pd.DataFrame, season: int) -> pd.Series:
     return pd.Series(m.predict_proba(X(te))[:, 1], index=te.index)
 
 
+def _lg(p):
+    p = np.clip(p, 1e-3, 1 - 1e-3)
+    return np.log(p / (1 - p))
+
+
+def fit_live(rows: pd.DataFrame) -> dict:
+    """Fit the Questionable recalibration on every Questionable row available (for live use)."""
+    from sklearn.linear_model import LogisticRegression
+    q = rows[(rows["report_status"] == "Questionable")].dropna(subset=["p_model"])
+    prior = float(q["played"].mean())
+    rate = {t: shrunk_team_rate(g["played"], prior) for t, g in q.groupby("team")}
+    X = np.column_stack([_lg(q["p_model"]), _lg(q["team"].map(rate).fillna(prior)), q["pr_Did"], q["pr_Limited"], q["pr_Full"]])
+    return dict(model=LogisticRegression(C=1.0, max_iter=1000).fit(X, q["played"]), rate=rate, prior=prior)
+
+
+def apply_questionable(f: pd.DataFrame, live: dict) -> pd.DataFrame:
+    """Replace p_play on Questionable rows with the recalibrated value; other rows are unchanged."""
+    f = f.copy()
+    m = (f["report_status"] == "Questionable") & f["p_play"].notna()
+    if m.any():
+        x = f[m]
+        X = np.column_stack([_lg(x["p_play"]), _lg(x["team"].map(live["rate"]).fillna(live["prior"])),
+                             x["pr_Did"], x["pr_Limited"], x["pr_Full"]])
+        f.loc[m, "p_play"] = live["model"].predict_proba(X)[:, 1]
+    return f
+
+
+def live_from_rows() -> dict | None:
+    files = sorted(OUT.glob("avail_rows_*.csv.gz"))
+    if not files:
+        return None
+    a = pd.concat([pd.read_csv(f) for f in files], ignore_index=True).drop_duplicates(["player_id", "season", "week", "t"])
+    from src.round3 import INJ
+    inj = pd.read_csv(INJ, usecols=["gsis_id", "season", "week", "team", "game_type"], low_memory=False)
+    inj = inj[inj["game_type"] == "REG"].drop_duplicates(["gsis_id", "season", "week"], keep="last")
+    a = a.merge(inj.rename(columns={"gsis_id": "player_id", "week": "t"})[["player_id", "season", "t", "team"]],
+                on=["player_id", "season", "t"], how="left")
+    return fit_live(a)
+
+
 def evaluate() -> dict:
     a = pd.concat([pd.read_csv(f) for f in sorted(OUT.glob("avail_rows_*.csv.gz"))], ignore_index=True)
     a = a.drop_duplicates(["player_id", "season", "week", "t"]).dropna(subset=["p_model"])

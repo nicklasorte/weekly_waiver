@@ -716,6 +716,41 @@ def keepers_v2(team: int = 7) -> dict:
                 note="Interim: 2027 VOR from the dynasty consensus; slot values at mid-round picks; errors from D1 model A, 2022-2025.")
 
 
+def keeper_option_values(roster: pd.DataFrame) -> pd.Series:
+    """2027 keeper option value per player (espn_player_id): E[max(0, VOR + error - slot value)], 0 if ineligible.
+    Interim: dynasty-consensus VOR, league pick-value curve at a mid-round pick, D1 errors by position."""
+    dr = pd.read_csv(LEAGUE / "drafts.csv", dtype={"espn_player_id": str})
+    d26 = dr[dr["season"] == 2026].set_index("espn_player_id")
+    ib = interim_2027()
+    d = frame()
+    for s in (2023, 2024, 2025):
+        m = d["season"] == s
+        d.loc[m, "A"] = project(d, s, "A")[m]
+    picks = league_picks()
+    rows = []
+    for s in (2023, 2024, 2025):
+        b = board(d, s)
+        b["espn_id"] = d.loc[b.index, "espn_id"]
+        x = picks[(picks["season"] == s) & (picks["keeper"] == 0) & picks["pos"].isin(POOL)].merge(
+            b[["espn_id", "vor"]], left_on="espn_player_id", right_on="espn_id", how="inner")
+        rows.append(x[["pick", "vor"]])
+    curve = pick_value_curve(pd.concat(rows))
+    d1r = pd.read_csv(OUT / "d1_rows.csv.gz")
+    resid = {p: (g["y"] - g["A"]).to_numpy() for p, g in d1r.groupby("pos")}
+    out = {}
+    for pid in roster["espn_player_id"].astype(str):
+        x = ib[ib["espn_id"] == pid]
+        kept = pid in d26.index and d26.loc[pid, "keeper"] == 1
+        if kept or x.empty:
+            out[pid] = 0.0
+            continue
+        rnd = int(d26.loc[pid, "round"]) if pid in d26.index else 15
+        sv = curve((rnd - 1) * N_TEAMS + 6.5)
+        v = float(x["vor"].iloc[0]) + resid.get(x["pos"].iloc[0], np.concatenate(list(resid.values())))
+        out[pid] = float(np.maximum(0, v - sv).mean())
+    return pd.Series(out)
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else "d1"

@@ -20,13 +20,23 @@ from src.draft import lineup_points
 SKILL = ("QB", "RB", "WR", "TE")
 
 
+def keeper_change(mine: pd.Series, give: list, incoming: pd.Series) -> float:
+    """Change in my best 2027 keeper's option value (one keeper is free, so the best one is what counts)."""
+    before = float(mine.max()) if len(mine) else 0.0
+    after = pd.concat([mine.drop(give), incoming])
+    return float((after.max() if len(after) else 0.0) - before)
+
+
 def _lp(r: pd.DataFrame) -> float:
     return lineup_points(r, "proj")
 
 
 def search(r: pd.DataFrame, me: int, weeks: int = 4, max_size: int = 2, rb_cap: int = 5) -> pd.DataFrame:
     r = r[r["pos"].isin(SKILL)].copy()
+    if "keeper" not in r:
+        r["keeper"] = 0.0
     mine = r[r["team"] == me]
+    mk = mine.set_index("player")["keeper"]
     base_me = _lp(mine)
     out = []
     for other, theirs in r[r["team"] != me].groupby("team"):
@@ -44,10 +54,13 @@ def search(r: pd.DataFrame, me: int, weeks: int = 4, max_size: int = 2, rb_cap: 
                         moved = pd.concat([mine.loc[list(give)], theirs.loc[list(get)]])
                         noise = float(np.sqrt((moved["spread"] ** 2).sum()) * np.sqrt(weeks))
                         if g_me > noise and g_th >= 0:
+                            kc = keeper_change(mk, list(mine.loc[list(give), "player"]),
+                                               theirs.loc[list(get)].set_index("player")["keeper"])
                             out.append(dict(team=other, give=", ".join(mine.loc[list(give), "player"]),
                                             get=", ".join(theirs.loc[list(get), "player"]),
-                                            my_gain=round(g_me, 1), their_gain=round(g_th, 1), noise=round(noise, 1)))
-    cols = ["team", "give", "get", "my_gain", "their_gain", "noise"]
+                                            my_gain=round(g_me, 1), their_gain=round(g_th, 1), noise=round(noise, 1),
+                                            keeper_change=round(kc, 1)))
+    cols = ["team", "give", "get", "my_gain", "their_gain", "noise", "keeper_change"]
     return pd.DataFrame(out, columns=cols).sort_values(["my_gain", "their_gain"], ascending=False).reset_index(drop=True)
 
 
