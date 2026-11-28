@@ -71,3 +71,13 @@ Each step's output feeds the next. Steps D1 and D4 run in parallel, since neithe
 - No D1 model may train on a season it's tested on.
 - Every number in the results section is written by a script from result files.
 - Not testable: keeper surplus outcomes, and how the 2027 rankings will differ from 2026.
+
+## Added step (registered Nov 28, 2026, after D6 ran and before any D7 code)
+
+### D7: lineup-aware assistant
+
+- **Why:** in the D6 replays, the VOR assistant took a second QB in Rounds 6–9 in every season (`outputs/draft/d6_picks.csv`). Plain VOR credits a backup QB with the same value as a starter. The D3 keeper values inherit that, because each round's slot value is the VOR of the assistant's pick in that round.
+- **Method:** score each candidate by how much he raises the projected points of Nick's best possible lineup (QB, 2 RB, 3 WR, TE, FLEX, built from season projections), minus the expected gain from the best same-position player still available at Nick's next pick. Everything else matches D5: the same simulator, pool, and replay.
+- **New replay metric, used for D5, D7, and Nick:** realized lineup points. That's the best season-total lineup built from the 13 skill picks of Rounds 1–13 (keepers included at their slot), using actual Weeks 1–17 totals. It ignores weekly lineup changes and waiver pickups.
+- **Rule:** D7 replaces D5 if it beats D5 on realized lineup points in at least 2 of 3 drafts (2023–2025) and in total. Whichever assistant wins is also compared with Nick's actual picks, and the result is reported either way.
+- **D3 follows D7:** if D7 wins, the slot values (and so the keeper surpluses) are recomputed from D7's picks, in lineup-gain units.

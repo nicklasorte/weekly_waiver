@@ -37,3 +37,17 @@ class TestDraft(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLineup(unittest.TestCase):
+    def test_lineup_points(self):
+        from src.draft import lineup_points
+        r = pd.DataFrame(dict(pos=["QB", "QB", "RB", "RB", "RB", "WR", "WR", "WR", "WR", "TE"],
+                              pts=[300, 250, 200, 150, 120, 180, 170, 160, 140, 100]))
+        # QB 300, RB 200+150, WR 180+170+160, TE 100, FLEX best of RB 120 / WR 140 = 140
+        self.assertEqual(lineup_points(r), 300 + 350 + 510 + 100 + 140)
+
+    def test_lineup_points_missing_slots(self):
+        from src.draft import lineup_points
+        r = pd.DataFrame(dict(pos=["RB"], pts=[200]))
+        self.assertEqual(lineup_points(r), 200)
