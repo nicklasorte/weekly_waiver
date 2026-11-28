@@ -294,3 +294,17 @@ class SearchUsesTopThreeKeepers(unittest.TestCase):
         row = search(r, me=1, weeks=1, max_size=1).query("give == 'w3' and get == 'u1'").iloc[0]
         # hand check: best three before 10+5+3 = 18; give w3 (u1 brings 0): 5+3+1 = 9 -> -9 (best one only: -5)
         self.assertAlmostEqual(row["keeper_change"], -9.0)
+
+
+class WeeklyEspn(unittest.TestCase):
+    def test_per_week_espn_columns(self):
+        r = two_teams()
+        r["proj_espn_w14"], r["proj_espn_w15"] = r["proj"], r["proj"]
+        r.loc[r["player"] == "u1", "proj_espn_w14"] = 4.0
+        # hand check, ESPN view: Week 14 u1 at 4 -> 96 against 101 (-5); Week 15 as ours (+3) -> -2: not listed
+        t = search(r, me=1, weeks=[14, 15], max_size=1)
+        self.assertFalse(((t["give"] == "w3") & (t["get"] == "u1")).any())
+        r.loc[r["player"] == "u1", "proj_espn_w14"] = 12.0
+        # hand check: both weeks +3 on ESPN's view -> my_gain_espn +6.0
+        row = search(r, me=1, weeks=[14, 15], max_size=1).query("give == 'w3' and get == 'u1'").iloc[0]
+        self.assertAlmostEqual(row["my_gain_espn"], 6.0)
