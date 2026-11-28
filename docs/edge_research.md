@@ -98,3 +98,35 @@ Not testable with free data: per-route stats (yards per route run, targets per r
 - **Marginal value:** his points in the weeks he started, minus the best benched player at the same position that week.
 - **Rule:** a matchup "flips" if the winner's marginal value from such adds is larger than his winning margin. That's the case in which the loser blocking those adds would have changed the result. Blocking stays on the checklist only if at least 1 of the 9 matchups flips (1 in 10 rounds to 1). Otherwise, item 4 is dropped.
 - **Caveat:** blocking requires the loser to have had priority and a roster spot; this test assumes both, so it overstates blocking's value.
+
+---
+
+## Added tests (registered Nov 28, 2026, before any pull or run)
+
+### T1: do touchdowns follow opportunity?
+
+- **Question:** does a player's *expected* touchdown rate (from X1's play models, which value each target and carry by field position, down, distance, and air yards) predict his next game's touchdowns better than his *actual* touchdown rate so far?
+- **Rows:** lab rows for RB, WR, and TE with 3 or more games so far.
+- **Predictors:**
+  - **Actual:** season-to-date touchdowns per game.
+  - **Expected:** season-to-date expected touchdowns per game.
+  - **Blend:** a regression of next-game TDs on both, fit on earlier seasons.
+- **Metric:** rank correlation with next-game touchdowns, per season and position.
+- **Rule:** "touchdowns follow opportunity" holds if Expected's rank correlation is higher than Actual's in at least 3 of 4 test seasons (2023–2026) and in at least 7 of 9 replication seasons (2014–2022). Also reported: the Blend's weight on actual TDs. A weight near zero means past TDs add nothing beyond opportunity.
+- **Practical test:** whether the TD-over-expected feature `us_tdoe` lowers MAE in X1 (already registered).
+
+### S1/S2: every reachable projection source as an input
+
+- **Sources:**
+  - **ESPN:** weekly projections in league scoring, all players.
+  - **RotoWire:** weekly projections (via Sleeper's public API), converted to league scoring by adding 0.5 per projected reception for TEs.
+  - **FantasyPros:** weekly consensus ranks, converted to points as in X3.
+  - **nflverse `ffopportunity`:** expected fantasy points, season to date.
+  - **Our model:** `hgb_all_vegas_rbv`.
+  - **NFL.com:** projections from the `faircourt/NFL-Data` archive, if it covers 2023–2026.
+- **Seasons:** 2023 through 2026 Week 11. Pulled through a signed-in browser (ESPN) and public endpoints.
+- **Rows:** QB, RB, WR, and TE player-weeks where the player played and at least ESPN and RotoWire have a projection.
+- **S1 (average):** the equal-weight average of all available sources beats (a) the best single source and (b) the E1 two-way average (ours plus ESPN), each in at least 3 of 4 seasons with the player-bootstrap interval below zero.
+- **S2 (stacked):** a per-position gradient-boosting model, walk-forward, taking every source's projection plus the lab's usage and Vegas features, beats the S1 average by the same rule. For 2023, the first season, it trains on 2023 weeks before the week predicted. That's the only setup possible, since no source data exists before 2023, and it's labeled as such.
+- **Adoption:** S2 becomes the live projection if it passes. If only S1 passes, the live tools show the all-source average. If neither passes, ESPN keeps ordering lineups and the ESPN-plus-ours average stays as the point estimate.
+- **Caveat:** ESPN's and RotoWire's past projections are whatever those sites stored. If they were updated after kickoff, they'd look better than they were in real time. This can't be checked from the data; the result will say so.
