@@ -19,6 +19,9 @@ src/report.py      write the weekly markdown report
 src/ledger.py      grade past recommendations after the fact
 src/log_claim.py   log a comparison arm's picks in one command
 src/points_lab.py  lab for testing points-prediction ideas walk-forward (ideas in src/lab_ideas.py)
+src/streamers.py   K and D/ST streaming projections (Vegas / scoring average)
+src/availability.py chance each player plays (injury + practice reports)
+src/edge.py        weekly edge checklist, filled with this week's facts
 src/playoffs.py    rank adds by fantasy-playoff lineup gain; insurance board; backtest
 scripts/espn_export.js  export league history to CSV from a signed-in browser
 

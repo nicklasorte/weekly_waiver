@@ -211,6 +211,8 @@ def rank(season: int, week: int, available_path=None) -> pd.DataFrame:
         pd.DataFrame({"pos": "K", "name": ks["player_display_name"], "team": ks["team"]}),
     ], ignore_index=True)
     cand = cand[cand["team"].isin(teams)].reset_index(drop=True)
+    gday = {**dict(zip(g["home_team"], g["gameday"])), **dict(zip(g["away_team"], g["gameday"]))}
+    cand["gameday"] = cand["team"].map(gday)
     out = []
     for pos in ("DST", "K"):
         c = cand[cand["pos"] == pos].copy()
@@ -233,7 +235,7 @@ def rank(season: int, week: int, available_path=None) -> pd.DataFrame:
     t = t.rename(columns={"f_vegas": "implied_total_used", "f_scoring": "ppg_used"})
     for c in ("projection", "implied_total_used", "ppg_used"):
         t[c] = pd.to_numeric(t[c], errors="coerce")
-    cols = ["pos", "name", "team", "opp", "projection", "method", "implied_total_used", "ppg_used"] + (["available"] if available_path else [])
+    cols = ["pos", "name", "team", "opp", "gameday", "projection", "method", "implied_total_used", "ppg_used"] + (["available"] if available_path else [])
     return t.sort_values(["pos", "projection"], ascending=[True, False])[cols].round(2).reset_index(drop=True)
 
 

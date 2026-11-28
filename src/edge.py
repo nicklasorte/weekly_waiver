@@ -1,0 +1,146 @@
+"""Weekly edge checklist: the six places this league's evidence says an edge comes from,
+filled in with this week's facts. The playoff prompt puts it at the top of every report.
+
+    python -m src.edge --season 2026 --week 11 --target-week 12
+
+Reads the outputs the other tools write (run them first):
+    outputs/playoffs/<season>/roster_ranges_wk<week>.csv   python -m src.points_lab ranges
+    outputs/playoffs/<season>/streamers_wk<target>.csv     python -m src.streamers rank
+    outputs/playoffs/<season>/wk<week>_insurance.csv        make playoffs (optional)
+Writes outputs/playoffs/<season>/edge_wk<target>.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+TRADE_DEADLINE = date(2027, 1, 6)  # league deadline (corrected Nov 25, 2026)
+P_FLAG = 0.85
+
+
+def _f(v) -> str:
+    return f"{v:.1f}"
+
+
+def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insurance: pd.DataFrame | None,
+              my_dst: str | None, my_k: str | None, week: int, today: date | None = None,
+              trade_deadline: date = TRADE_DEADLINE) -> str:
+    today = today or date.today()
+    L = [f"## Edge checklist, Week {week}", ""]
+
+    # 1. Lineup discipline
+    L += ["**1. Lineup discipline.** Managers here start about 0.55 points a week below ESPN's own top "
+          "projections; the best possible lineup averages about 10 more. Set the lineup by projection after "
+          "Saturday-night news, and start no one likely to score 0."]
+    if ranges is not None and "p_play" in ranges:
+        risky = ranges[ranges["p_play"].notna() & (ranges["p_play"] < P_FLAG)].sort_values("p_play")
+        if len(risky):
+            L += ["- Might sit: " + "; ".join(
+                f"{r.name} ({r.p_play:.2f} to play" + (", didn't practice" if "Did Not" in str(r.practice_status) else "") + ")"
+                for r in risky.itertuples())]
+        else:
+            L += [f"- Everyone on the roster is {P_FLAG:.2f} or better to play."]
+    L += [""]
+
+    # 2. Stream D/ST
+    L += ["**2. Stream D/ST by matchup.** A defense's own season average predicts nothing; the opponent's "
+          "projected points do (docs/streamers.md)."]
+    if streamers is not None:
+        d = streamers[streamers["pos"] == "DST"].sort_values("projection", ascending=False)
+        mine = d[d["name"] == my_dst]
+        avail = d[d.get("available", pd.Series(False, index=d.index)).fillna(False).astype(bool)]
+        if "gameday" in d:
+            avail = avail[pd.to_datetime(avail["gameday"]).dt.date >= today]
+        locked = len(mine) and "gameday" in d and pd.to_datetime(mine.iloc[0]["gameday"]).date() < today
+        if locked:
+            L += [f"- {my_dst} already played this week (locked). Plan next week's D/ST instead."]
+        elif len(mine) and len(avail):
+            m, b = mine.iloc[0], avail.iloc[0]
+            gap = b["projection"] - m["projection"]
+            L += [f"- Mine: {my_dst} {_f(m['projection'])} vs {m['opp']}. Best available: {b['name']} "
+                  f"{_f(b['projection'])} vs {b['opp']} ({gap:+.1f}). Method: {b['method']}."]
+            L += ["- Worth a move." if gap >= 2 else "- Gap under 2 points: hold unless a bye or injury forces it."]
+        k = streamers[streamers["pos"] == "K"].sort_values("projection", ascending=False)
+        km = k[k["name"] == my_k]
+        ka = k[k.get("available", pd.Series(False, index=k.index)).fillna(False).astype(bool)]
+        if len(km) and len(ka):
+            L += [f"- Kicker: {my_k} {_f(km.iloc[0]['projection'])}, best available {ka.iloc[0]['name']} "
+                  f"{_f(ka.iloc[0]['projection'])}. Kicker signal is weak: never spend waiver priority on one."]
+    L += [""]
+
+    # 3. Act before Friday
+    L += ["**3. Act before Friday.** Wednesday practice reports show who's at risk two days before game "
+          "statuses post. When a starting RB doesn't practice, his backup is the add (validated, round-3 E6)."]
+    if ranges is not None and "practice_status" in ranges:
+        dnp = ranges[ranges["practice_status"].astype(str).str.contains("Did Not", na=False)]
+        if len(dnp):
+            L += ["- Didn't practice: " + ", ".join(dnp["name"]) + ". Line up a fallback now."]
+    if insurance is not None and len(insurance) and "risk_weighted_loss" in insurance:
+        top = insurance.sort_values("risk_weighted_loss", ascending=False).iloc[0]
+        L += [f"- Biggest insurance risk: {top['starter']} (risk-weighted loss {top['risk_weighted_loss']:.1f})."]
+    L += [""]
+
+    # 4. Deny your opponent
+    L += ["**4. Deny your opponent.** In two-week playoff matchups, claim what your opponent lacks (a D/ST, "
+          "a QB for a bye, an RB). Your waiver priority is worth more as a block than as an add. Not tested on "
+          "league data; standard playoff strategy.",
+          "- Once the bracket is set, list your opponent's empty or bye-week slots and the best free agent for each.", ""]
+
+    # 5. Play the favorite
+    L += ["**5. Play the favorite's game.** You're the stronger team, so take fewer surprises: same-team QB "
+          "and receiver errors correlate about 0.24, which widens your range."]
+    if ranges is not None:
+        qbs = ranges[ranges["position"] == "QB"]
+        pc = ranges[ranges["position"].isin(["WR", "TE"])]
+        stacks = sorted(set(qbs["team"].dropna()) & set(pc["team"].dropna()))
+        if stacks:
+            L += ["- Same-team QB and pass catcher on the roster: " + ", ".join(stacks) +
+                  ". Fine if both are your best options; don't add a stack you don't need."]
+        else:
+            L += ["- No same-team QB and pass-catcher stacks on the roster."]
+    L += [""]
+
+    # 6. Trade window
+    days = (trade_deadline - today).days
+    L += [f"**6. Trade window.** {days} days until the {trade_deadline:%b %-d} deadline. Eliminated teams have "
+          "nothing to play for: offer surplus (spare RBs, extra TEs) for Weeks 14–17 scoring." if days >= 0
+          else "**6. Trade window.** Closed."]
+    L += ["", "_Generated by `python -m src.edge`. Where not to spend effort: skill-player pickups for your own lineup "
+          "(no gain found), kickers, defense-versus-position, late-week waiver chasing._"]
+    return "\n".join(L) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--season", type=int, required=True)
+    ap.add_argument("--week", type=int, required=True, help="last completed week")
+    ap.add_argument("--target-week", type=int, help="week being planned (default week + 1)")
+    ap.add_argument("--roster", default=str(ROOT / "data" / "roster.yaml"))
+    a = ap.parse_args(argv)
+    tw = a.target_week or a.week + 1
+    d = ROOT / "outputs" / "playoffs" / str(a.season)
+    read = lambda p: pd.read_csv(p) if p.exists() else None
+    ranges = read(d / f"roster_ranges_wk{a.week:02d}.csv")
+    streamers = read(d / f"streamers_wk{tw:02d}.csv")
+    insurance = read(d / f"wk{a.week:02d}_insurance.csv")
+    import yaml
+    roster = yaml.safe_load(Path(a.roster).read_text()).get("players", []) if Path(a.roster).exists() else []
+    my_dst = next((p["name"] for p in roster if str(p.get("position", "")).upper() in ("DST", "D/ST", "D-ST")), None)
+    my_k = next((p["name"] for p in roster if str(p.get("position", "")).upper() == "K"), None)
+    md = checklist(ranges, streamers, insurance, my_dst, my_k, tw)
+    missing = [n for n, x in (("roster ranges", ranges), ("streamers", streamers)) if x is None]
+    if missing:
+        md += f"\n_Missing inputs: {', '.join(missing)}. Run those tools first for a full checklist._\n"
+    (d / f"edge_wk{tw:02d}.md").write_text(md)
+    print(md)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -54,6 +54,13 @@ class ChecklistTest(unittest.TestCase):
     def test_trade_deadline_countdown(self) -> None:
         self.assertIn("40 days", self.md)
 
+    def test_locked_when_my_dst_already_played(self) -> None:
+        st = _streamers().assign(gameday=["2026-11-29", "2026-11-29", "2026-11-26", "2026-11-29", "2026-11-26"])
+        md = checklist(_ranges(), st, None, my_dst="Lions D/ST", my_k="Jake Bates", week=12,
+                       today=date(2026, 11, 27), trade_deadline=date(2027, 1, 6))
+        self.assertIn("already played", md)
+        self.assertNotIn("Worth a move", md)
+
     def test_all_six_edges_present(self) -> None:
         for h in ("Lineup discipline", "Stream D/ST", "Act before Friday", "Deny your opponent",
                   "Play the favorite", "Trade window"):
