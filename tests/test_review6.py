@@ -340,3 +340,93 @@ class ExternalPaths(unittest.TestCase):
         req = (ROOT / "requirements.txt").read_text()
         # hand check: src/draft.py and src/xfp.py call read_parquet, which needs pyarrow
         self.assertIn("pyarrow==", req)
+
+
+# ---------------------------------------------------------------- RT-26: the rest of the missed mutants
+
+def cap_teams():
+    # me: QB 20, RB a 10 b 9, WR x1-x3 10, TE t 2 and t2 8
+    # them: QB 20, RB c 15 d 14 e 13 f 12 (four RBs), WR y1-y3 10 and y4 9, TE u 3
+    a = dict(team=1, player=["qa", "a", "b", "x1", "x2", "x3", "t", "t2"],
+             pos=["QB", "RB", "RB", "WR", "WR", "WR", "TE", "TE"], proj=[20, 10, 9, 10, 10, 10, 2, 8])
+    b = dict(team=2, player=["qb", "c", "d", "e", "f", "y1", "y2", "y3", "y4", "u"],
+             pos=["QB", "RB", "RB", "RB", "RB", "WR", "WR", "WR", "WR", "TE"], proj=[20, 15, 14, 13, 12, 10, 10, 10, 9, 3])
+    r = pd.concat([pd.DataFrame(a), pd.DataFrame(b)], ignore_index=True)
+    r["spread"] = 0.1
+    return r
+# Hand values: my base = 20 + RB 10+9 + WR 30 + TE 8 + FLEX t 2 = 79. Their base = 20 + 29 + 30 + TE 3 + FLEX e 13 = 95.
+#   t2 -> e: me 20 + RB 13+10 + 30 + TE 2 + FLEX b 9 = 84 (+5); them 20 + 29 + 30 + TE 8 + FLEX f 12 = 99 (+4).
+#   t2 -> y4: me 20 + 19 + 30 + TE 2 + FLEX y4 9 = 80 (+1); them 20 + 29 + 30 + TE 8 + FLEX e 13 = 100 (+5).
+
+
+class RbCap(unittest.TestCase):
+    def test_exactly_at_the_cap_is_allowed(self):
+        # t2 -> e leaves me with 3 RBs: allowed at rb_cap 3 (+5 for me, +4 for them)
+        t = search(cap_teams(), me=1, weeks=1, max_size=1, rb_cap=3)
+        self.assertTrue(((t["give"] == "t2") & (t["get"] == "e")).any())
+
+    def test_partner_over_the_cap_is_excluded(self):
+        # t2 -> y4 leaves them with four RBs: over rb_cap 3, so not listed despite +1 / +5
+        t = search(cap_teams(), me=1, weeks=1, max_size=1, rb_cap=3)
+        self.assertFalse(((t["give"] == "t2") & (t["get"] == "y4")).any())
+        self.assertTrue(((search(cap_teams(), me=1, weeks=1, max_size=1, rb_cap=5)["get"] == "y4")).any())
+
+
+class SortedByWorstCase(unittest.TestCase):
+    def test_sorted_by_min_gain(self):
+        r = cap_teams()
+        # a case that cuts e to 9.5 lowers t2 -> e's worst case to +1.5 (RB 10+9.5... FLEX b 9 -> 20+19.5+30+2+9 = 80.5)
+        # while t2 -> y4 stays +1; their side of t2 -> e in that case: FLEX f 12 still -> +4. Sorted by worst case
+        # the order must be non-increasing in min_gain.
+        t = search(r, me=1, weeks=1, max_size=1, scenarios=[{}, {"e": 9.5}])
+        self.assertTrue(t["min_gain"].is_monotonic_decreasing)
+        # Corrected after a wrong first expectation (other trades outrank t2 -> e): compare two rows whose
+        # orders differ by sort key. t2 -> f: +4 in both cases (RB 12+10, FLEX b 9 = 83). t2 -> e: +5 as
+        # given, +1.5 in the case. By worst case f ranks above e; by as-given gain e would rank above f.
+        idx = {g: i for i, g in enumerate(t.loc[t["give"] == "t2", "get"]) if g in ("e", "f")}
+        self.assertLess(idx["f"], idx["e"])
+
+
+class KeeperFlagAnyPlayer(unittest.TestCase):
+    def test_two_player_give_with_one_flagged(self):
+        r = cap_teams()
+        r["keep"] = r["player"] == "t"
+        t = search(r, me=1, weeks=1, max_size=2)
+        rows = t[t["give"].str.split(", ").apply(lambda g: "t" in g and len(g) == 2)]
+        # hand check: any trade giving t with another player gives away a flagged keeper
+        self.assertTrue(len(rows) > 0, "fixture has no 2-player give including t")
+        self.assertTrue(rows["gives_keeper"].all())
+
+
+class CliKeepsAsGiven(unittest.TestCase):
+    def test_as_given_case_still_applies(self):
+        r = two_teams(me=7)
+        r.loc[r["player"] == "t1", "proj"] = 6.0
+        # hand check, as given (t1 6): base 20+29+39+6+11 = 105, after w3 -> u1: 20+29+38+12+FLEX t1 6 = 105 -> 0,
+        # fails the noise bar. Case t1=2: +3, passes. A trade must pass as given too -> not listed.
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "r.csv"
+            r.to_csv(p, index=False)
+            out = subprocess.run([sys.executable, "-m", "src.trades", "--rosters", str(p), "--me", "7", "--weeks", "1",
+                                  "--case", "t1=2"], cwd=str(ROOT), capture_output=True, text=True).stdout
+        # Corrected after the first version also matched the 1-for-2 row "w3 for u1, s3": match give and get exactly.
+        rows = [l.split() for l in out.splitlines()[1:]]
+        self.assertFalse(any(x[1] == "w3" and x[2] == "u1" for x in rows if len(x) > 2), out)
+
+
+class RegularSeasonOnly(unittest.TestCase):
+    def test_non_reg_games_ignored(self):
+        from src.availability import last_completed_week
+        games = pd.DataFrame(dict(season=2026, week=[12, 12, 12], game_type=["REG", "REG", "PRE"],
+                                  home_score=[20.0, 21.0, None]))
+        d = pd.DataFrame(dict(season=2026, week=[12]))
+        # hand check: both REG Week 12 games are final; the unscored PRE row doesn't count -> 12
+        self.assertEqual(last_completed_week(d, games, 2026), 12)
+
+
+class EdgeWording(unittest.TestCase):
+    def test_item_one_says_espn_order(self):
+        from src.edge import checklist
+        md = checklist(None, None, None, None, None, 14)
+        # hand check: the lineup item tells you to start the ESPN-ordered lineup (round-3 E7)
+        self.assertIn("ESPN-ordered lineup", md)
