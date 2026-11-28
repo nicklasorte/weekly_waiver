@@ -1,9 +1,9 @@
-starter,position,weighted_loss,best_add,recovered,recovered_share,drop
-Kenneth Walker III,RB,29.41,,0.0,0.0,
-Ja'Marr Chase,WR,19.01,,0.0,0.0,
-Matthew Golden,WR,13.49,,0.0,0.0,
-Brock Purdy,QB,12.24,,0.0,0.0,
-Nico Collins,WR,9.57,,0.0,0.0,
-Tony Pollard,RB,8.67,,0.0,0.0,
-T.J. Hockenson,TE,7.04,Dalton Schultz,0.41,0.06,T.J. Hockenson
-Breece Hall,RB,1.66,,0.0,0.0,
+starter,position,weighted_loss,best_add,recovered,recovered_share,drop,report_status,p_play_next,risk_weighted_loss
+Kenneth Walker III,RB,29.41,,0.0,0.0,,Out,0.0,29.41
+Brock Purdy,QB,12.24,,0.0,0.0,,,0.19,9.91
+Tony Pollard,RB,8.67,,0.0,0.0,,,0.9,0.87
+T.J. Hockenson,TE,7.04,Dalton Schultz,0.41,0.06,T.J. Hockenson,,0.89,0.77
+Nico Collins,WR,9.57,,0.0,0.0,,,0.96,0.38
+Matthew Golden,WR,13.49,,0.0,0.0,,,0.98,0.27
+Ja'Marr Chase,WR,19.01,,0.0,0.0,,,0.99,0.19
+Breece Hall,RB,1.66,,0.0,0.0,,,0.95,0.08

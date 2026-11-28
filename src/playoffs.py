@@ -434,6 +434,30 @@ def insurance_board(
     return pd.DataFrame(rows).sort_values("weighted_loss", ascending=False).reset_index(drop=True)
 
 
+def add_play_probability(ins: pd.DataFrame, season: int, target_week: int) -> pd.DataFrame:
+    """Each starter's chance to play next week (src/availability.py) and a risk-weighted loss.
+
+    `risk_weighted_loss` = (1 - P(plays next week)) x weighted_loss. Next week's
+    chance is a proxy for playoff availability -- the injury report for the
+    playoff weeks doesn't exist yet -- so read it as "who to insure first".
+    """
+    from src.availability import play_probability
+    from src.points_lab import build_frame
+    if ins.empty:
+        return ins
+    d = build_frame()
+    names = d[d["season"] == season][["player_id", "player_display_name"]].drop_duplicates("player_id")
+    names["key"] = name_key(names["player_display_name"]).to_numpy()
+    ins = ins.copy()
+    ins["key"] = name_key(ins["starter"]).to_numpy()
+    ins = ins.merge(names[["key", "player_id"]].drop_duplicates("key"), on="key", how="left")
+    pp = play_probability(season, target_week, ins["player_id"].dropna(), d)
+    ins = ins.merge(pp[["player_id", "p_play", "report_status"]], on="player_id", how="left")
+    ins["p_play_next"] = ins.pop("p_play").round(2)
+    ins["risk_weighted_loss"] = ((1 - ins["p_play_next"]) * ins["weighted_loss"]).round(2)
+    return ins.drop(columns=["key", "player_id"]).sort_values("risk_weighted_loss", ascending=False).reset_index(drop=True)
+
+
 # --------------------------------------------------------------------------
 # cli
 # --------------------------------------------------------------------------
@@ -495,6 +519,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.insurance:
         ins = insurance_board(table, lineup, games, args.season, args.weeks,
                               table.attrs["weights"], table.attrs["cand"])
+        ins = add_play_probability(ins, args.season, args.week + 1)
         ins.to_csv(d / f"wk{args.week:02d}_insurance.csv", index=False)
         print("\ninsurance board")
         with pd.option_context("display.width", 160):

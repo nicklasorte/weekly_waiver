@@ -208,3 +208,9 @@ The leaderboard order of the 23 ideas nearly matches across periods (rank correl
 2. **Show the average of our model and ESPN** next to ESPN's number in the waiver report (E1), but keep ESPN's projection for lineup order (E7).
 3. **Add the RB vacated-share feature** to the default projection (E6).
 4. **Retest E3** after the 2026 season, when it gets four more clusters.
+
+### Built after round 3 (Nov 27, 2026)
+
+- **`src/availability.py`:** the E2 classifier for live use. `play_probability()` builds features exactly as in training (pinned by `tests/test_availability.py`); `refresh-injuries` pulls this week's nflverse reports.
+- **Roster ranges** (`python -m src.points_lab ranges`) now include `p_play`, injury and practice status, and `exp_next`.
+- **Playoff insurance board** (`make playoffs`) now includes `p_play_next` and `risk_weighted_loss`, sorted by risk.

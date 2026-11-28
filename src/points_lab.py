@@ -376,7 +376,7 @@ def quantile_eval(d: pd.DataFrame | None = None) -> pd.DataFrame:
     return t
 
 
-def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8) -> pd.DataFrame:
+def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, target_week: int | None = None) -> pd.DataFrame:
     """Next-game and approximate two-game 10/50/90 for each rostered skill player.
 
     Uses the method rule Q1 selected (Nov 27, 2026): the hgb_all_vegas median
@@ -393,7 +393,7 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8) 
     # A player who sat out `week` (bye, injury) uses his latest game before it.
     now = d[(d["season"] == season) & (d["week"] <= week)].assign(q50=p).dropna(subset=["q50"])
     now = now.sort_values("week").groupby("player_id").tail(1)
-    now = now[["player_display_name", "position", "team", "week", "q50"]].rename(columns={"week": "as_of_week"}).copy()
+    now = now[["player_id", "player_display_name", "position", "team", "week", "q50"]].rename(columns={"week": "as_of_week"}).copy()
     now["q10"] = now["q50"] + now["position"].map(lo_q)
     now["q90"] = now["q50"] + now["position"].map(hi_q)
     now["key"] = name_key(now["player_display_name"]).to_numpy()
@@ -410,8 +410,17 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8) 
     t = r.merge(now.drop(columns="position"), on="key", how="left")
     t = t.assign(two_game_q10=2 * t["q50"] + t["position"].map(lo2), two_game_q50=2 * t["q50"],
                  two_game_q90=2 * t["q50"] + t["position"].map(hi2))
-    cols = ["name", "position", "team", "as_of_week", "q10", "q50", "q90", "two_game_q10", "two_game_q50", "two_game_q90"]
-    return t[cols].sort_values(["position", "q50"], ascending=[True, False]).round(1)
+    # Chance he plays next week (round-3 E2, src/availability.py), and expected points.
+    from src.availability import play_probability
+    tw = target_week or week + 1
+    pp = play_probability(season, tw, t["player_id"].dropna(), d)
+    t = t.merge(pp[["player_id", "p_play", "report_status", "practice_status"]], on="player_id", how="left")
+    t["target_week"] = tw
+    t["exp_next"] = t["p_play"] * t["q50"]
+    cols = ["name", "position", "team", "as_of_week", "target_week", "p_play", "report_status", "practice_status",
+            "exp_next", "q10", "q50", "q90", "two_game_q10", "two_game_q50", "two_game_q90"]
+    t = t[cols].sort_values(["position", "q50"], ascending=[True, False])
+    return t.round({c: 1 for c in cols if c not in ("p_play",)}).round({"p_play": 2})
 
 
 def report() -> str:
@@ -441,6 +450,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("quantiles")
     rg = sub.add_parser("ranges"); rg.add_argument("--season", type=int, required=True); rg.add_argument("--week", type=int, required=True)
     rg.add_argument("--roster", default=str(ROOT / "data" / "roster.yaml"))
+    rg.add_argument("--target-week", type=int, help="week to estimate chance to play (default: week + 1)")
     a = ap.parse_args(argv)
     pd.set_option("display.width", 160)
     if a.cmd == "list":
@@ -463,7 +473,7 @@ def main(argv: list[str] | None = None) -> int:
         t = quantile_eval(); t.to_csv(OUT / "quantile_eval.csv", index=False)
         print(t.round(3).to_string(index=False)); print("Q1:", t.attrs["decision"])
     elif a.cmd == "ranges":
-        t = ranges(a.season, a.week, a.roster)
+        t = ranges(a.season, a.week, a.roster, target_week=a.target_week)
         dst = ROOT / "outputs" / "playoffs" / str(a.season); dst.mkdir(parents=True, exist_ok=True)
         t.to_csv(dst / f"roster_ranges_wk{a.week:02d}.csv", index=False); print(t.to_string(index=False))
     return 0
