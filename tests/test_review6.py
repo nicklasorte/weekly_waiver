@@ -308,3 +308,16 @@ class WeeklyEspn(unittest.TestCase):
         # hand check: both weeks +3 on ESPN's view -> my_gain_espn +6.0
         row = search(r, me=1, weeks=[14, 15], max_size=1).query("give == 'w3' and get == 'u1'").iloc[0]
         self.assertAlmostEqual(row["my_gain_espn"], 6.0)
+
+
+class QCalibCombine(unittest.TestCase):
+    def test_keeps_the_row_that_has_a_prediction(self):
+        from src.q_calib import combine_rows
+        main = pd.DataFrame(dict(player_id=["p", "q"], season=[2022, 2023], week=[1, 1], t=[2, 2],
+                                 p_model=[None, 0.7]))
+        repl = pd.DataFrame(dict(player_id=["p", "q"], season=[2022, 2023], week=[1, 1], t=[2, 2],
+                                 p_model=[0.5, 0.6]))
+        out = combine_rows([main, repl]).set_index("player_id")["p_model"]
+        # hand check: p (2022) has no prediction in the main frame (its warm-up season) -> keep the
+        # replication row, 0.5; q has both -> keep the main frame's, 0.7 (RT-11)
+        self.assertEqual(out.to_dict(), {"p": 0.5, "q": 0.7})
