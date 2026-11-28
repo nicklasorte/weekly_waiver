@@ -224,7 +224,7 @@ class LockTable(unittest.TestCase):
 class ByeNotInjury(unittest.TestCase):
     def test_bye_listed_apart_from_might_sit(self):
         from src.edge import checklist
-        ranges = pd.DataFrame(dict(name=["Hall", "Chase"], team=["NYJ", "CIN"], p_play=[0.0, 0.5],
+        ranges = pd.DataFrame(dict(name=["Hall", "Chase"], position=["RB", "WR"], team=["NYJ", "CIN"], p_play=[0.0, 0.5],
                                    practice_status=[None, None], team_plays=[False, True]))
         md = checklist(ranges, None, None, None, None, 13)
         line = [l for l in md.splitlines() if l.startswith("- Might sit")][0]

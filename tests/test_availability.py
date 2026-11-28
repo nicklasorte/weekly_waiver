@@ -46,6 +46,8 @@ class FeaturesForTest(unittest.TestCase):
         d = d[d["week"] < 4]  # as of week 3, he last played week 2 and missed week 3
         # Review 5: features_for now needs to know week 3 is complete; final scores say so.
         games = games.assign(home_score=[20.0, 20.0, 20.0, None])
+        # Red team RT-18: the frame must also reach week 3; another player's week-3 row says it does.
+        d = pd.concat([d, d.iloc[[-1]].assign(player_id="other", week=3)], ignore_index=True)
         live = features_for(d, games, inj, 2030, 4, ["p"]).iloc[0]
         self.assertEqual(live["week"], 2)
         self.assertEqual(live["gap"], 1)

@@ -452,10 +452,20 @@ def add_play_probability(ins: pd.DataFrame, season: int, target_week: int) -> pd
     ins["key"] = name_key(ins["starter"]).to_numpy()
     ins = ins.merge(names[["key", "player_id"]].drop_duplicates("key"), on="key", how="left")
     pp = play_probability(season, target_week, ins["player_id"].dropna(), d)
-    ins = ins.merge(pp[["player_id", "p_play", "report_status"]], on="player_id", how="left")
+    ins = ins.merge(pp[["player_id", "p_play", "report_status", "team_plays"]], on="player_id", how="left")
     ins["p_play_next"] = ins.pop("p_play").round(2)
-    ins["risk_weighted_loss"] = ((1 - ins["p_play_next"]) * ins["weighted_loss"]).round(2)
-    return ins.drop(columns=["key", "player_id"]).sort_values("risk_weighted_loss", ascending=False).reset_index(drop=True)
+    return risk_weighted(ins.drop(columns=["key", "player_id"]))
+
+
+def risk_weighted(ins: pd.DataFrame) -> pd.DataFrame:
+    """risk_weighted_loss = (1 - p_play_next) x weighted_loss, sorted high to low. A starter whose team is on
+    bye next week gets no risk value (a bye isn't an injury; red team RT-20) and sorts last."""
+    ins = ins.copy()
+    risk = (1 - ins["p_play_next"]) * ins["weighted_loss"]
+    if "team_plays" in ins:
+        risk = risk.where(ins["team_plays"].fillna(True).astype(bool))
+    ins["risk_weighted_loss"] = risk.round(2)
+    return ins.sort_values("risk_weighted_loss", ascending=False, na_position="last").reset_index(drop=True)
 
 
 # --------------------------------------------------------------------------

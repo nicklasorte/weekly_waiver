@@ -24,28 +24,69 @@ TRADE_DEADLINE = date(2027, 1, 6)  # league deadline (corrected Nov 25, 2026)
 P_FLAG = 0.85
 
 
+def seed_clinched(wins: dict, remaining: dict, me: int) -> bool:
+    """True if no other team can reach my win total, even by winning every remaining game (ties count as
+    not clinched). Red team RT-21."""
+    mine = wins.get(me, 0)
+    return all(w + remaining.get(t, 0) < mine for t, w in wins.items() if t != me)
+
+
+def standings(season: int) -> tuple[dict, dict]:
+    """(wins, remaining regular-season games) by team, from the league files."""
+    lg = ROOT / "data" / "history" / "league"
+    t = pd.read_csv(lg / "teams.csv")
+    t = t[t["season"] == season]
+    m = pd.read_csv(lg / "matchups.csv")
+    m = m[(m["season"] == season) & (m["playoff_tier"] == "NONE") & (m["winner"] == "UNDECIDED")]
+    rem = pd.concat([m["home_team_id"], m["away_team_id"]]).value_counts().to_dict()
+    return dict(zip(t["team_id"], t["wins"])), {int(k): int(v) for k, v in rem.items()}
+
+
+def kickoff_table(games: pd.DataFrame, season: int, week: int, roster: pd.DataFrame) -> pd.DataFrame:
+    """When each rostered player's game locks in `week` (columns name, team), earliest first. Red team RT-23."""
+    g = games[(games["season"] == season) & (games["week"] == week) & (games["game_type"] == "REG")]
+    side = pd.concat([g.rename(columns={"home_team": "team"}), g.rename(columns={"away_team": "team"})])
+    side = side[["team", "gameday", "weekday", "gametime"]]
+    t = roster.merge(side, on="team", how="inner")
+    return t.sort_values(["gameday", "gametime"]).reset_index(drop=True)
+
+
 def _f(v) -> str:
     return f"{v:.1f}"
 
 
 def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insurance: pd.DataFrame | None,
               my_dst: str | None, my_k: str | None, week: int, today: date | None = None,
-              trade_deadline: date = TRADE_DEADLINE) -> str:
+              trade_deadline: date = TRADE_DEADLINE, clinched: bool = False,
+              locks: pd.DataFrame | None = None) -> str:
     today = today or date.today()
     L = [f"## Edge checklist, Week {week}", ""]
+    if clinched:
+        L += [f"**Seed clinched.** No team can catch your record, so Week {week} doesn't change the bracket. "
+              "Don't spend waiver priority this week (a won claim sends you to the back of the order); "
+              "plan claims for Week 14.", ""]
 
     # 1. Lineup discipline
     L += ["**1. Lineup discipline.** Managers' actual lineups here scored about 0.55 points a week less than "
           "ESPN-ordered lineups (636 team-weeks); the best possible lineup averages about 10 more. Set the ESPN-ordered lineup after "
           "Saturday-night news, and start no one likely to score 0."]
     if ranges is not None and "p_play" in ranges:
-        risky = ranges[ranges["p_play"].notna() & (ranges["p_play"] < P_FLAG)].sort_values("p_play")
+        plays = ranges["team_plays"].astype(bool) if "team_plays" in ranges else pd.Series(True, index=ranges.index)
+        if (~plays).any():
+            L += ["- On bye (not an injury risk): " + ", ".join(ranges.loc[~plays, "name"]) + "."]
+        risky = ranges[plays & ranges["p_play"].notna() & (ranges["p_play"] < P_FLAG)].sort_values("p_play")
         if len(risky):
             L += ["- Might sit: " + "; ".join(
                 f"{r.name} ({r.p_play:.2f} to play" + (", didn't practice" if "Did Not" in str(r.practice_status) else "") + ")"
                 for r in risky.itertuples())]
         else:
             L += [f"- Everyone on the roster is {P_FLAG:.2f} or better to play."]
+    if locks is not None and len(locks):
+        early = locks[locks["weekday"] != "Sunday"]
+        L += ["- Lineup locks before Sunday (each player locks at his own kickoff): " + (
+            "; ".join(f"{r.name} ({r.team}) {r.weekday} {r.gameday} {r.gametime}" for r in early.itertuples())
+            if len(early) else "none") + ". Decide any start that depends on a later player's status before the "
+            "earlier game kicks off."]
     L += [""]
 
     # 2. Stream D/ST
@@ -69,8 +110,12 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
             # Vegas gaps over 3 picked the better unit 72-80% of the time. The pre-lines method is too compressed to act on.
             if b["method"] != "vegas":
                 L += ["- Lines aren't posted yet, so this gap isn't reliable. Recheck when they post."]
+            elif clinched:
+                L += ["- Seed clinched: don't claim for this week."]
             else:
-                L += ["- Worth a move." if gap >= 3 else "- Gap under 3 points: about a coin flip. Hold unless a bye or injury forces it."]
+                L += ["- Worth a move under the registered 3-point rule." if gap >= 3 else
+                      "- Gap under 3 points: hold under the registered rule. Smaller gaps still gained points on "
+                      "average in the red team's recompute (RT-07); a two-week rule awaits Nick's approval."]
         k = streamers[streamers["pos"] == "K"].sort_values("projection", ascending=False)
         km = k[k["name"] == my_k]
         ka = k[k.get("available", pd.Series(False, index=k.index)).fillna(False).astype(bool)]
@@ -140,7 +185,14 @@ def main(argv: list[str] | None = None) -> int:
     roster = yaml.safe_load(Path(a.roster).read_text()).get("players", []) if Path(a.roster).exists() else []
     my_dst = next((p["name"] for p in roster if str(p.get("position", "")).upper() in ("DST", "D/ST", "D-ST")), None)
     my_k = next((p["name"] for p in roster if str(p.get("position", "")).upper() == "K"), None)
-    md = checklist(ranges, streamers, insurance, my_dst, my_k, tw)
+    games = pd.read_csv(ROOT / "data" / "raw" / "games.csv", low_memory=False)
+    locks = None
+    if ranges is not None and "team" in ranges:
+        g = games[(games["season"] == a.season) & (games["week"] == tw) & (games["game_type"] == "REG")]
+        ranges["team_plays"] = ranges["team"].isin(set(g["home_team"]) | set(g["away_team"]))
+        locks = kickoff_table(games, a.season, tw, ranges[["name", "team"]])
+    wins, rem = standings(a.season)
+    md = checklist(ranges, streamers, insurance, my_dst, my_k, tw, clinched=seed_clinched(wins, rem, 7), locks=locks)
     missing = [n for n, x in (("roster ranges", ranges), ("streamers", streamers)) if x is None]
     if missing:
         md += f"\n_Missing inputs: {', '.join(missing)}. Run those tools first for a full checklist._\n"

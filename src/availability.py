@@ -44,19 +44,27 @@ def refresh_injuries(seasons: list[int]) -> pd.DataFrame:
     return out
 
 
+def last_completed_week(d: pd.DataFrame, games: pd.DataFrame, season: int) -> int:
+    """The one definition of "last completed week" for live use (red team RT-18 and its REVIEW.md rule):
+    the latest regular-season week in which every game has a final score, and never later than the latest
+    week in the stats frame (stats lag scores)."""
+    frame = d.loc[d["season"] == season, "week"]
+    frame_last = int(frame.max()) if len(frame) else 0
+    g = games[(games["season"] == season) & (games["game_type"] == "REG")]
+    if "home_score" not in g or not g["home_score"].notna().any():
+        return frame_last
+    final = g.groupby("week")["home_score"].apply(lambda x: x.notna().all())
+    done = final[final].index
+    return min(int(done.max()) if len(done) else 0, frame_last)
+
+
 def features_for(d: pd.DataFrame, games: pd.DataFrame, inj: pd.DataFrame, season: int, target_week: int,
                  player_ids) -> pd.DataFrame:
     """Availability features for each player's latest appearance before `target_week`."""
     sched = team_schedule(games)
-    # Last completed week: the latest regular-season week with final scores, or the frame's latest week.
-    g = games[(games["season"] == season) & (games["game_type"] == "REG")]
-    if "home_score" in g and g["home_score"].notna().any():
-        last = int(g.loc[g["home_score"].notna(), "week"].max())
-    else:
-        done = d.loc[d["season"] == season, "week"]
-        last = int(done.max()) if len(done) else 0
+    last = last_completed_week(d, games, season)
     if target_week > last + 1:
-        # Review 5 (Nov 28, 2026): a target more than one week past the data counted unplayed games as missed.
+        # Review 5 and red team RT-18 (Nov 28, 2026): a target past the data counted unplayed games as missed.
         raise ValueError(f"target week {target_week} is past the data (last completed week {last}); "
                          f"refresh the data or target week {last + 1}")
     rows = d[(d["season"] == season) & (d["week"] < target_week) & d["player_id"].isin(list(player_ids))]
@@ -64,7 +72,7 @@ def features_for(d: pd.DataFrame, games: pd.DataFrame, inj: pd.DataFrame, season
     out = []
     for r in rows.itertuples(index=False):
         ws = sched.get((int(r.season), r.team), [])
-        gap = sum(1 for w in ws if r.week < w < target_week and w <= last)
+        gap = sum(1 for w in ws if r.week < w < target_week)
         played_games = sum(1 for w in ws if w <= r.week)
         out.append(dict(player_id=r.player_id, season=int(r.season), week=int(r.week), t=int(target_week),
                         position=r.position, team=r.team, g=r.g, snap=r.snap, u3_snap=r.u3_snap, us_snap=r.us_snap,
