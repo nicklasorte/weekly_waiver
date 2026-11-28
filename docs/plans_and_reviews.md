@@ -13,6 +13,9 @@ This file indexes every plan in this repo and records the independent reviews of
 | [streamers.md](streamers.md) | K and D/ST streaming | Done; Vegas for D/ST |
 | [edge_research.md](edge_research.md) | What top researchers do, and tests X1–X4, T1, S1/S2, G1 | Done; no model change |
 | [draft_model.md](draft_model.md) | 2027 draft system, D1–D8, and keepers | Built; refresh in July 2027 |
+| [system_map.md](system_map.md) | What is built, and which tool drives each live decision | Current |
+| [gaps_research.md](gaps_research.md) | What published research uses that this system does not | Current |
+| [improvements.md](improvements.md) | Ranked improvements with pass rules | Proposed |
 | [next_season_system.md](next_season_system.md) | 2027 system design | Plan |
 | [comparison_protocol.md](comparison_protocol.md) | Three-arm comparison (retired in favor of historical replay) | Retired |
 
