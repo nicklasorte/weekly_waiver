@@ -35,9 +35,6 @@ class TestDraft(unittest.TestCase):
         self.assertEqual(o["WR"], 0.0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestLineup(unittest.TestCase):
     def test_lineup_points(self):
@@ -51,3 +48,25 @@ class TestLineup(unittest.TestCase):
         from src.draft import lineup_points
         r = pd.DataFrame(dict(pos=["RB"], pts=[200]))
         self.assertEqual(lineup_points(r), 200)
+
+
+class TestReviewFixes(unittest.TestCase):
+    def test_vona_excludes_the_candidate(self):
+        from src.draft import recommend
+        pool = pd.DataFrame(dict(player=["q1", "q2", "r1", "r2"], pos=["QB", "QB", "RB", "RB"],
+                                 vor=[100.0, 60.0, 80.0, 79.0], ecr_overall=[1, 2, 3, 4]))
+        r = recommend(pool, [], {}, {}, {"cap": {}}, None).set_index("player")["vona"]
+        self.assertAlmostEqual(r["q1"], 40.0)
+        self.assertAlmostEqual(r["r1"], 1.0)
+
+    def test_live_windows_skip_keeper_slots(self):
+        from src.draft import live_windows
+        dr = pd.DataFrame(dict(pick=list(range(1, 27)), team_id=[7] + [1] * 22 + [7, 7, 2],
+                               keeper=[0] * 23 + [1, 0, 0]))
+        w = live_windows(dr, 7)
+        self.assertEqual([(a, b) for a, b, _ in w], [(0, 1), (1, 25)])
+        self.assertEqual(len(w[1][2]), 22)  # picks 2-23; Nick's keeper at 24 is not a live pick
+
+
+if __name__ == "__main__":
+    unittest.main()
