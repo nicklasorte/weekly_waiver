@@ -181,17 +181,17 @@ def add_projections(rates: pd.DataFrame, pool_ids, window_games: pd.Series) -> p
     return r
 
 
-def attach_model(rates: pd.DataFrame, preds: pd.DataFrame, season: int, week: int) -> pd.DataFrame:
+def attach_model(rates: pd.DataFrame, preds: pd.DataFrame, season: int, week: int, col: str = "model_ppg") -> pd.DataFrame:
     """Add `model_ppg`: the points lab's walk-forward next-game prediction made after `week`.
 
     Players without a prediction keep their shrunk average, so the column is never empty.
     """
     r = rates.copy()
     p = preds[(preds["season"] == season) & (preds["week"] == week)].drop_duplicates("player_id")
-    r["model_ppg"] = r.index.map(p.set_index("player_id")["pred"])
-    r["model_ppg"] = r["model_ppg"].fillna(r["shrunk_ppg"])
+    r[col] = r.index.map(p.set_index("player_id")["pred"])
+    r[col] = r[col].fillna(r["shrunk_ppg"])
     if "window_games" in r:
-        r["model_ppg_x_games"] = r["model_ppg"] * r["window_games"]
+        r[f"{col}_x_games"] = r[col] * r["window_games"]
     return r
 
 
@@ -210,6 +210,8 @@ METHODS = (
     "shrunk_ppg_x_games",
     "model_ppg",
     "model_ppg_x_games",
+    "wire_ppg",
+    "wire_ppg_x_games",
 )
 BASELINE = "last_week"  # the repo's naive benchmark
 
@@ -218,7 +220,8 @@ BASELINE = "last_week"  # the repo's naive benchmark
 # backtest
 # --------------------------------------------------------------------------
 
-def backtest(panel: pd.DataFrame, games: pd.DataFrame, seasons=BT_SEASONS, preds: pd.DataFrame | None = None) -> pd.DataFrame:
+def backtest(panel: pd.DataFrame, games: pd.DataFrame, seasons=BT_SEASONS, preds: pd.DataFrame | None = None,
+             extra: dict[str, pd.DataFrame] | None = None) -> pd.DataFrame:
     """One row per (season, decision week, position, method): top-k actual window points.
 
     model_ppg rows appear only when `preds` (the points lab's predictions) covers the season.
@@ -235,6 +238,12 @@ def backtest(panel: pd.DataFrame, games: pd.DataFrame, seasons=BT_SEASONS, preds
             have_model = preds is not None and ((preds["season"] == season) & (preds["week"] == dw)).any()
             if have_model:
                 rates = attach_model(rates, preds, season, dw)
+            for col, ep in (extra or {}).items():
+                if ((ep["season"] == season) & (ep["week"] == dw)).any():
+                    rates = attach_model(rates, ep, season, dw, col=col)
+            for col, ep in (extra or {}).items():
+                if ((ep["season"] == season) & (ep["week"] == dw)).any():
+                    rates = attach_model(rates, ep, season, dw, col=col)
             rates = rates.loc[rates.index.isin(pool)]
             rates["actual"] = actual.reindex(rates.index).fillna(0.0)
             for pos, grp in rates.groupby("position"):

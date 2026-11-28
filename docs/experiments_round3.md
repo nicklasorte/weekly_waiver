@@ -79,3 +79,20 @@ The repo found earlier that injury reports don't predict *points*. Here they're 
 ## Stop condition
 
 Done when E1–E7 each have a result file, every rule has a stated outcome, every number in the results section is read from a result file, and the full test suite passes.
+
+---
+
+## Replication on 2014–2022 (registered Nov 27, 2026, after the 2023–2026 round-3 runs, before any replication run)
+
+The 2023–2026 results were computed first; this section was written after seeing them and before any older season was downloaded.
+
+- **Why:** several tests rest on few independent units: E3 has 12 season-by-position clusters, and E6 has 139 player-weeks. nflverse covers 2013 on, so the tests that don't need ESPN data can be rerun on nine seasons no model here has been tested on.
+- **Data:** `make data` for 2013–2021, and a separate panel `data/processed/panel_2013_2022.csv` built with `build(range(2013, 2023), prior_seasons=[2013])` (`src/features.py:571`). Fitting the empirical-Bayes priors on 2013 only means no later season leaks into them. The 2022–2026 panel and every round-1 to round-3 result stay as they are.
+- **Test seasons:** 2014–2022, walk-forward, each trained on all earlier seasons back to 2013. Lab outputs go to `outputs/experiments/replication_2014_2022/`.
+- **Rerun with the same rules and thresholds:**
+  - Round 1's R1: `hgb_all_vegas` against `shrunk_ewm4_prev`.
+  - E2: availability model and expected points.
+  - E3: wire model in the playoff backtest, 2015–2022, so the wire model has 2+ training seasons. That's 32 clusters.
+  - E4, E5, E6.
+- **Can't replicate:** E1 and E7, because this league's ESPN history starts in 2023.
+- **How results combine:** a 2023–2026 decision stands only if the replication agrees in direction. If the replication fails the rule where 2023–2026 passed, or the reverse, the finding is reported as not replicated and the repo default doesn't change on its strength.
