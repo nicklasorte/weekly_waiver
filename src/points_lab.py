@@ -33,6 +33,7 @@ Run:
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -43,14 +44,18 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-PANEL = ROOT / "data" / "processed" / "panel.csv"
+# Replications point the lab at another panel without touching the defaults:
+#   LAB_PANEL=data/processed/panel_2013_2022.csv LAB_TAG=replication_2014_2022 \
+#   LAB_TEST_SEASONS=2014,2015,...,2022 python -m src.points_lab run --all
+TAG = os.environ.get("LAB_TAG", "")
+PANEL = ROOT / os.environ.get("LAB_PANEL", "data/processed/panel.csv")
 GAMES = ROOT / "data" / "raw" / "games.csv"
-CACHE = ROOT / "data" / "processed" / "lab_frame.pkl"
-OUT = ROOT / "outputs" / "experiments"
+CACHE = ROOT / "data" / "processed" / (f"lab_frame_{TAG}.pkl" if TAG else "lab_frame.pkl")
+OUT = ROOT / "outputs" / "experiments" / TAG if TAG else ROOT / "outputs" / "experiments"
 BOARD = OUT / "leaderboard.csv"
 PREDS = OUT / "preds"
 
-TEST_SEASONS = (2023, 2024, 2025, 2026)
+TEST_SEASONS = tuple(int(x) for x in os.environ.get("LAB_TEST_SEASONS", "2023,2024,2025,2026").split(","))
 MIN_GAMES = 2
 POSITIONS = ("QB", "RB", "WR", "TE")
 USAGE = ["snap", "targets", "carries", "receptions", "tgt_share", "carry_share",

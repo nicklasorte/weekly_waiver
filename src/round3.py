@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.points_lab import OUT as LAB_OUT
+from src.points_lab import PANEL as LAB_PANEL
 from src.points_lab import (
     KEY,
     POSITIONS,
@@ -27,9 +29,12 @@ from src.points_lab import (
     two_game_range,
 )
 
-OUT = ROOT / "outputs" / "experiments" / "round3"
+import os
+
+OUT = LAB_OUT / "round3"
+E3_SEASONS = tuple(int(x) for x in os.environ.get("LAB_E3_SEASONS", "2023,2024,2025").split(","))
 LEAGUE = ROOT / "data" / "history" / "league"
-INJ = ROOT / "data" / "history" / "nfl" / "injuries_2022_2026.csv"
+INJ = ROOT / "data" / "history" / "nfl" / "injuries_2013_2026.csv"
 GAMES = ROOT / "data" / "raw" / "games.csv"
 ESPN_POS = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "DST"}
 MAX_GAP = 4
@@ -300,10 +305,11 @@ def e3(d: pd.DataFrame) -> dict:
             out.loc[B.index] = m.predict(B[f])
     p = pd.DataFrame({"player_id": d["player_id"], "season": d["season"], "week": d["week"], "pred": out}).dropna()
     p.to_csv(PREDS / "wire_fwd3.csv.gz", index=False)
-    from src.playoffs import GAMES_PATH, PANEL_PATH, backtest, load_model_preds, summarize
-    panel = pd.read_csv(PANEL_PATH, low_memory=False)
+    from src.playoffs import GAMES_PATH, backtest, summarize
+    panel = pd.read_csv(LAB_PANEL, low_memory=False)
     games = pd.read_csv(GAMES_PATH, low_memory=False)
-    bt = backtest(panel, games, (2023, 2024, 2025), load_model_preds(), extra={"wire_ppg": p})
+    mp = PREDS / "hgb_all_vegas.csv.gz"
+    bt = backtest(panel, games, E3_SEASONS, pd.read_csv(mp) if mp.exists() else None, extra={"wire_ppg": p})
     sm = summarize(bt, baseline="shrunk_ppg")
     bt.to_csv(OUT / "e3_cells.csv", index=False)
     sm.to_csv(OUT / "e3_summary.csv", index=False)
