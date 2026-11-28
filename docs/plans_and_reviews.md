@@ -17,6 +17,7 @@ This file indexes every plan in this repo and records the independent reviews of
 | [gaps_research.md](gaps_research.md) | What published research uses that this system does not | Current |
 | [improvements.md](improvements.md) | Ranked improvements with pass rules, and their results | Done Nov 28 (#10 waits on an API key) |
 | [moneyball.md](moneyball.md) | Where this league misprices value, and how to exploit it | Current |
+| [source_mining_plan.md](source_mining_plan.md) | Ranked plan for new data sources, by the league mispricing each targets | Plan |
 | [next_season_system.md](next_season_system.md) | 2027 system design | Plan |
 | [comparison_protocol.md](comparison_protocol.md) | Three-arm comparison (retired in favor of historical replay) | Retired |
 
