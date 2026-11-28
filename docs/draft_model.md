@@ -136,3 +136,13 @@ Not eligible (kept in 2026): Kenneth Walker III, Kyle Pitts Sr., Rashee Rice.
 
 
 
+
+## Added step (registered Nov 28, 2026, before any D8 code or run)
+
+### D8: when to draft K and D/ST
+
+- **Why:** the plan reserved Rounds 14–15 for K and D/ST unless league history differed. It does: 27% of Round 11, 29% of Round 12, and 50% of Round 13 picks were K or D/ST (`outputs/draft/d4.json`, `kdst`).
+- **Data:** every K and D/ST drafted in 2023–2026 (`data/history/league/drafts.csv`), scored by points per week while rostered in Weeks 1–13 (`data/history/league/roster_points.csv`, any team).
+- **Comparison:** for each position, mean points per rostered week of units drafted in Rounds 1–13 ("early") against Rounds 14–15 ("late"), with a 95% bootstrap interval over units.
+- **Rule:** the assistant keeps Rounds 14–15 for K and D/ST unless early units outscore late ones by at least 1.0 point per week, with the interval above zero. If D/ST passes and K doesn't, the assistant may take a D/ST in Round 13; if both pass, it may take each in Rounds 12–13. If the gap passes but the interval doesn't, nothing changes.
+- **Context, not the rule:** the streaming test (`docs/streamers.md`) found weekly D/ST streaming by Vegas lines beat drafted-unit season averages, which argues for late D/ST regardless.
