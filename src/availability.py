@@ -131,7 +131,7 @@ def play_probability(season: int, target_week: int, player_ids, d: pd.DataFrame 
         if idx.any():
             f.loc[idx, "p_play"] = m.predict_proba(f.loc[idx, AV_F])[:, 1]
     f.loc[~f["team_plays"], "p_play"] = 0.0
-    # Questionable recalibration (improvement #1). It missed its registered calibration bar (worst bin 0.077
+    # Questionable recalibration (improvement #1). It missed its registered calibration bar (worst bin 0.089 after RT-11 restored the 2022 rows
     # against 0.05) but beat the classifier on Brier in 4 of 4 seasons; adopted by Nick's decision, Nov 28, 2026.
     from src.q_calib import apply_questionable, live_from_rows
     live = live_from_rows()

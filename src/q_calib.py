@@ -95,11 +95,20 @@ def apply_questionable(f: pd.DataFrame, live: dict) -> pd.DataFrame:
     return f
 
 
+def combine_rows(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """Stack the lab frames' rows; where a key appears twice, keep the first row that has a prediction.
+    The main frame's 2022 rows have none (2022 is its warm-up season), so the replication frame's 2022
+    rows are kept instead of dropped (red team RT-11)."""
+    a = pd.concat(frames, ignore_index=True)
+    a = a.assign(_has=a["p_model"].notna()).sort_values("_has", ascending=False, kind="stable")
+    return a.drop_duplicates(["player_id", "season", "week", "t"]).drop(columns="_has").sort_index()
+
+
 def live_from_rows() -> dict | None:
     files = sorted(OUT.glob("avail_rows_*.csv.gz"))
     if not files:
         return None
-    a = pd.concat([pd.read_csv(f) for f in files], ignore_index=True).drop_duplicates(["player_id", "season", "week", "t"])
+    a = combine_rows([pd.read_csv(f) for f in files])
     from src.round3 import INJ
     inj = pd.read_csv(INJ, usecols=["gsis_id", "season", "week", "team", "game_type"], low_memory=False)
     inj = inj[inj["game_type"] == "REG"].drop_duplicates(["gsis_id", "season", "week"], keep="last")
@@ -109,8 +118,7 @@ def live_from_rows() -> dict | None:
 
 
 def evaluate() -> dict:
-    a = pd.concat([pd.read_csv(f) for f in sorted(OUT.glob("avail_rows_*.csv.gz"))], ignore_index=True)
-    a = a.drop_duplicates(["player_id", "season", "week", "t"]).dropna(subset=["p_model"])
+    a = combine_rows([pd.read_csv(f) for f in sorted(OUT.glob("avail_rows_*.csv.gz"))]).dropna(subset=["p_model"])
     from src.round3 import INJ
     inj = pd.read_csv(INJ, usecols=["gsis_id", "season", "week", "team", "game_type"], low_memory=False)
     inj = inj[inj["game_type"] == "REG"].drop_duplicates(["gsis_id", "season", "week"], keep="last")
