@@ -3,9 +3,10 @@ injury cases. Reads the live roster export and writes the search to outputs/play
 
     python scripts/trade_search_live.py --season 2026 --week 13
 
-ESPN view: our roster's ESPN projection for the target week, or the week before when the target week is
-0 (a bye or an injury). Other teams' players have no ESPN numbers on file, so their ESPN view is ours
-(`espn_missing` counts them in each trade).
+ESPN view: ESPN's own projection for each playoff week, for every rostered player
+(data/history/league/espn_proj_<season>_wk14_17.csv, pulled from the league in the browser). The run stops
+if more than 1% of projected points have no ESPN match. Without that file it falls back to our roster's
+single-week ESPN numbers, and other teams' ESPN view is ours (`espn_missing`).
 """
 
 from __future__ import annotations
@@ -50,7 +51,22 @@ def main(argv=None) -> int:
     if share > MAX_UNMATCHED_POINTS:
         raise SystemExit("coverage gate: more than 1% of projected points have no NFL team")
 
-    # ESPN view for my roster
+    weekly = lg / f"espn_proj_{o.season}_wk14_17.csv"
+    if weekly.exists():
+        ew = pd.read_csv(weekly)
+        ew["key"] = join_key(ew["player"])
+        if ew.duplicated(["team", "key"]).any():
+            raise SystemExit("duplicate team-player keys in the ESPN file")
+        r["key"] = join_key(r["player"])
+        r = r.merge(ew[["team", "key"] + [f"espn_w{w}" for w in PLAYOFF_WEEKS]], on=["team", "key"], how="left")
+        r = r.rename(columns={f"espn_w{w}": f"proj_espn_w{w}" for w in PLAYOFF_WEEKS}).drop(columns="key")
+        nomatch = r[[f"proj_espn_w{w}" for w in PLAYOFF_WEEKS]].isna().all(axis=1)
+        share = r.loc[nomatch, "proj"].clip(lower=0).sum() / r["proj"].clip(lower=0).sum()
+        print(f"no ESPN projection for {nomatch.sum()} players ({share:.2%} of projected points): "
+              + ", ".join(r.loc[nomatch, "player"]))
+        if share > MAX_UNMATCHED_POINTS:
+            raise SystemExit("coverage gate: more than 1% of projected points have no ESPN projection")
+    # ESPN view for my roster (single week; used where a weekly number is missing)
     e_now = pd.read_csv(lg / f"espn_proj_{o.season}_wk{o.week:02d}.csv").set_index("name")["proj"]
     e_prev = pd.read_csv(lg / f"espn_proj_{o.season}_wk{o.week - 1:02d}.csv").set_index("name")["proj"]
     espn = e_now.where(e_now > 0, e_prev.reindex(e_now.index))

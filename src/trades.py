@@ -95,7 +95,8 @@ def search(r: pd.DataFrame, me: int, weeks=4, max_size: int = 2, rb_cap: int = 5
             r[c] = default
     if "bye_weeks" not in r:
         r["bye_weeks"] = [()] * len(r)
-    has_espn = r["proj_espn"].notna().to_numpy() if "proj_espn" in r else np.zeros(len(r), dtype=bool)
+    espn_cols = [c for c in r.columns if c == "proj_espn" or c.startswith("proj_espn_w")]
+    has_espn = r[espn_cols].notna().any(axis=1).to_numpy() if espn_cols else np.zeros(len(r), dtype=bool)
     r["proj_espn"] = r["proj_espn"].fillna(r["proj"]) if "proj_espn" in r else r["proj"]
     ours, espn = effective_proj(r), effective_proj(r, "proj_espn")
     scen = scenarios or [{}]
@@ -104,12 +105,15 @@ def search(r: pd.DataFrame, me: int, weeks=4, max_size: int = 2, rb_cap: int = 5
         raise ValueError("case names not on any roster: " + ", ".join(unknown))
     # columns: case x view (ours, espn) x week
     cols = []
+    # ESPN's own weekly projections (`proj_espn_w<week>`) replace `proj_espn` for that week where given
+    espn_wk = {w: effective_proj(r.assign(_e=r[f"proj_espn_w{w}"].fillna(r["proj_espn"])), "_e")
+               for w in weeks if f"proj_espn_w{w}" in r}
     for ov in scen:
-        for base in (ours, espn):
-            v = base.copy()
-            for name, val in ov.items():
-                v[r["player"] == name] = float(val)
+        for view in ("ours", "espn"):
             for w in weeks:
+                v = (ours if view == "ours" else espn_wk.get(w, espn)).copy()
+                for name, val in ov.items():
+                    v[r["player"] == name] = float(val)
                 cols.append(v.to_numpy() * np.array([w not in b for b in r["bye_weeks"]], dtype=float))
     V = np.column_stack(cols)                        # players x (cases * 2 * weeks)
     n_c, n_w = len(scen), len(weeks)
