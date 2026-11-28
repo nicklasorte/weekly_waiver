@@ -1,15 +1,15 @@
 name,position,team,as_of_week,q10,q50,q90,two_game_q10,two_game_q50,two_game_q90
-Brock Purdy,QB,SF,11,7.8,17.4,28.2,20.4,34.8,49.2
-Kirk Cousins,QB,MIN,11,5.3,14.9,25.7,15.4,29.9,44.3
-Kenneth Walker III,RB,KC,9,13.2,18.1,27.0,26.5,36.3,46.0
-Tony Pollard,RB,TEN,11,11.2,16.2,25.0,22.7,32.4,42.2
-Emmett Johnson,RB,KC,11,9.4,14.4,23.2,19.0,28.7,38.5
-Breece Hall,RB,NYJ,11,9.2,14.2,23.0,18.7,28.4,38.2
-Alvin Kamara,RB,NO,11,0.7,5.6,14.5,1.5,11.3,21.0
-T.J. Hockenson,TE,MIN,11,5.7,9.9,17.6,11.3,19.7,28.1
-Michael Mayer,TE,LV,11,3.7,7.9,15.6,7.4,15.7,24.1
-Kyle Pitts,TE,ATL,10,3.0,7.2,14.9,6.0,14.3,22.7
-Ja'Marr Chase,WR,CIN,11,9.2,13.1,21.7,17.4,26.2,35.0
-Matthew Golden,WR,GB,10,6.7,10.6,19.2,12.4,21.2,30.0
-Nico Collins,WR,HOU,11,5.9,9.8,18.4,10.8,19.7,28.5
-Rashee Rice,WR,KC,11,3.9,7.8,16.4,6.8,15.7,24.5
+Brock Purdy,QB,SF,11,7.8,17.4,28.2,20.2,34.8,52.5
+Kirk Cousins,QB,MIN,11,5.3,14.9,25.7,15.2,29.9,47.5
+Kenneth Walker III,RB,KC,9,13.2,18.1,27.0,28.6,36.3,50.8
+Tony Pollard,RB,TEN,11,11.2,16.2,25.0,24.8,32.4,46.9
+Emmett Johnson,RB,KC,11,9.4,14.4,23.2,21.1,28.7,43.3
+Breece Hall,RB,NYJ,11,9.2,14.2,23.0,20.8,28.4,42.9
+Alvin Kamara,RB,NO,11,0.7,5.6,14.5,3.6,11.3,25.8
+T.J. Hockenson,TE,MIN,11,5.7,9.9,17.6,13.7,19.7,32.3
+Michael Mayer,TE,LV,11,3.7,7.9,15.6,9.7,15.7,28.3
+Kyle Pitts,TE,ATL,10,3.0,7.2,14.9,8.3,14.3,26.9
+Ja'Marr Chase,WR,CIN,11,9.2,13.1,21.7,20.1,26.2,39.8
+Matthew Golden,WR,GB,10,6.7,10.6,19.2,15.2,21.2,34.8
+Nico Collins,WR,HOU,11,5.9,9.8,18.4,13.6,19.7,33.3
+Rashee Rice,WR,KC,11,3.9,7.8,16.4,9.6,15.7,29.3
