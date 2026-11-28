@@ -11,7 +11,7 @@
 - Didn't practice: Brock Purdy, Kenneth Walker III, Tony Pollard. Line up a fallback now.
 - Biggest insurance risk: Kenneth Walker III (risk-weighted loss 29.4).
 
-**4. Deny your opponent.** In two-week playoff matchups, claim what your opponent lacks (a D/ST, a QB for a bye, an RB). Your waiver priority is worth more as a block than as an add. Not tested on league data; standard playoff strategy.
+**4. Deny your opponent (contested, untested).** In two-week playoff matchups, you can claim what your opponent lacks (a D/ST, a QB for a bye, an RB). Harstad argues keep-away usually costs you more than it costs them, and this league's data hasn't tested it yet (docs/edge_research.md, X4). Block only when it costs you nothing you'd start.
 - Once the bracket is set, list your opponent's empty or bye-week slots and the best free agent for each.
 
 **5. Play the favorite's game.** You're the stronger team, so take fewer surprises: same-team QB and receiver errors correlate about 0.24, which widens your range.
