@@ -1,0 +1,45 @@
+{
+ "seasons": {
+  "2023": {
+   "d5": 1504.1,
+   "d7": 1530.2,
+   "nick": 1475.0,
+   "qbs": {
+    "d5": 2,
+    "d7": 1,
+    "nick": 2
+   }
+  },
+  "2024": {
+   "d5": 1673.0,
+   "d7": 1711.2,
+   "nick": 1442.5,
+   "qbs": {
+    "d5": 1,
+    "d7": 1,
+    "nick": 3
+   }
+  },
+  "2025": {
+   "d5": 1367.9,
+   "d7": 1445.2,
+   "nick": 1404.9,
+   "qbs": {
+    "d5": 2,
+    "d7": 2,
+    "nick": 3
+   }
+  }
+ },
+ "simulator_offsets": false,
+ "total": {
+  "d5": 4545.0,
+  "d7": 4686.6,
+  "nick": 4322.4
+ },
+ "d7_beats_d5": "3 of 3",
+ "assistant": "d7",
+ "winner_beats_nick": "3 of 3",
+ "winner_beats_nick_total": true,
+ "note": "Realized lineup points: best season-total lineup from Rounds 1-13 skill picks, keepers included."
+}

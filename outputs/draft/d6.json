@@ -1,0 +1,28 @@
+{
+ "seasons": {
+  "2023": {
+   "assistant": -113.5,
+   "nick": -207.5,
+   "best_ecr": 355.7
+  },
+  "2024": {
+   "assistant": 460.2,
+   "nick": 110.4,
+   "best_ecr": 467.5
+  },
+  "2025": {
+   "assistant": -199.6,
+   "nick": -101.1,
+   "best_ecr": -765.4
+  }
+ },
+ "simulator_offsets": false,
+ "total": {
+  "assistant": 147.1,
+  "nick": -198.2,
+  "best_ecr": 57.8
+ },
+ "assistant_beats_nick": "2 of 3",
+ "passes": true,
+ "note": "Rounds 1-13 non-keeper picks only; a Nick pick not on the ECR pool (or a K/DST) counts as 0 VOR."
+}
