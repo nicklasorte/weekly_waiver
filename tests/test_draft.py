@@ -68,5 +68,21 @@ class TestReviewFixes(unittest.TestCase):
         self.assertEqual(len(w[1][2]), 22)  # picks 2-23; Nick's keeper at 24 is not a live pick
 
 
+class TestChecks(unittest.TestCase):
+    def test_pool_coverage_gate(self):
+        from src.draft import pool_coverage_gate
+        ok = pd.DataFrame(dict(season=2030, in_pool=True, gsis_id=["a"] * 100))
+        pool_coverage_gate(ok)
+        bad = ok.copy()
+        bad.loc[:1, "gsis_id"] = None  # 2% unmapped
+        with self.assertRaises(ValueError):
+            pool_coverage_gate(bad)
+
+    def test_unit_gap(self):
+        from src.draft import unit_gap
+        r = unit_gap(pd.Series([6.0, 7.0, 8.0]), pd.Series([5.0, 5.0, 5.0]))
+        self.assertAlmostEqual(r["gap"], 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()
