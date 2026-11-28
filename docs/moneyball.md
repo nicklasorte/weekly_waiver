@@ -14,6 +14,8 @@ The goal isn't to predict players better than everyone; the tests here show that
 | **K and D/ST in the draft.** The league spends Rounds 11–13 on them. | 27–50% of Round 11–13 picks are K or D/ST, with no measurable gain over Rounds 14–15 (D8). | Wait until Round 14. Use Rounds 11–13 on upside players. |
 | **Trades.** Managers value players by name; projections and roster fit say otherwise. | The trade search (#11) finds trades that raise your Weeks 14–17 lineup points by more than the projection noise without lowering the partner's. Team 1 makes most of the league's trades (2023–2025 history). | Offer trades that fill the partner's weak slot from your surplus. Start with team 1. |
 
+| **Opponent habits.** Some managers stream D/ST every week; some never touch the wire. | Of five in-game habits, only D/ST streaming (season-to-season Spearman 0.44) and waiver adds (0.62) repeated; lineup mistakes didn't (source plan #1). | Know who competes for each free agent and D/ST. Don't count on a rival's lineup mistakes; they don't persist. |
+
 ## Not inefficiencies (don't spend effort here)
 
 - **Waiver pickups for your own skill lineup:** no measurable gain in the backtests. Save priority.

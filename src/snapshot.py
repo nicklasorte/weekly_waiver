@@ -8,6 +8,7 @@ Saves, under data/external/snapshots/<kind>/<season>_wk<NN>/<UTC timestamp>.csv:
   injuries  that week's injury report rows so far
   espn      ESPN projections file, if given
   rotowire  RotoWire (Sleeper) projections in league scoring
+  trending  Sleeper's most-added and most-dropped players over the last 48 hours (source #2)
 """
 
 from __future__ import annotations
@@ -30,6 +31,20 @@ def _save(kind: str, season: int, week: int, df: pd.DataFrame, ts: str) -> Path:
     return p
 
 
+TRENDING = "https://api.sleeper.app/v1/players/nfl/trending/{kind}?lookback_hours=48&limit=200"
+
+
+def trending_rows(j: list, kind: str) -> pd.DataFrame:
+    """Sleeper trending adds or drops (source #2): rank by count across all Sleeper leagues."""
+    r = pd.DataFrame([{"sleeper_id": str(x["player_id"]), "count": int(x["count"])} for x in j])
+    if r.empty:
+        return pd.DataFrame(columns=["kind", "rank", "sleeper_id", "count"])
+    r = r.sort_values("count", ascending=False).reset_index(drop=True)
+    r.insert(0, "rank", range(1, len(r) + 1))
+    r.insert(0, "kind", kind)
+    return r
+
+
 def take(season: int, week: int, espn: str | None = None) -> list[Path]:
     ts = datetime.now(timezone.utc).strftime(FMT)
     out = []
@@ -40,6 +55,17 @@ def take(season: int, week: int, espn: str | None = None) -> list[Path]:
     out.append(_save("injuries", season, week, inj[(inj["season"] == season) & (inj["week"] == week)], ts))
     if espn:
         out.append(_save("espn", season, week, pd.read_csv(espn), ts))
+    try:  # source #2: what the crowd is adding and dropping (Sleeper, no key)
+        import json as _json
+        import urllib.request as _u
+        rows = []
+        for kind in ("add", "drop"):
+            req = _u.Request(TRENDING.format(kind=kind), headers={"User-Agent": "Mozilla/5.0 (weekly_waiver snapshot)"})
+            with _u.urlopen(req, timeout=60) as resp:
+                rows.append(trending_rows(_json.loads(resp.read()), kind))
+        out.append(_save("trending", season, week, pd.concat(rows, ignore_index=True), ts))
+    except Exception as e:
+        print(f"trending snapshot skipped: {e}")
     try:
         from src.sleeper_snapshot import pull
         out.append(pull(season, week))
