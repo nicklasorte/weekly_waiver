@@ -61,6 +61,23 @@ L.append(f"| 11 | Week 13 live rosters with the red team fixes (byes, ESPN's wee
          f"{int((ts['espn_missing'] == 0).sum())} have ESPN numbers for every player moved. Top: give {ts.iloc[0]['give']} to team "
          f"{ts.iloc[0]['team']} for {ts.iloc[0]['get']} (worst case +{ts.iloc[0]['min_gain']} over Weeks 14–17). | Yes (check) | "
          "Weekly prompt step 6; check the trade on ESPN before offering |")
+g12, g13, g14 = (j(I / f) for f in ("out_return_rates.json", "first_game_back.json", "playoff_ranges.json"))
+if g12:
+    L.append("| 12 | Return after an Out tag, fit 2014–2022, tested 2023–2025: " + ", ".join(
+        f"k={k} {g12['train'][k]['rate']:.2f} against {g12['test'][k]['rate']:.2f} (n = {g12['test'][k]['n']})" for k in g12["train"])
+        + f"; largest gap {max(g12['abs_gap'].values()):.3f}. | {yn(g12['passes'])} | "
+        + ("Board weights Out players by these rates and never drops an Out or IR player" if g12["passes"] else "Out players at full points; never dropped") + " |")
+if g13:
+    L.append(f"| 13 | First game back after 2+ missed team games ({g13['rows']} rows), residual minus the season's other rows: "
+             + ", ".join(f"{s} {v:+.2f}" for s, v in g13["by_season"].items())
+             + f"; pooled {g13['pooled']:+.2f} (95% interval {g13['ci'][0]:+.2f} to {g13['ci'][1]:+.2f}); QB {g13['offsets']['QB']['mean']:+.2f}, "
+             f"others {g13['offsets']['other']['mean']:+.2f}. | {yn(g13['passes'])} | "
+             + ("`ranges` shifts returning players by these offsets" if g13["passes"] else "No change") + " |")
+if g14:
+    L.append(f"| 14 | Playoff-week quantiles on {g14['rows']} started, non-fringe rows from Week 14 on (2024–2025; 2026 has none yet): coverage "
+             f"{g14['coverage']['playoff']:.3f} against {g14['coverage']['all_weeks']:.3f} for the current method; by position "
+             + ", ".join(f"{k} {v['playoff']:.2f}" for k, v in g14["by_position"].items())
+             + f". | {yn(g14['passes'])} | " + ("Ranges use playoff-week quantiles from Week 14" if g14["passes"] else "No change; playoff ranges still run narrow") + " |")
 L += ["", END]
 txt = DOC.read_text()
 DOC.write_text((txt.split(START)[0].rstrip() + "\n\n" + "\n".join(L) + "\n" + (txt.split(END)[1] if END in txt else "")).rstrip() + "\n")

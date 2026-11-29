@@ -1,0 +1,30 @@
+{
+ "rows": 572,
+ "coverage": {
+  "all_weeks": 0.752,
+  "playoff": 0.759
+ },
+ "by_position": {
+  "QB": {
+   "n": 65,
+   "playoff": 0.754,
+   "all_weeks": 0.723
+  },
+  "RB": {
+   "n": 192,
+   "playoff": 0.724,
+   "all_weeks": 0.719
+  },
+  "TE": {
+   "n": 71,
+   "playoff": 0.718,
+   "all_weeks": 0.803
+  },
+  "WR": {
+   "n": 244,
+   "playoff": 0.799,
+   "all_weeks": 0.77
+  }
+ },
+ "passes": false
+}
