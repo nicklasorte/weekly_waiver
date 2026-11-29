@@ -36,6 +36,21 @@ Check before scoring: the rerun late-window cells must equal the saved `e3_cells
 - **FAIL, not positive:** pooled mean ≤ 0. `shrunk_ppg` stays; no code changes.
 - Reported alongside, not deciding: each window on its own, and the count of positive clusters.
 
+## Amendment 1 (Nov 28, 2026, before any pooled number was computed)
+
+The first run stopped at the registered check, as the rule says it should. Nothing was decided from it.
+
+- **What failed:** the late-window rerun on the current panels doesn't match the saved round-3 cells. Replication: 256 cells, none unmatched, largest gap 66.6 points; 2023–2025: 86 cells have a different pool size. The pools differ (for example, 2015 Week 10 TE: 45 wire players now, 44 saved).
+- **Cause:** both panels were rebuilt on Nov 28 after the replication-panel bug fix (`docs/plans_and_reviews.md`, "Open issues worked on Nov 28"). The round-3 E3 cells and both `wire_fwd3.csv.gz` prediction files date from Nov 27, before the rebuild. So the +0.43 over 44 clusters, its interval, and the power estimate above come from the old panels and are stale.
+- **What I saw before writing this:** only which cells differ and the first ten differing rows. I computed no pooled, window, or cluster difference on the current panels.
+
+Changes to the run (the rule, the measure, the clusters, and the named outcomes don't change):
+
+1. **Refit the wire model** on the current lab frames with the round-3 E3 code unchanged (moved into `src.round3.fit_wire`; same features, hyperparameters, and Weeks 2–14 wire training rows). Main frame: test seasons 2023–2026. Replication frame (`LAB_PANEL=data/processed/panel_2013_2022.csv LAB_TAG=replication_2014_2022`): test seasons 2014–2022. Written to `outputs/experiments/e3_pooled/preds/` (not over the round-3 files).
+2. **Score both windows on the current panels** with the refit predictions: late 2015–2025, mid 2015–2026.
+3. **The equality check is replaced** by a count of late-window cells that differ from the saved round-3 cells, reported, not deciding.
+4. **Data check:** every decision-week pool has at least 6 players (checked above on the current panels), and every pool player with a wire prediction is counted. If more than 1% of pool player-weeks have no refit wire prediction, the run stops (they'd fall back to `shrunk_ppg` and dilute the test).
+
 ## Results
 
 <!-- results:start -->
