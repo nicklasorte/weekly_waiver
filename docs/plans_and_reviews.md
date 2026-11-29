@@ -4,6 +4,8 @@ This file indexes every plan in this repo and records the independent reviews of
 
 ## Plans
 
+- [news_plan.md](news_plan.md): how news enters each weekly decision, what league timing data shows, and a five-step plan for a news layer (Nov 29).
+
 - [edge_gaps_plan.md](edge_gaps_plan.md): ten untested gaps ranked by the decision they change (Nov 28). System overview in the [README](../README.md#system-overview).
 
 | Plan | What it covers | Status |
