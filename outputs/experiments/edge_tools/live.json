@@ -1,0 +1,91 @@
+{
+ "espn_file": "data/history/league/espn_proj_2026_wk14_17.csv",
+ "espn_rows": 160,
+ "ranges_file": "outputs/playoffs/2026/roster_ranges_wk11.csv",
+ "locks": {
+  "14": {
+   "players_with_kickoff": 14,
+   "lines": [
+    "- QB Brock Purdy (ESPN status OUT): Kirk Cousins locks before Brock Purdy (2026-12-10 20:15 against 2026-12-13 16:25). If Brock Purdy is uncertain when Kirk Cousins's game starts, start Brock Purdy only if his chance to play is at least 0.88 (16.5 / 18.8).",
+    "- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (KC@CIN), so both lock at the same kickoff; settle it from the inactives list.",
+    "- WR1 Ja'Marr Chase: no early switch possible. His backup Rashee Rice plays in the same game (KC@CIN), so both lock at the same kickoff; settle it from the inactives list.",
+    "- WR2 Matthew Golden: Rashee Rice locks before Matthew Golden (2026-12-13 16:25 against 2026-12-13 20:20). If Matthew Golden is uncertain when Rashee Rice's game starts, start Matthew Golden only if his chance to play is at least 0.61 (9.0 / 14.6)."
+   ]
+  },
+  "15": {
+   "players_with_kickoff": 14,
+   "lines": [
+    "- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (NE@KC), so both lock at the same kickoff; settle it from the inactives list.",
+    "- TE T.J. Hockenson: Kyle Pitts locks before T.J. Hockenson (2026-12-20 13:00 against 2026-12-20 20:20). If T.J. Hockenson is uncertain when Kyle Pitts's game starts, start T.J. Hockenson only if his chance to play is at least 0.85 (8.9 / 10.5)."
+   ]
+  },
+  "16": {
+   "players_with_kickoff": 14,
+   "lines": [
+    "- QB Brock Purdy (ESPN status OUT): Kirk Cousins locks before Brock Purdy (2026-12-27 13:00 against 2026-12-27 16:25). If Brock Purdy is uncertain when Kirk Cousins's game starts, start Brock Purdy only if his chance to play is at least 0.85 (15.9 / 18.7).",
+    "- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (SF@KC), so both lock at the same kickoff; settle it from the inactives list."
+   ]
+  },
+  "17": {
+   "players_with_kickoff": 14,
+   "lines": [
+    "- QB Brock Purdy (ESPN status OUT): Kirk Cousins locks before Brock Purdy (2027-01-03 13:00 against 2027-01-03 20:20). If Brock Purdy is uncertain when Kirk Cousins's game starts, start Brock Purdy only if his chance to play is at least 0.82 (17.2 / 21.1).",
+    "- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (KC@LAC), so both lock at the same kickoff; settle it from the inactives list.",
+    "- WR2 Matthew Golden: Rashee Rice locks before Matthew Golden (2027-01-03 13:00 against 2027-01-04 20:15). If Matthew Golden is uncertain when Rashee Rice's game starts, start Matthew Golden only if his chance to play is at least 0.63 (9.3 / 14.8).",
+    "- WR3 Nico Collins: Rashee Rice locks before Nico Collins (2027-01-03 13:00 against 2027-01-04 20:15). If Nico Collins is uncertain when Rashee Rice's game starts, start Nico Collins only if his chance to play is at least 0.77 (9.3 / 12.0)."
+   ]
+  }
+ },
+ "bars": {
+  "14": {
+   "QB": 17.23,
+   "RB": 11.04,
+   "WR": 8.46,
+   "TE": 7.8,
+   "FLEX": 8.14
+  },
+  "15": {
+   "QB": 15.73,
+   "RB": 11.24,
+   "WR": 8.93,
+   "TE": 8.9,
+   "FLEX": 8.38
+  }
+ },
+ "opponents": {
+  "10": {
+   "players": 14,
+   "holes": 0,
+   "lines": [
+    "- Bracket opponent, team 10, Weeks 14\u201315 (ESPN weekly projections; skill slots only, check D/ST and K by hand): no empty or below-bar slots."
+   ]
+  },
+  "4": {
+   "players": 14,
+   "holes": 0,
+   "lines": [
+    "- Bracket opponent, team 4, Weeks 14\u201315 (ESPN weekly projections; skill slots only, check D/ST and K by hand): no empty or below-bar slots."
+   ]
+  },
+  "6": {
+   "players": 13,
+   "holes": 1,
+   "lines": [
+    "- Bracket opponent, team 6, Weeks 14\u201315 (ESPN weekly projections; skill slots only, check D/ST and K by hand). Holes against the last-starter bar (12th-best QB and TE, 24th RB, 36th WR, 12th FLEX league-wide):",
+    "  - Week 15 QB: Caleb Williams 15.6 (bar 15.7)",
+    "  - Free-agent weekly projections aren't on file, so the block check (best free agent leads the next by 3 or more over the two weeks) can't run."
+   ]
+  },
+  "11": {
+   "players": 12,
+   "holes": 3,
+   "lines": [
+    "- Bracket opponent, team 11, Weeks 14\u201315 (ESPN weekly projections; skill slots only, check D/ST and K by hand). Holes against the last-starter bar (12th-best QB and TE, 24th RB, 36th WR, 12th FLEX league-wide):",
+    "  - Week 14 WR3: Khalil Shakir 7.9 (bar 8.5)",
+    "  - Week 14 FLEX: Keenan Allen 5.7 (bar 8.1)",
+    "  - Week 15 FLEX: Khalil Shakir 7.9 (bar 8.4)",
+    "  - Free-agent weekly projections aren't on file, so the block check (best free agent leads the next by 3 or more over the two weeks) can't run."
+   ]
+  }
+ }
+}

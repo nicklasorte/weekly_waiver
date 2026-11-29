@@ -1,0 +1,143 @@
+# Edge tools: lock advice for every slot, and bracket-opponent holes
+
+Two deterministic tools in `src/edge.py` feed the weekly edge checklist (`python -m src.edge`). They don't
+decide a rule from data, so there's no pass or fail test. Hand-worked fixtures in `tests/test_edge_tools.py`
+check them. This file fixes their definitions before any live output is seen, and its results section holds
+the live output, written by `scripts/edge_tools_results.py`.
+
+## Data
+
+- ESPN weekly projections, `data/history/league/espn_proj_2026_wk14_17.csv`: 160 rostered players on
+  12 teams (12 to 14 a team), columns `team, player, pos, espn_status, espn_w14` to `espn_w17`. Positions:
+  21 QB, 52 RB, 64 WR, 23 TE. No K or D/ST rows. One player (Tyreek Hill, team 6) has blank projections.
+- Kickoffs: `data/raw/games.csv` (nflverse schedule), through `kickoff_table`.
+- My players' NFL teams: the `team` column of the latest `roster_ranges_wk<week>.csv`.
+
+## Shared definition: best legal lineup
+
+QB, 2 RB, 3 WR, TE, and FLEX (RB, WR, or TE), filled by projection: the top QB, the top 2 RBs, the top 3
+WRs, and the top TE, then the best remaining RB, WR, or TE at FLEX. Ties go to the earlier name in
+alphabetical order. A blank projection counts as 0. A player projected 0 or less never fills a slot (he's on
+a bye, out, or on IR), so the slot can be empty.
+
+## Tool 1: `lock_advice` (every lineup slot)
+
+ESPN locks each player at his own kickoff. For each starter in my best legal lineup:
+
+1. Backup = the best bench player eligible for the starter's slot by projection (the same position; any RB,
+   WR, or TE for FLEX). Bench players projected 0 or less aren't backups. Chains that move a player between
+   slots aren't considered.
+2. Outcomes, one per starter:
+   - **Backup kicks off earlier** (earlier `gameday`, or the same day and an earlier `gametime`): print the
+     break-even chance to play = backup projection / starter projection. Start the starter only if his
+     chance to play is at least that.
+   - **Backup plays in the same game** (same NFL team, or the two teams play each other): print that no
+     early switch is possible. Both lock at the same kickoff, so settle it from the inactives list.
+   - **Backup kicks off later, or at the same time in another game**: no line (you can wait for news).
+   - **No eligible bench player, or starter projected 0 or less**: no line.
+3. If ESPN shows a status other than ACTIVE for the starter, the line names it.
+
+Join: roster to ESPN file by `name_key` (src/playoffs.py: lowercase, no periods or apostrophes, no Jr., Sr.,
+II, III, IV, or V). If more than 1% of my roster's skill players don't match, the checklist prints the
+unmatched names and gives no lock advice.
+
+## Tool 2: `opponent_holes` (bracket-opponent weak spots)
+
+`opponent_holes(espn_weekly, opp_team_id, weeks, free_agents=None)`, for the two matchup weeks:
+
+1. Build the opponent's best legal lineup each week from the ESPN file.
+2. **Replacement bar** for each slot and week: the last-starter projection league-wide, from the same file.
+   Rank every rostered player at the position across all 12 teams that week (blank = 0):
+   - QB: 12th-best QB. RB: 24th-best RB. WR: 36th-best WR. TE: 12th-best TE (12 teams times the slots).
+   - FLEX: drop the top 24 RBs, top 36 WRs, and top 12 TEs; the bar is the 12th-best RB, WR, or TE left.
+   Every RB slot uses the RB bar, and every WR slot the WR bar.
+3. Outcomes, one per slot and week:
+   - **Empty**: no player projected above 0 fits the slot.
+   - **Below bar**: the starter's projection is strictly less than the bar.
+   - **OK**: at or above the bar (not listed).
+4. Free agents (only if a file with `player, pos, espn_w<week>` for both weeks is given): for each position
+   with a hole (FLEX: RB, WR, or TE), rank free agents by their two-week projected sum. Outcomes:
+   - **Block candidate**: the best leads the next best by 3.0 points or more (checklist item 4's block rule).
+   - **No block**: the lead is under 3.0.
+   - **No comparison**: only one free agent at the position (lead can't be judged), or none.
+   Free-agent weekly projections aren't on file in this repo yet, so this part can't run on live data.
+
+The ESPN file has no K or D/ST rows, so this tool checks skill slots only. Check the opponent's D/ST and
+kicker by hand.
+
+## How to run
+
+- Lock advice runs by itself in checklist item 1 for Weeks 14 to 17:
+  `python -m src.edge --season 2026 --week <last completed> --target-week <14-17>`. It needs
+  `roster_ranges_wk<week>.csv` (my players' NFL teams) and the ESPN weekly file.
+- Opponent holes print in item 4 when you add `--opponent <team_id>`; the matchup weeks are the target
+  week's pair (14-15 or 16-17). Add `--opponent-fa <file>` for the block check; a file without
+  `espn_w<week>` columns for both weeks is ignored.
+- `python scripts/edge_tools_results.py` reruns the live results below.
+
+<!-- results:start -->
+
+## Results (live files, Nov 28, 2026)
+
+Generated by `scripts/edge_tools_results.py` from `outputs/experiments/edge_tools/live.json`. Inputs: `data/history/league/espn_proj_2026_wk14_17.csv` (160 rows) and my players' NFL teams from `outputs/playoffs/2026/roster_ranges_wk11.csv`. ESPN projections as pulled; players ESPN lists as OUT still start if their projection is highest, and their lines name the status.
+
+### Lock advice, my team (7)
+
+Week 14 (14 players with a kickoff):
+
+- QB Brock Purdy (ESPN status OUT): Kirk Cousins locks before Brock Purdy (2026-12-10 20:15 against 2026-12-13 16:25). If Brock Purdy is uncertain when Kirk Cousins's game starts, start Brock Purdy only if his chance to play is at least 0.88 (16.5 / 18.8).
+- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (KC@CIN), so both lock at the same kickoff; settle it from the inactives list.
+- WR1 Ja'Marr Chase: no early switch possible. His backup Rashee Rice plays in the same game (KC@CIN), so both lock at the same kickoff; settle it from the inactives list.
+- WR2 Matthew Golden: Rashee Rice locks before Matthew Golden (2026-12-13 16:25 against 2026-12-13 20:20). If Matthew Golden is uncertain when Rashee Rice's game starts, start Matthew Golden only if his chance to play is at least 0.61 (9.0 / 14.6).
+
+Week 15 (14 players with a kickoff):
+
+- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (NE@KC), so both lock at the same kickoff; settle it from the inactives list.
+- TE T.J. Hockenson: Kyle Pitts locks before T.J. Hockenson (2026-12-20 13:00 against 2026-12-20 20:20). If T.J. Hockenson is uncertain when Kyle Pitts's game starts, start T.J. Hockenson only if his chance to play is at least 0.85 (8.9 / 10.5).
+
+Week 16 (14 players with a kickoff):
+
+- QB Brock Purdy (ESPN status OUT): Kirk Cousins locks before Brock Purdy (2026-12-27 13:00 against 2026-12-27 16:25). If Brock Purdy is uncertain when Kirk Cousins's game starts, start Brock Purdy only if his chance to play is at least 0.85 (15.9 / 18.7).
+- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (SF@KC), so both lock at the same kickoff; settle it from the inactives list.
+
+Week 17 (14 players with a kickoff):
+
+- QB Brock Purdy (ESPN status OUT): Kirk Cousins locks before Brock Purdy (2027-01-03 13:00 against 2027-01-03 20:20). If Brock Purdy is uncertain when Kirk Cousins's game starts, start Brock Purdy only if his chance to play is at least 0.82 (17.2 / 21.1).
+- RB1 Kenneth Walker III (ESPN status OUT): no early switch possible. His backup Emmett Johnson plays in the same game (KC@LAC), so both lock at the same kickoff; settle it from the inactives list.
+- WR2 Matthew Golden: Rashee Rice locks before Matthew Golden (2027-01-03 13:00 against 2027-01-04 20:15). If Matthew Golden is uncertain when Rashee Rice's game starts, start Matthew Golden only if his chance to play is at least 0.63 (9.3 / 14.8).
+- WR3 Nico Collins: Rashee Rice locks before Nico Collins (2027-01-03 13:00 against 2027-01-04 20:15). If Nico Collins is uncertain when Rashee Rice's game starts, start Nico Collins only if his chance to play is at least 0.77 (9.3 / 12.0).
+
+### Replacement bars (last starter league-wide)
+
+| Week | QB | RB | WR | TE | FLEX |
+|---|---|---|---|---|---|
+| 14 | 17.23 | 11.04 | 8.46 | 7.80 | 8.14 |
+| 15 | 15.73 | 11.24 | 8.93 | 8.90 | 8.38 |
+
+### Opponent holes, Weeks 14–15 (bracket not set)
+
+Team 10 (14 players in the file, 0 holes):
+
+- Bracket opponent, team 10, Weeks 14–15 (ESPN weekly projections; skill slots only, check D/ST and K by hand): no empty or below-bar slots.
+
+Team 4 (14 players in the file, 0 holes):
+
+- Bracket opponent, team 4, Weeks 14–15 (ESPN weekly projections; skill slots only, check D/ST and K by hand): no empty or below-bar slots.
+
+Team 6 (13 players in the file, 1 hole):
+
+- Bracket opponent, team 6, Weeks 14–15 (ESPN weekly projections; skill slots only, check D/ST and K by hand). Holes against the last-starter bar (12th-best QB and TE, 24th RB, 36th WR, 12th FLEX league-wide):
+  - Week 15 QB: Caleb Williams 15.6 (bar 15.7)
+  - Free-agent weekly projections aren't on file, so the block check (best free agent leads the next by 3 or more over the two weeks) can't run.
+
+Team 11 (12 players in the file, 3 holes):
+
+- Bracket opponent, team 11, Weeks 14–15 (ESPN weekly projections; skill slots only, check D/ST and K by hand). Holes against the last-starter bar (12th-best QB and TE, 24th RB, 36th WR, 12th FLEX league-wide):
+  - Week 14 WR3: Khalil Shakir 7.9 (bar 8.5)
+  - Week 14 FLEX: Keenan Allen 5.7 (bar 8.1)
+  - Week 15 FLEX: Khalil Shakir 7.9 (bar 8.4)
+  - Free-agent weekly projections aren't on file, so the block check (best free agent leads the next by 3 or more over the two weeks) can't run.
+
+Free-agent weekly projections aren't on file (`free_agents_2026_wk12.csv` has no weekly projection columns), so the free-agent block check didn't run.
+
+<!-- results:end -->
