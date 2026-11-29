@@ -167,5 +167,16 @@ class ZeroStarts(unittest.TestCase):
         self.assertEqual(z["covered"].to_dict(), {101: True, 105: True, 106: True, 201: False, 302: True, 107: True})
 
 
+class NamedPosMatchesRule(unittest.TestCase):
+    def test_named_pos_from_result(self):
+        import re
+        from src.news import NAMED_POS
+        doc = (ROOT / "docs" / "rules" / "backup_lookup.md").read_text()
+        m = re.findall(r"Named positions: ([A-Z, ]+|none)", doc)
+        # the latest run's line sets NAMED_POS; "none" means an empty set
+        want = set() if m[-1] == "none" else {p.strip() for p in m[-1].split(",")}
+        self.assertEqual(NAMED_POS, want)
+
+
 if __name__ == "__main__":
     unittest.main()
