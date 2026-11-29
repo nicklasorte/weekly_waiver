@@ -209,5 +209,32 @@ class TestRookieOffset(unittest.TestCase):
         self.assertGreater(p1[1], 0.99)
 
 
+class TestRookieWiring(unittest.TestCase):
+    def test_fit_sim_rookie_offset_and_spread(self):
+        from src.draft import fit_sim
+        # 4 WR non-keeper picks, round 1; rookies r1, r2; plus a kicker (not skill) and a keeper (ignored)
+        picks = pd.DataFrame(dict(keeper=[0, 0, 0, 0, 0, 1], pos=["WR", "WR", "WR", "WR", "K", "WR"],
+                                  pick=[1, 2, 3, 4, 5, 6], round=[1] * 6, ecr_overall=[11.0, 2.0, 3.0, 14.0, None, 1.0],
+                                  rookie=[True, False, False, True, False, False], team_id=[1] * 6))
+        f = fit_sim(picks, True, rookie=True)
+        # pick - ECR: -10, 0, 0, -10 -> WR offset = median -5
+        self.assertEqual(f["off"]["WR"], -5.0)
+        # rookies after the offset: 1-11+5 = -5 and 4-14+5 = -5 -> rookie offset -5
+        self.assertEqual(f["rookie_off"], -5.0)
+        # residuals with both offsets: rookies 0, 0; veterans 0-(-5) = +5, +5 -> MAD around median 2.5 is 2.5 -> sd 1.4826 * 2.5
+        self.assertAlmostEqual(f["sd"]["(0, 3]"], 1.4826 * 2.5)
+        self.assertNotIn("rookie_off", fit_sim(picks, True))  # off by default
+
+    def test_use_rookie_reads_the_registered_result(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from src.draft import _use_rookie
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(_use_rookie(Path(d)))  # no result file -> no rookie offset
+            (Path(d) / "d4_rookie.json").write_text(json.dumps({"adopt": True}))
+            self.assertTrue(_use_rookie(Path(d)))
+
+
 if __name__ == "__main__":
     unittest.main()
