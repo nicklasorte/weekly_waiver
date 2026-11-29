@@ -422,3 +422,16 @@ class EdgeWording(unittest.TestCase):
         md = checklist(None, None, None, None, None, 14)
         # hand check: the lineup item tells you to start the ESPN-ordered lineup (round-3 E7)
         self.assertIn("Set the ESPN-ordered lineup after", md)
+
+
+class TwoWeekDst(unittest.TestCase):
+    def test_pairs_and_gain(self):
+        from src.streamers import two_week_pairs
+        d = pd.DataFrame(dict(season=2025, week=[1, 2, 1, 2, 1], unit=["A", "A", "B", "B", "C"],
+                              p_vegas=[5.0, 5.0, 7.0, 5.0, 9.0], pts=[4.0, 6.0, 10.0, 3.0, 1.0]))
+        p = two_week_pairs(d)
+        # hand check: C has no Week 2 row -> no window. A and B, weeks 1-2: projections 10 and 12 -> gap 2;
+        # higher (B) realized 13, lower (A) 10 -> gain +3. One pair only.
+        self.assertEqual(len(p), 1)
+        self.assertAlmostEqual(p["gap"].iloc[0], 2.0)
+        self.assertAlmostEqual(p["gain"].iloc[0], 3.0)
