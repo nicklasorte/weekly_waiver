@@ -1,0 +1,49 @@
+{
+ "seasons": {
+  "2023": {
+   "league": 0.1709,
+   "rookie": 0.1793,
+   "rookie_better": false
+  },
+  "2024": {
+   "league": 0.1326,
+   "rookie": 0.1278,
+   "rookie_better": true
+  },
+  "2025": {
+   "league": 0.186,
+   "rookie": 0.1798,
+   "rookie_better": true
+  },
+  "2026": {
+   "league": 0.3054,
+   "rookie": 0.3049,
+   "rookie_better": true
+  }
+ },
+ "counts": {
+  "2023": {
+   "rookie_picks": 17,
+   "rookies_in_pool": 24,
+   "rookie_off_fit": -7.0
+  },
+  "2024": {
+   "rookie_picks": 17,
+   "rookies_in_pool": 29,
+   "rookie_off_fit": -8.0
+  },
+  "2025": {
+   "rookie_picks": 18,
+   "rookies_in_pool": 31,
+   "rookie_off_fit": -8.0
+  },
+  "2026": {
+   "rookie_picks": 10,
+   "rookies_in_pool": 18,
+   "rookie_off_fit": -9.0
+  }
+ },
+ "rookie_wins": "3 of 4",
+ "adopt": true,
+ "rookie_off_all_seasons": -8.5
+}

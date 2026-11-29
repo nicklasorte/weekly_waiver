@@ -1,0 +1,82 @@
+{
+ "seasons": {
+  "2023": {
+   "d5": 1490.0,
+   "d7": 1495.7,
+   "d7v2": 1564.3,
+   "nick": 1590.4,
+   "qbs": {
+    "d5": 2,
+    "d7": 1,
+    "d7v2": 1,
+    "nick": 2
+   }
+  },
+  "2024": {
+   "d5": 1422.8,
+   "d7": 1518.0,
+   "d7v2": 1566.7,
+   "nick": 1502.2,
+   "qbs": {
+    "d5": 2,
+    "d7": 2,
+    "d7v2": 2,
+    "nick": 3
+   }
+  },
+  "2025": {
+   "d5": 1330.5,
+   "d7": 1352.0,
+   "d7v2": 1352.7,
+   "nick": 1404.9,
+   "qbs": {
+    "d5": 2,
+    "d7": 2,
+    "d7v2": 2,
+    "nick": 3
+   }
+  }
+ },
+ "total": {
+  "d5": 4243.3,
+  "d7": 4365.7,
+  "d7v2": 4483.7,
+  "nick": 4497.5
+ },
+ "d7_check": {
+  "expected": 4365.7,
+  "got": 4365.7,
+  "ok": true
+ },
+ "v2_beats_nick": "1 of 3",
+ "v2_beats_nick_by_season": {
+  "2023": false,
+  "2024": true,
+  "2025": false
+ },
+ "v2_beats_nick_total": false,
+ "v2_beats_d7": "3 of 3",
+ "live_picks": 37,
+ "bench_picks": 13,
+ "bench_picks_by_season": {
+  "2023": 5,
+  "2024": 4,
+  "2025": 4
+ },
+ "bench_pos": {
+  "WR": 5,
+  "RB": 5,
+  "QB": 2,
+  "TE": 1
+ },
+ "d7_pos_at_bench_picks": {
+  "WR": 8,
+  "RB": 3,
+  "QB": 2
+ },
+ "passes": false,
+ "assistant": "d7",
+ "n_draws": 500,
+ "bench_eps": 1.0,
+ "note": "Realized lineup points, Rounds 1-13 skill picks plus keepers. v2 differs from D7 only at bench picks."
+}
