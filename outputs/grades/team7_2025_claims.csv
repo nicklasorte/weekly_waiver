@@ -1,0 +1,14 @@
+season,week,team,tx_id,tx_type,added,position,dropped,first_week,last_week,n_weeks,partial,add_pts,add_started_pts,drop_pts,add_minus_drop,best_fa,best_fa_pts,add_minus_best_fa,note
+2025,3,7,e412462c,FREEAGENT,Jared Goff,QB,,3,6,4,False,62.339999999999996,0.0,0.0,62.339999999999996,Sam Darnold,80.44,-18.1,no drop (open roster spot)
+2025,5,7,cca635fb,WAIVER,Theo Johnson,TE,,5,8,4,False,46.6,26.0,0.0,46.6,Oronde Gadsden,62.3,-15.699999999999996,no drop (open roster spot)
+2025,5,7,d00b8730,WAIVER,Nick Folk,K,Chris Boswell,5,8,4,False,38.0,38.0,,,,,,dropped player's points not on file; no free-agent data for K
+2025,7,7,73bd0081,WAIVER,Zach Ertz,TE,Theo Johnson,7,10,4,False,36.3,30.699999999999996,46.8,-10.5,Oronde Gadsden,64.2,-27.900000000000006,
+2025,8,7,d8c36b97,WAIVER,Falcons D/ST,DST,,8,11,4,False,,-1.0,0.0,,,,,no drop (open roster spot); no free-agent data for DST; added player's points not on file for every week (off all rosters)
+2025,8,7,2f65714f,FREEAGENT,Cade Otton,TE,Hollywood Brown,8,11,4,False,30.0,8.0,14.3,15.7,Colston Loveland,53.1,-23.1,
+2025,9,7,4f199bfc,WAIVER,Jason Myers,K,,9,12,4,False,51.0,51.0,0.0,51.0,,,,no drop (open roster spot); no free-agent data for K
+2025,10,7,a9566d61,WAIVER,Josh Downs,WR,Cade Otton,10,13,4,False,8.2,0.0,31.0,-22.8,Michael Wilson,53.3,-45.099999999999994,
+2025,11,7,94441a33,FREEAGENT,Falcons D/ST,DST,Nick Folk,11,14,4,False,,-1.0,,,,,,dropped player's points not on file; no free-agent data for DST; added player's points not on file for every week (off all rosters)
+2025,14,7,f3413d1c,WAIVER,Trevor Lawrence,QB,Josh Downs,14,17,4,False,117.94,19.36,26.800000000000004,91.13999999999999,Tyler Shough,78.38,39.56,
+2025,15,7,20a548d7,FREEAGENT,Colby Parkinson,TE,,15,17,3,True,39.900000000000006,39.900000000000006,0.0,39.900000000000006,Chig Okonkwo,38.2,1.7000000000000028,no drop (open roster spot); 3 of 4 weeks complete
+2025,16,7,d6986720,WAIVER,Saints D/ST,DST,,16,17,2,True,31.0,19.0,0.0,31.0,,,,no drop (open roster spot); no free-agent data for DST; 2 of 4 weeks complete
+2025,16,7,3c9cf1dd,FREEAGENT,Chris Godwin Jr.,WR,,16,17,2,True,25.8,25.8,0.0,25.8,Parker Washington,38.5,-12.7,no drop (open roster spot); 2 of 4 weeks complete

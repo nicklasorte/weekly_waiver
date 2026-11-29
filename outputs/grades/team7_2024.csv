@@ -1,0 +1,18 @@
+season,week,team,status,phase,actual,espn,best,actual_minus_espn,best_minus_actual,deviated,espn_valid,n_starters_proj0,n_missing_proj,missing_proj,vs_espn_QB,vs_espn_RB,vs_espn_WR,vs_espn_TE,vs_espn_FLEX,vs_espn_K,vs_espn_DST,vs_best_QB,vs_best_RB,vs_best_WR,vs_best_TE,vs_best_FLEX,vs_best_K,vs_best_DST,costs,n_adds,add_pts,drop_pts,add_minus_drop,best_fa_pts,add_minus_best_fa,claims
+2024,1,7,graded,regular,124.7,118.5,126.7,6.2,2.0,True,True,0,0,,0.0,0.0,0.0,0.0,6.2,0.0,0.0,0.0,0.0,-2.0,0.0,0.0,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2024,2,7,graded,regular,105.6,114.0,118.64,-8.4,13.04,True,True,0,0,,0.0,0.0,0.0,0.0,-8.4,0.0,0.0,-4.14,-8.4,0.0,0.0,-0.5,0.0,0.0,FLEX -8.4 (started Tyler Allgeier; ESPN Zach Charbonnet),0,0.0,0.0,0.0,0.0,0.0,
+2024,3,7,graded,regular,137.48,137.48,150.54,0.0,13.06,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-13.06,0.0,0.0,0.0,0.0,0.0,0.0,,1,28.64,33.84,-5.2,90.02,-61.38,+Derek Carr / -Justin Herbert
+2024,4,7,graded,regular,103.8,114.76,127.06,-10.96,23.26,True,True,0,0,,-16.56,0.0,0.0,0.0,5.6,0.0,0.0,-16.56,0.0,-6.7,0.0,0.0,0.0,0.0,QB -16.6 (started Aaron Rodgers; ESPN Jordan Love),0,0.0,0.0,0.0,0.0,0.0,
+2024,5,7,graded,regular,84.96,88.46,88.46,-3.5,3.5,True,True,1,0,,0.0,0.0,0.0,0.0,-3.5,0.0,0.0,0.0,0.0,-1.0,0.0,-2.5,0.0,0.0,FLEX -3.5 (started Joe Mixon; ESPN Mike Williams),2,57.4,12.6,44.8,64.0,-6.6,+Patriots D/ST / -Lions D/ST; +Tucker Kraft / -Derek Carr
+2024,6,7,graded,regular,117.62,117.62,154.62,0.0,37.0,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-12.9,-17.7,0.0,-6.4,0.0,0.0,,1,37.0,,,,,+Chargers D/ST / -Patriots D/ST
+2024,7,7,graded,regular,97.1,97.1,99.1,0.0,2.0,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2.0,0.0,0.0,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2024,8,7,graded,regular,112.54,105.94,124.12,6.6,11.58,True,True,0,0,,0.0,0.0,0.0,0.0,6.6,0.0,0.0,-11.58,0.0,0.0,0.0,0.0,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2024,9,7,graded,regular,110.78,118.58,119.68,-7.8,8.9,True,True,1,0,,0.0,0.0,0.0,0.0,-7.8,0.0,0.0,0.0,0.0,-1.1,0.0,-7.8,0.0,0.0,FLEX -7.8 (started Dallas Goedert; ESPN Tyler Allgeier),1,32.94,40.44,-7.5,74.66,-41.72,+Kirk Cousins / -Aaron Rodgers
+2024,10,7,graded,regular,95.04,95.04,104.44,0.0,9.4,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-3.0,-6.4,0.0,0.0,,1,80.6,9.7,70.9,54.5,26.1,+Jonnu Smith / -Mike Williams
+2024,11,7,graded,regular,123.44,123.44,151.54,0.0,28.1,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-17.0,-11.1,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2024,12,7,graded,regular,154.02,154.02,158.72,0.0,4.7,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-4.7,0.0,0.0,,2,,,,,,+Jake Elliott / -Younghoe Koo; +Titans D/ST / -Chargers D/ST
+2024,13,7,graded,regular,126.8,143.66,144.96,-16.86,18.16,True,True,0,0,,-16.86,0.0,0.0,0.0,0.0,0.0,0.0,-16.86,0.0,0.0,0.0,-1.3,0.0,0.0,QB -16.9 (started Kirk Cousins; ESPN Jordan Love),1,,,,,,+Jets D/ST / -Titans D/ST
+2024,14,7,graded,regular,96.14,118.64,118.64,-22.5,22.5,True,True,0,0,,0.0,-22.5,0.0,0.0,0.0,0.0,0.0,0.0,-22.5,0.0,0.0,0.0,0.0,0.0,RB -22.5 (started Tyler Allgeier; ESPN Zach Charbonnet),1,,,,,,+Saints D/ST / -Jets D/ST
+2024,15,7,graded,playoff,105.36,113.06,113.06,-7.7,7.7,True,True,1,0,,0.0,0.0,0.0,0.0,-7.7,0.0,0.0,0.0,-5.0,0.0,0.0,-2.7,0.0,0.0,FLEX -7.7 (started Tucker Kraft; ESPN Zach Charbonnet),2,39.0,,,,,+Bengals D/ST / -Saints D/ST; +Zane Gonzalez / -Jake Elliott
+2024,16,7,graded,playoff,158.28,158.28,158.28,0.0,0.0,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,1,21.0,,,,,+Justin Tucker / -Zane Gonzalez
+2024,17,7,graded,playoff,107.7,107.7,110.1,0.0,2.4,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2.4,0.0,0.0,,1,16.0,0.0,16.0,,,+Seahawks D/ST / -none
