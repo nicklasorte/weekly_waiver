@@ -546,6 +546,13 @@ def _use_offsets() -> bool:
     return f.exists() and json.loads(f.read_text())["simulator"] == "league"
 
 
+def _use_rookie(out: Path = OUT) -> bool:
+    """docs/rules/rookie_offset.md: the live assistant adds the rookie offset only if d4_rookie adopted it.
+    The D6/D7 replays don't use it (they keep the simulator their rules were decided with)."""
+    f = out / "d4_rookie.json"
+    return f.exists() and bool(json.loads(f.read_text())["adopt"])
+
+
 def _replay_boards():
     d = frame()
     for s in (2023, 2024, 2025):
@@ -927,8 +934,9 @@ def interim_2027() -> pd.DataFrame:
     e["in_pool"] = e["pos_rank"] <= e["pos"].map(POOL)
     m = ids().dropna(subset=["fantasypros_id"]).drop_duplicates("fantasypros_id")
     e["id"] = e["id"].astype(str)
-    e = e.merge(m[["fantasypros_id", "espn_id"]], left_on="id", right_on="fantasypros_id", how="left")
-    d = pd.concat([frame(), e], ignore_index=True)
+    e = e.merge(m[["fantasypros_id", "espn_id", "draft_year"]], left_on="id", right_on="fantasypros_id", how="left")
+    e["rookie"] = pd.to_numeric(e["draft_year"], errors="coerce") == 2027  # empty until the ID map carries the 2027 class
+    d = pd.concat([frame(), e.drop(columns=["draft_year"])], ignore_index=True)
     d["A"] = project(d, 2027, "A")
     b = board(d, 2027)
     b["scrape_date"] = str(e["scrape_date"].iloc[0])
@@ -991,7 +999,7 @@ def assist(slot: int, taken_csv: str | None = None, n: int = 10, n_sims: int = 3
     my_now = next(p for p in mine if p >= cur)
     my_next = next((p for p in mine if p > my_now), None)
     picks = league_picks()
-    fit = fit_sim(picks, _use_offsets())
+    fit = fit_sim(picks, _use_offsets(), rookie=_use_rookie())
     roster = b[b["espn_id"].isin(set(taken[taken["pick"].isin(mine)]["espn_player_id"]))][["pos", "proj"]]
     pool = b[~b["espn_id"].isin(set(taken["espn_player_id"])) & b["espn_id"].notna()]
     between = [] if my_next is None else [(p, (p - 1) // N_TEAMS + 1, snake_slot(p)) for p in range(my_now + 1, my_next)]
