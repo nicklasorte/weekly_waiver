@@ -1,0 +1,99 @@
+"""Wire model as the playoff-board default (docs/rules/e3_pooled.md passed Nov 28, 2026)."""
+from __future__ import annotations
+
+import inspect
+import unittest
+
+import pandas as pd
+
+import src.playoffs as po
+
+
+def _panel() -> pd.DataFrame:
+    rows = []
+    roster = [("QB1", "QB", 20.0), ("RB1", "RB", 10.0), ("RB2", "RB", 10.0), ("RB3", "RB", 1.0),
+              ("WR1", "WR", 10.0), ("WR2", "WR", 10.0), ("WR3", "WR", 3.0), ("TE1", "TE", 5.0)]
+    for name, pos, pts in roster:
+        for w in (1, 2, 3):
+            rows.append(dict(season=2030, week=w, player_id=name, player_display_name=name, position=pos,
+                             team="AAA", pts=pts, on_wire=False))
+    for name, pts in (("WX", 8.0), ("WY", 4.0)):
+        for w in (1, 2, 3):
+            rows.append(dict(season=2030, week=w, player_id=name, player_display_name=name, position="WR",
+                             team="AAA", pts=pts, on_wire=True))
+    return pd.DataFrame(rows)
+
+
+def _games() -> pd.DataFrame:
+    return pd.DataFrame(dict(season=[2030], game_type=["REG"], week=[14], home_team=["AAA"], away_team=["BBB"]))
+
+
+def _roster() -> pd.DataFrame:
+    p = _panel()
+    return p[~p["on_wire"]].drop_duplicates("player_id")[["player_display_name", "position"]].rename(
+        columns={"player_display_name": "name"}).reset_index(drop=True)
+
+
+def _wire(rows) -> pd.DataFrame:
+    return pd.DataFrame(rows, columns=["player_id", "season", "week", "pred"])
+
+
+def _board(method, wire=None, week=3):
+    t, _ = po.score_current(_panel(), _games(), 2030, week, [14], _roster(), method=method, final_weeks=[],
+                            wire_preds=wire)
+    return t.set_index("player_display_name")["gain_weighted"].to_dict()
+
+
+class WireDefault(unittest.TestCase):
+    def test_default_method_is_wire(self):
+        self.assertEqual(po.DEFAULT_METHOD, "wire_ppg")
+        self.assertEqual(inspect.signature(po.score_current).parameters["method"].default, "wire_ppg")
+
+    # Hand-worked shrunk values (SHRINK_K = 3, 3 games each). WR prior = mean season ppg of the wire pool
+    # (WX 8, WY 4) = 6; QB/RB/TE have no pool players, so their prior is the mean of all ten players = 81 / 10 = 8.1.
+    # Roster: QB1 (60+24.3)/6 = 14.05, RB1 = RB2 = (30+24.3)/6 = 9.05, RB3 (3+24.3)/6 = 4.55,
+    #         WR1 = WR2 = (30+18)/6 = 8, WR3 (9+18)/6 = 4.5, TE1 (15+24.3)/6 = 6.55.
+    # Base lineup WRs 8, 8, 4.5 and FLEX RB3 4.55. Roster players have no wire prediction, so they keep shrunk.
+
+    def test_shrunk_still_available(self):
+        # WX shrunk (24+18)/6 = 7: drop WR3 -> WRs 8, 8, 7, FLEX RB3 stays: gain 7 - 4.5 = 2.5
+        #   (drop RB3 instead: +2.5 - 0.05 = 2.45, smaller)
+        # WY shrunk (12+18)/6 = 5: drop WR3 -> gain 5 - 4.5 = 0.5
+        g = _board("shrunk_ppg")
+        self.assertAlmostEqual(g["WX"], 2.5)
+        self.assertAlmostEqual(g["WY"], 0.5)
+
+    def test_wire_ranks_by_wire_prediction(self):
+        wire = _wire([("WX", 2030, 3, 2.0), ("WY", 2030, 3, 9.0)])
+        # WX 2.0 is below every bench option, so the best swap loses points: gain floored at 0
+        # WY 9.0: drop WR3 -> WRs 9, 8, 8: gain 9 - 4.5 = 4.5
+        g = _board("wire_ppg", wire)
+        self.assertAlmostEqual(g["WX"], 0.0)
+        self.assertAlmostEqual(g["WY"], 4.5)
+
+    def test_player_without_prediction_keeps_shrunk(self):
+        # partly finished refit: WX has no week-3 row (only week 2), so he keeps shrunk 7 (gain 2.5); WY 9.0 (gain 4.5)
+        wire = _wire([("WY", 2030, 3, 9.0), ("WX", 2030, 2, 0.5)])
+        g = _board("wire_ppg", wire)
+        self.assertAlmostEqual(g["WX"], 2.5)
+        self.assertAlmostEqual(g["WY"], 4.5)
+
+    def test_stale_predictions_stop(self):
+        # predictions stop at week 2 (the refit hasn't seen week 3): don't silently fall back to shrunk for everyone
+        wire = _wire([("WX", 2030, 2, 2.0), ("WY", 2030, 2, 9.0)])
+        with self.assertRaises(SystemExit) as cm:
+            _board("wire_ppg", wire)
+        self.assertIn("--refit main", str(cm.exception))
+
+    def test_missing_file_stops(self):
+        old = po.WIRE_PREDS
+        po.WIRE_PREDS = po.ROOT / "does_not_exist.csv.gz"
+        try:
+            with self.assertRaises(SystemExit):
+                _board("wire_ppg", None)
+        finally:
+            po.WIRE_PREDS = old
+
+
+if __name__ == "__main__":
+    unittest.main()
