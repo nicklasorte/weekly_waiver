@@ -178,5 +178,25 @@ class NamedPosMatchesRule(unittest.TestCase):
         self.assertEqual(NAMED_POS, want)
 
 
+
+class LoadChart(unittest.TestCase):
+    def test_epoch_ms_and_filters(self):
+        import tempfile
+        from src.news import load_chart
+        csv = ("dt,team,player_name,espn_id,gsis_id,pos_grp_id,pos_grp,pos_id,pos_name,pos_abb,pos_slot,pos_rank\n"
+               "2026-11-27T17:24:38Z,KC,Emmett Johnson,4832955,00-1,1,3WR 1TE,1,Running Back,RB,1,1\n"
+               "2026-11-27T17:24:38Z,KC,Defender,9,00-2,16,Base 4-3 D,11,Left End,LDE,1,1\n"
+               "2026-11-27T17:24:38Z,KC,Receiver,10,00-3,1,3WR 1TE,2,Wide Receiver,WR,1,1\n")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "c.csv"
+            f.write_text(csv)
+            c = load_chart(2026, path=f)
+        # hand check: only the RB row survives (defense and WR dropped);
+        # 2026-11-27T17:24:38Z = 1,795,800,278 s since 1970 -> 1795800278000 ms
+        self.assertEqual(len(c), 1)
+        self.assertEqual(int(c.dt.iloc[0]), 1795800278000)
+        self.assertEqual(int(c.pid.iloc[0]), 4832955)
+
+
 if __name__ == "__main__":
     unittest.main()
