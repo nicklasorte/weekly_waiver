@@ -1,0 +1,12 @@
+{
+ "team_seasons": 36,
+ "trials": 300,
+ "pass_rate": {
+  "chooser_sd=15,luck_sd=60": 0.15,
+  "chooser_sd=15,luck_sd=80": 0.1,
+  "chooser_sd=30,luck_sd=60": 0.42,
+  "chooser_sd=30,luck_sd=80": 0.33,
+  "chooser_sd=50,luck_sd=60": 0.76,
+  "chooser_sd=50,luck_sd=80": 0.53
+ }
+}

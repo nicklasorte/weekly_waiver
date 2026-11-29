@@ -1,0 +1,96 @@
+{
+ "team_seasons": 36,
+ "keepers": 80,
+ "totals": {
+  "rule": 873.9,
+  "actual": 2052.6,
+  "v2": 620.0
+ },
+ "totals_by_season": {
+  "rule": {
+   "2024": 617.2,
+   "2025": 276.1,
+   "2026": -19.4
+  },
+  "actual": {
+   "2024": 712.9,
+   "2025": 189.8,
+   "2026": 1149.8
+  },
+  "v2": {
+   "2024": 380.0,
+   "2025": 7.7,
+   "2026": 232.3
+  }
+ },
+ "rule_vs_actual": {
+  "total": -1178.6,
+  "ci": [
+   -2144.4,
+   -332.7
+  ],
+  "by_season": {
+   "2024": -95.8,
+   "2025": 86.3,
+   "2026": -1169.2
+  },
+  "team_seasons_better": 9,
+  "worse": 20,
+  "same": 7
+ },
+ "rule_vs_v2": {
+  "total": 254.0,
+  "ci": [
+   -354.2,
+   796.4
+  ],
+  "by_season": {
+   "2024": 237.2,
+   "2025": 268.5,
+   "2026": -251.7
+  },
+  "team_seasons_better": 17,
+  "worse": 14,
+  "same": 5
+ },
+ "complete_seasons_only": {
+  "actual": {
+   "total": -9.5,
+   "ci": [
+    -460.6,
+    412.7
+   ],
+   "by_season": {
+    "2024": -95.8,
+    "2025": 86.3
+   },
+   "team_seasons_better": 8,
+   "worse": 10,
+   "same": 6
+  },
+  "v2": {
+   "total": 505.7,
+   "ci": [
+    169.5,
+    838.2
+   ],
+   "by_season": {
+    "2024": 237.2,
+    "2025": 268.5
+   },
+   "team_seasons_better": 14,
+   "worse": 6,
+   "same": 4
+  }
+ },
+ "players_kept": {
+  "rule": 79,
+  "v2": 53,
+  "actual": 80
+ },
+ "rule_same_set_as_actual": 5,
+ "rule_same_set_as_v2": 5,
+ "realized_2026_weeks": 11,
+ "outcome": "fail against both",
+ "passes": false
+}
