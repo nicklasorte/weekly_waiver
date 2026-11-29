@@ -1,0 +1,18 @@
+season,week,team,status,phase,actual,espn,best,actual_minus_espn,best_minus_actual,deviated,espn_valid,n_starters_proj0,n_missing_proj,missing_proj,vs_espn_QB,vs_espn_RB,vs_espn_WR,vs_espn_TE,vs_espn_FLEX,vs_espn_K,vs_espn_DST,vs_best_QB,vs_best_RB,vs_best_WR,vs_best_TE,vs_best_FLEX,vs_best_K,vs_best_DST,costs,n_adds,add_pts,drop_pts,add_minus_drop,best_fa_pts,add_minus_best_fa,claims
+2023,1,7,graded,regular,96.96,96.96,103.44,0.0,6.48,False,False,9,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-6.48,0.0,0.0,0.0,0.0,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2023,2,7,graded,regular,106.16,106.16,110.66,0.0,4.5,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2.7,-0.4,0.0,-1.4,0.0,0.0,,1,19.2,32.1,-12.9,97.2,-78.0,+Chuba Hubbard / -Alvin Kamara
+2023,3,7,graded,regular,147.86,147.86,151.76,0.0,3.9,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-3.9,0.0,0.0,0.0,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2023,4,7,graded,regular,91.96,91.96,99.76,0.0,7.8,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1.5,0.0,-6.3,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2023,5,7,graded,regular,60.22,60.22,62.42,0.0,2.2,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2.2,0.0,0.0,,3,45.0,0.0,23.0,54.52,-31.52,+Matt Prater / -Jason Myers; +Jake Ferguson / -none; +Commanders D/ST / -Browns D/ST
+2023,6,7,graded,regular,93.88,107.18,113.58,-13.3,19.7,True,True,0,0,,0.0,-13.3,0.0,0.0,0.0,0.0,0.0,0.0,-13.3,0.0,-2.9,-3.5,0.0,0.0,RB -13.3 (started Emari Demercado; ESPN Chuba Hubbard),2,20.1,0.0,20.1,52.7,-32.6,+Falcons D/ST / -Commanders D/ST; +Emari Demercado / -none
+2023,7,7,graded,regular,71.74,81.24,81.24,-9.5,9.5,True,True,2,0,,0.0,0.0,0.0,0.0,-9.5,0.0,0.0,0.0,0.0,0.0,0.0,-9.5,0.0,0.0,FLEX -9.5 (started Deebo Samuel; ESPN Emari Demercado),1,,,,,,+Rams D/ST / -Falcons D/ST
+2023,8,7,graded,regular,98.26,98.26,104.96,0.0,6.7,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-6.7,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2023,9,7,graded,regular,90.52,81.02,100.96,9.5,10.44,True,True,0,0,,0.0,0.0,0.0,9.5,0.0,0.0,0.0,-6.54,0.0,0.0,0.0,-3.9,0.0,0.0,,1,49.9,0.0,49.9,45.0,4.9,+Brandin Cooks / -none
+2023,10,7,graded,regular,121.82,128.72,150.82,-6.9,29.0,True,True,0,0,,0.0,0.0,0.0,0.8,-7.7,0.0,0.0,0.0,-3.7,-14.5,0.0,-10.8,0.0,0.0,FLEX -7.7 (started Chuba Hubbard; ESPN Jake Ferguson),1,34.0,0.0,34.0,,,+Jets D/ST / -none
+2023,11,7,graded,regular,88.1,96.66,103.26,-8.56,15.16,True,True,0,0,,-4.06,0.0,0.0,0.0,-4.5,0.0,0.0,-4.06,-2.6,0.0,-6.4,-2.1,0.0,0.0,FLEX -4.5 (started AJ Dillon; ESPN David Njoku); QB -4.1 (started Tua Tagovailoa; ESPN Kyler Murray),1,53.9,0.0,53.9,80.1,-26.2,+Kyler Murray / -none
+2023,12,7,graded,regular,128.24,115.04,138.74,13.2,10.5,True,True,0,0,,0.0,0.0,0.0,0.0,13.2,0.0,0.0,0.0,0.0,-10.5,0.0,0.0,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2023,13,7,graded,regular,177.7,167.2,202.2,10.5,24.5,True,True,0,0,,0.0,0.0,0.0,0.0,10.5,0.0,0.0,0.0,-13.7,0.0,0.0,-10.8,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2023,14,7,graded,regular,123.2,123.2,144.0,0.0,20.8,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-14.9,-5.9,0.0,0.0,,1,,,,,,+Matt Gay / -Matt Prater
+2023,15,7,graded,playoff,115.86,116.24,126.74,-0.38,10.88,True,True,0,0,,-0.38,0.0,0.0,0.0,0.0,0.0,0.0,-0.38,-10.5,0.0,0.0,0.0,0.0,0.0,QB -0.4 (started Tua Tagovailoa; ESPN Kyler Murray),2,18.0,23.0,-5.0,,,+Rams D/ST / -Jets D/ST; +Nick Folk / -Matt Gay
+2023,16,7,graded,playoff,102.9,102.9,122.38,0.0,19.48,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-4.88,-2.2,-9.3,0.0,-3.1,0.0,0.0,,0,0.0,0.0,0.0,0.0,0.0,
+2023,17,7,graded,playoff,127.98,127.98,147.98,0.0,20.0,False,True,0,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-20.0,0.0,0.0,0.0,0.0,0.0,,1,16.0,,,,,+Ka'imi Fairbairn / -Nick Folk

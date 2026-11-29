@@ -1,0 +1,4 @@
+season,week,team,tx_id,tx_type,added,position,dropped,first_week,last_week,n_weeks,partial,add_pts,add_started_pts,drop_pts,add_minus_drop,best_fa,best_fa_pts,add_minus_best_fa,note
+2026,1,7,623cabe7,FREEAGENT,C.J. Stroud,QB,4242512,1,4,4,False,68.24000000000001,16.46,,,Bryce Young,90.62,-22.379999999999995,dropped player's points not on file
+2026,1,7,b89652b4,WAIVER,4242512,,Brian Robinson Jr.,1,4,4,False,,0.0,47.0,,,,,"added player isn't in the league files (no name, position or points)"
+2026,2,7,3930c465,FREEAGENT,Alvin Kamara,RB,,2,5,4,False,31.200000000000003,1.6,0.0,31.200000000000003,Emanuel Wilson,48.3,-17.099999999999994,no drop (open roster spot)

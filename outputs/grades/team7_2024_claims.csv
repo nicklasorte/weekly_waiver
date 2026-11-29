@@ -1,0 +1,15 @@
+season,week,team,tx_id,tx_type,added,position,dropped,first_week,last_week,n_weeks,partial,add_pts,add_started_pts,drop_pts,add_minus_drop,best_fa,best_fa_pts,add_minus_best_fa,note
+2024,3,7,e495bab1,WAIVER,Derek Carr,QB,Justin Herbert,3,6,4,False,28.64,7.98,33.84,-5.200000000000003,Justin Fields,90.02,-61.379999999999995,
+2024,5,7,6b22f035,FREEAGENT,Patriots D/ST,DST,Lions D/ST,5,8,4,False,,9.0,,,,,,dropped player's points not on file; no free-agent data for DST; added player's points not on file for every week (off all rosters)
+2024,5,7,92a50b22,WAIVER,Tucker Kraft,TE,Derek Carr,5,8,4,False,57.400000000000006,57.400000000000006,12.6,44.800000000000004,Cade Otton,64.0,-6.599999999999994,
+2024,6,7,a7e4f3dd,FREEAGENT,Chargers D/ST,DST,Patriots D/ST,6,9,4,False,37.0,37.0,,,,,,dropped player's points not on file; no free-agent data for DST
+2024,9,7,8f9ca5a2,WAIVER,Kirk Cousins,QB,Aaron Rodgers,9,12,4,False,32.940000000000005,28.020000000000003,40.44,-7.499999999999993,Matthew Stafford,74.66,-41.71999999999999,
+2024,10,7,b149debd,WAIVER,Jonnu Smith,TE,Mike Williams,10,13,4,False,80.6,52.5,9.7,70.89999999999999,Noah Gray,54.5,26.099999999999994,
+2024,12,7,00287eb5,FREEAGENT,Jake Elliott,K,Younghoe Koo,12,15,4,False,,20.0,,,,,,dropped player's points not on file; no free-agent data for K; added player's points not on file for every week (off all rosters)
+2024,12,7,e6d8e799,FREEAGENT,Titans D/ST,DST,Chargers D/ST,12,15,4,False,,12.0,,,,,,dropped player's points not on file; no free-agent data for DST; added player's points not on file for every week (off all rosters)
+2024,13,7,6fe26a69,WAIVER,Jets D/ST,DST,Titans D/ST,13,16,4,False,,17.0,,,,,,dropped player's points not on file; no free-agent data for DST; added player's points not on file for every week (off all rosters)
+2024,14,7,ba4efab6,FREEAGENT,Saints D/ST,DST,Jets D/ST,14,17,4,False,,9.0,,,,,,dropped player's points not on file; no free-agent data for DST; added player's points not on file for every week (off all rosters)
+2024,15,7,74e230fb,FREEAGENT,Bengals D/ST,DST,Saints D/ST,15,17,3,True,39.0,35.0,,,,,,dropped player's points not on file; no free-agent data for DST; 3 of 4 weeks complete
+2024,15,7,c97f1593,WAIVER,Zane Gonzalez,K,Jake Elliott,15,17,3,True,,0.0,,,,,,dropped player's points not on file; no free-agent data for K; added player's points not on file for every week (off all rosters); 3 of 4 weeks complete
+2024,16,7,f9126a24,FREEAGENT,Justin Tucker,K,Zane Gonzalez,16,17,2,True,21.0,21.0,,,,,,dropped player's points not on file; no free-agent data for K; 2 of 4 weeks complete
+2024,17,7,a91a9595,FREEAGENT,Seahawks D/ST,DST,,17,17,1,True,16.0,16.0,0.0,16.0,,,,no drop (open roster spot); no free-agent data for DST; 1 of 4 weeks complete

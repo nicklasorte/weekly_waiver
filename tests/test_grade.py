@@ -95,12 +95,36 @@ class LineupGradeTest(unittest.TestCase):
     def test_deviated(self) -> None:
         self.assertTrue(self.g["deviated"])  # the starters differ from ESPN's (D/E, M/D, O/P)
 
+    def test_rb_in_flex_slot_is_not_a_slot_loss(self) -> None:
+        df = _team_week()
+        df.loc[df.name == "RB C", "lineup_slot_id"] = 23  # C (proj 15) in FLEX; D and E in the RB slots
+        df.loc[df.name == "RB E", "lineup_slot_id"] = 2
+        df.loc[df.name == "WR M", "lineup_slot_id"] = 20
+        df.loc[df.name == "DST P", "proj"] = 5.0  # ESPN order now starts O (6)
+        g = lineup_grade(df)
+        # starters A C D E F G H J N O = ESPN's set. By raw slot, RB would be D6 + E20 = 26 vs ESPN's C10 + E20 = 30
+        # (-4) and FLEX C10 vs D6 (+4); arranged by projection (RB C15, E14; FLEX D12) every slot matches -> 0
+        self.assertFalse(g["deviated"])
+        self.assertAlmostEqual(g["actual"], 97.0)  # A15 C10 D6 E20 F12 G9 H7 J5 N10 O3
+        self.assertAlmostEqual(g["espn"], 97.0)
+        for v in g["slots"].values():
+            self.assertAlmostEqual(v["vs_espn"], 0.0)
+
+    def test_week_without_projections_is_not_compared_to_espn(self) -> None:
+        df = _team_week()
+        df.loc[~df["lineup_slot_id"].isin([20, 21]), "proj"] = 0.0  # 2023 Week 1: ESPN's file has 0 for most starters
+        g = lineup_grade(df)
+        # 10 of 10 starters projected 0 (more than half) -> the ESPN order is a tie-break, not a projection
+        self.assertFalse(g["espn_valid"])
+        self.assertTrue(lineup_grade(_team_week())["espn_valid"])  # base fixture: 0 of 10 starters at 0
+
     def test_tie_goes_to_the_starter(self) -> None:
         df = _team_week()
         # make the ESPN order match the actual lineup except RB: D and E both projected 13, D started
         df.loc[df.name == "RB E", "proj"] = 13.0
         df.loc[df.name == "RB D", "proj"] = 13.0
         df.loc[df.name == "DST P", "proj"] = 5.0
+        df.loc[df.name == "WR H", "proj"] = 14.5  # WR order F 18, H 14.5, G 14 -> the three started WRs
         df.loc[df.name == "WR M", "proj"] = 13.5  # M takes FLEX on projection
         g = lineup_grade(df)
         # RB: C15 then a tie at 13 between D (started) and E (bench) -> D; FLEX: M 13.5 over E 13 -> same as actual
@@ -228,6 +252,11 @@ class SeasonSummaryTest(unittest.TestCase):
                               deviated=[True, False, NAN], n_adds=[1, 0, 0], add_minus_drop=[6.0, 0.0, 0.0]))
         s = season_summary(w)
         self.assertEqual(s["weeks_graded"], 2)  # the in-progress week is left out
+        w2 = w.assign(espn_valid=[True, False, NAN])
+        # week 2 has no usable projections: left out of the ESPN numbers (-4 over 1 week), kept for hindsight
+        self.assertAlmostEqual(season_summary(w2)["actual_minus_espn_per_week"], -4.0)
+        self.assertAlmostEqual(season_summary(w2)["best_minus_actual_per_week"], 12.5)
+        self.assertEqual(season_summary(w2)["weeks_espn"], 1)
         self.assertAlmostEqual(s["actual_minus_espn_total"], -4.0)  # (100-104) + (90-90)
         self.assertAlmostEqual(s["actual_minus_espn_per_week"], -2.0)
         self.assertAlmostEqual(s["best_minus_actual_per_week"], 12.5)  # (20 + 5) / 2
