@@ -109,3 +109,26 @@ class WireDefault(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WireScaleFix(unittest.TestCase):
+    """Final review (Nov 28): wire_ppg orders free agents; lineup gain stays on the roster's shrunk_ppg scale."""
+
+    def test_latest_prior_prediction_and_missing(self):
+        from src.playoffs import attach_wire
+        rates = pd.DataFrame(dict(shrunk_ppg=[10.0, 9.0, 8.0]), index=["a", "b", "c"])
+        preds = pd.DataFrame(dict(player_id=["a", "b", "b"], season=2026, week=[11, 9, 12], pred=[7.0, 6.0, 99.0]))
+        out = attach_wire(rates, preds, 2026, 11)
+        # hand check: a has a Week 11 prediction (7.0); b's latest at or before Week 11 is Week 9 (6.0; the
+        # Week 12 row is in the future and ignored); c has none -> NaN and flagged
+        self.assertEqual(out.loc["a", "wire_ppg"], 7.0)
+        self.assertEqual(out.loc["b", "wire_ppg"], 6.0)
+        self.assertTrue(pd.isna(out.loc["c", "wire_ppg"]))
+        self.assertEqual(out["wire_missing"].tolist(), [False, False, True])
+
+    def test_order_by_gain_then_wire(self):
+        from src.playoffs import order_board
+        t = pd.DataFrame(dict(player_display_name=["x", "y", "z", "w"], gain_weighted=[0.0, 0.0, 0.0, 1.5],
+                              wire_ppg=[5.0, 7.0, float("nan"), 1.0]))
+        # hand check: w first (gain 1.5); then ties at 0 ordered by wire_ppg: y 7, x 5; z (no prediction) last
+        self.assertEqual(order_board(t)["player_display_name"].tolist(), ["w", "y", "x", "z"])
