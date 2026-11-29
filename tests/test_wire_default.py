@@ -78,6 +78,18 @@ class WireDefault(unittest.TestCase):
         self.assertAlmostEqual(g["WX"], 2.5)
         self.assertAlmostEqual(g["WY"], 4.5)
 
+    def test_roster_players_keep_shrunk(self):
+        # The pooled test covered ranking wire players only. A rostered WR3 with a wire prediction of 0.1
+        # must keep shrunk 4.5; if he took 0.1, WY's gain would be 9 - 4.55 (drop RB3, keep WR3 benched) = 4.45
+        # and the board would read the roster with a model fit on wire rows. Expected stays 0 and 4.5.
+        wire = _wire([("WX", 2030, 3, 2.0), ("WY", 2030, 3, 9.0), ("WR3", 2030, 3, 0.1)])
+        t, lineup = po.score_current(_panel(), _games(), 2030, 3, [14], _roster(), method="wire_ppg",
+                                     final_weeks=[], wire_preds=wire)
+        self.assertAlmostEqual(float(lineup.set_index("name").loc["WR3", "ppg"]), 4.5)
+        g = t.set_index("player_display_name")["gain_weighted"].to_dict()
+        self.assertAlmostEqual(g["WX"], 0.0)
+        self.assertAlmostEqual(g["WY"], 4.5)
+
     def test_stale_predictions_stop(self):
         # predictions stop at week 2 (the refit hasn't seen week 3): don't silently fall back to shrunk for everyone
         wire = _wire([("WX", 2030, 2, 2.0), ("WY", 2030, 2, 9.0)])
