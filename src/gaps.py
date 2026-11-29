@@ -28,3 +28,28 @@ def first_game_back(d: pd.DataFrame, games: pd.DataFrame, min_missed: int = 2) -
     missed = [sum(1 for g in sched.get((int(s), t), []) if w < g < y)
               for s, t, w, y in zip(d["season"], d["team"], d["week"], d["y_week"])]
     return pd.Series([m >= min_missed for m in missed], index=d.index)
+
+
+FGB = __import__("pathlib").Path(__file__).resolve().parents[1] / "outputs" / "experiments" / "improve" / "first_game_back.json"
+
+
+def load_fgb_offsets() -> dict | None:
+    """Rule #13's offsets if the rule passed, else None."""
+    import json
+    if not FGB.exists():
+        return None
+    r = json.loads(FGB.read_text())
+    return {"QB": r["offsets"]["QB"]["mean"], "other": r["offsets"]["other"]["mean"]} if r.get("passes") else None
+
+
+def apply_first_game_back(r: pd.DataFrame, games: pd.DataFrame, offsets: dict) -> pd.DataFrame:
+    """Rule #13: shift q10, q50, q90 by the position offset for players whose target game follows 2 or more
+    missed team games, and recompute exp_next = p_play x q50. Adds a `first_game_back` column."""
+    r = r.copy()
+    flag = first_game_back(r.assign(season=r.get("season", 2026), week=r["as_of_week"], y_week=r["target_week"]), games)
+    r["first_game_back"] = flag.to_numpy()
+    shift = r["position"].map(lambda p: offsets["QB"] if p == "QB" else offsets["other"]).where(r["first_game_back"], 0.0)
+    for c in ("q10", "q50", "q90"):
+        r[c] = r[c] + shift
+    r["exp_next"] = r["p_play"] * r["q50"]
+    return r

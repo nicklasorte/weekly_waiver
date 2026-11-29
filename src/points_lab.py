@@ -480,11 +480,15 @@ def ranges(season: int, week: int, roster_path: str | Path, level: float = 0.8, 
     t = t.merge(pp[["player_id", "p_play", "report_status", "practice_status"]], on="player_id", how="left")
     t["target_week"] = tw
     t["exp_next"] = t["p_play"] * t["q50"]
+    from src.gaps import apply_first_game_back, load_fgb_offsets
+    offsets = load_fgb_offsets()  # rule #13 (passed Nov 28, 2026): returning players run about 1 point low
+    t = apply_first_game_back(t.assign(season=season), pd.read_csv(GAMES, low_memory=False), offsets) \
+        if offsets else t.assign(first_game_back=False)
     if "has_report" in pp and not bool(pp["has_report"].any()):
         # Red-team finding: with no game-status report yet (Tuesday, Wednesday), p_play misses players who will be ruled out.
         print("WARNING: no injury report for the target week yet; p_play can't see who will be ruled out. Check ESPN's injury status.")
     cols = ["name", "position", "team", "as_of_week", "target_week", "p_play", "report_status", "practice_status",
-            "exp_next", "q10", "q50", "q90", "two_game_q10", "two_game_q50", "two_game_q90"]
+            "exp_next", "q10", "q50", "q90", "two_game_q10", "two_game_q50", "two_game_q90", "first_game_back"]
     if espn_path:
         t = blend_with_espn(t, pd.read_csv(espn_path))
         cols = cols[:9] + ["espn_proj", "blend"] + cols[9:]
