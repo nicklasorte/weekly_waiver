@@ -124,6 +124,107 @@ def count() -> dict:
     return out
 
 
+def v2_replica(L, d, s: int) -> dict:
+    """P(surplus > 0) by espn_id for season s's candidates, the v2 rule rebuilt on data before s."""
+    st = L["starters"]
+    dy = L["dy"][L["dy"]["season"] == s].copy()
+    proj = {}
+    for pos in D.POOL:
+        tr = d[(d["season"] < s) & (d["season"] <= D.LAST_COMPLETE) & (d["pos"] == pos) & d["in_pool"]]
+        te = dy[dy["pos"] == pos].assign(log_pos_rank=lambda x: np.log(x["pos_rank"]))
+        if len(tr) and len(te):
+            proj.update(dict(zip(te.index, D._iso(tr, te))))
+    dy["proj"] = pd.Series(proj)
+    rep = D.replacement_levels(dy, st)
+    dy["vor"] = dy["proj"] - dy["pos"].map(rep)
+    rows = []
+    for ps in range(2023, s):
+        dd = d.copy()
+        m = dd["season"] == ps
+        dd.loc[m, "A"] = D.project(dd, ps, "A")[m]
+        b = D.board(dd, ps)
+        b["espn_id"] = dd.loc[b.index, "espn_id"]
+        x = L["picks"][(L["picks"]["season"] == ps) & (L["picks"]["keeper"] == 0) & L["picks"]["pos"].isin(D.POOL)].merge(
+            b[["espn_id", "vor"]], left_on="espn_player_id", right_on="espn_id", how="inner")
+        rows.append(x[["pick", "vor"]])
+    curve = D.pick_value_curve(pd.concat(rows, ignore_index=True))
+    d1r = pd.read_csv(OUT / "d1_rows.csv.gz")
+    d1r = d1r[d1r["season"] < s]
+    resid = {p: (g["y"] - g["A"]).to_numpy() for p, g in d1r.groupby("pos")}
+    vor = dy.dropna(subset=["espn_id"]).drop_duplicates("espn_id").set_index("espn_id")[["vor", "pos"]]
+    c = candidates(L, s)
+    out = {}
+    for r in c.itertuples():
+        if r.espn_player_id not in vor.index or np.isnan(vor.loc[r.espn_player_id, "vor"]):
+            continue
+        rnd = 15 if pd.isna(r.cost) else int(r.cost)
+        sv = curve((rnd - 1) * D.N_TEAMS + 6.5)
+        out[r.espn_player_id] = D.p_surplus(float(vor.loc[r.espn_player_id, "vor"]), sv, resid[r.pos])
+    return out
+
+
+def run() -> dict:
+    L = load()
+    d = D.frame()
+    rl = realized_lookup(L)
+    rows = []
+    for s in DECISIONS:
+        c = candidates(L, s)
+        f = D.iso_value(pairs(L, s))
+        slot = D.slot_means(pick_vor0(L, range(2023, s)))
+        real_slot = D.slot_means(pick_vor0(L, [s]))
+        p2 = v2_replica(L, d, s)
+        cur = L["dr"][(L["dr"]["season"] == s) & (L["dr"]["keeper"] == 1)]
+        for team, g in c.groupby("team_id"):
+            act = cur[cur["team_id"] == team]
+            k = len(act)
+            if k == 0:
+                continue
+            value = {r.espn_player_id: f(r.pos, r.pos_rank) for r in g.itertuples()}
+            cost = {r.espn_player_id: (None if pd.isna(r.cost) else int(r.cost)) for r in g.itertuples()}
+            real = dict(zip(g["espn_player_id"], g["real_vor0"]))
+            rule = D.best_keeper_set(value, cost, slot, k)
+            v2 = D.v2_choice({p: v for p, v in p2.items() if p in cost}, k)
+            a_ids = tuple(act["espn_player_id"])
+            a_real = {p: rl.get((L["espn"].loc[p, "gsis_id"], s), 0.0) for p in a_ids}
+            a_cost = dict(zip(act["espn_player_id"], act["round"].astype(int)))
+            rows.append(dict(
+                season=s, team_id=int(team), k=k, n_eligible=int(len(g)),
+                rule=D.set_value(rule, real, cost, real_slot), actual=D.set_value(a_ids, a_real, a_cost, real_slot),
+                v2=D.set_value(v2, real, cost, real_slot),
+                rule_set=";".join(L["espn"].loc[list(rule), "name"]) if rule else "",
+                actual_set=";".join(L["espn"].loc[list(a_ids), "name"]),
+                v2_set=";".join(L["espn"].loc[list(v2), "name"]) if v2 else "",
+                rule_n=len(rule), v2_n=len(v2), rule_eq_actual=set(rule) == set(a_ids), rule_eq_v2=set(rule) == set(v2)))
+    t = pd.DataFrame(rows)
+    t.round(2).to_csv(OUT / "keeper_set_backtest_rows.csv", index=False)
+
+    def compare(x, a):
+        diff = (x["rule"] - x[a]).to_numpy()
+        idx = np.random.default_rng(0).integers(0, len(diff), (B_TEAM, len(diff)))
+        b = diff[idx].sum(1)
+        return dict(total=round(float(diff.sum()), 1), ci=[round(float(v), 1) for v in np.percentile(b, [2.5, 97.5])],
+                    by_season={int(k): round(float(v), 1) for k, v in (x["rule"] - x[a]).groupby(x["season"]).sum().items()},
+                    team_seasons_better=int((diff > 1e-9).sum()), worse=int((diff < -1e-9).sum()),
+                    same=int((np.abs(diff) <= 1e-9).sum()))
+
+    res = dict(team_seasons=int(len(t)), keepers=int(t["k"].sum()),
+               totals={a: round(float(t[a].sum()), 1) for a in ("rule", "actual", "v2")},
+               totals_by_season={a: {int(k): round(float(v), 1) for k, v in t.groupby("season")[a].sum().items()}
+                                 for a in ("rule", "actual", "v2")},
+               rule_vs_actual=compare(t, "actual"), rule_vs_v2=compare(t, "v2"),
+               complete_seasons_only={a: compare(t[t["season"] < 2026], a) for a in ("actual", "v2")},
+               players_kept={a: int(t[f"{a}_n"].sum()) if a != "actual" else int(t["k"].sum()) for a in ("rule", "v2", "actual")},
+               rule_same_set_as_actual=int(t["rule_eq_actual"].sum()), rule_same_set_as_v2=int(t["rule_eq_v2"].sum()),
+               realized_2026_weeks=PARTIAL[2026])
+    ok = {a: res[f"rule_vs_{a}"]["total"] > 0 and res[f"rule_vs_{a}"]["ci"][0] > 0 for a in ("actual", "v2")}
+    res["outcome"] = ("pass" if all(ok.values()) else "fail against both" if not any(ok.values())
+                      else "fail against actual" if not ok["actual"] else "fail against v2")
+    res["passes"] = bool(all(ok.values()))
+    (OUT / "keeper_set_backtest.json").write_text(json.dumps(res, indent=1))
+    return res
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "count"
     if cmd == "count":
