@@ -72,3 +72,11 @@ Reported alongside, not deciding:
 - TE: +0.39 points per pick per week (95% interval -0.15 to +0.95), positive in 8 of 12 clusters.
 - WR: +0.35 points per pick per week (95% interval -0.26 to +0.97), positive in 9 of 12 clusters.
 <!-- results:end -->
+
+## Live change (after the PASS)
+
+- `src/playoffs.py`: `DEFAULT_METHOD = "wire_ppg"`, used by `score_current(method=...)` and the CLI `--method`. `shrunk_ppg` stays available with `--method shrunk_ppg`.
+- `score_current` reads the refit predictions in `outputs/experiments/e3_pooled/preds/wire_fwd3_main.csv.gz`. It stops with the refit command if the file is missing or has no rows for the planned week, instead of quietly falling back to `shrunk_ppg` for everyone. A wire player with no prediction keeps `shrunk_ppg`.
+- Wire candidates only. The pooled test ranked wire players against each other, so rostered players keep `shrunk_ppg` in the lineup arithmetic. A live check before this restriction showed the wire model, fit on wire rows only, scoring rostered starters well below their shrunk averages.
+- What the pass does and doesn't show: the pooled interval clears zero, but the late window alone (the playoff decision itself) still crosses zero, and the 2026 mid window is about zero. The gain is about 0.4 points per pick per week. `wire_ppg` predicts average points per team game over the next three, counting missed games as 0, so it reads lower than `shrunk_ppg` for injury-prone players.
+- Tests: `tests/test_wire_default.py`, `tests/test_e3_pooled.py`.
