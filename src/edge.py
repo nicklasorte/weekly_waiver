@@ -58,7 +58,7 @@ def _f(v) -> str:
 def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insurance: pd.DataFrame | None,
               my_dst: str | None, my_k: str | None, week: int, today: date | None = None,
               trade_deadline: date = TRADE_DEADLINE, clinched: bool = False,
-              locks: pd.DataFrame | None = None) -> str:
+              locks: pd.DataFrame | None = None, streamers_next: pd.DataFrame | None = None) -> str:
     today = today or date.today()
     L = [f"## Edge checklist, Week {week}", ""]
     if clinched:
@@ -106,16 +106,23 @@ def checklist(ranges: pd.DataFrame | None, streamers: pd.DataFrame | None, insur
             gap = b["projection"] - m["projection"]
             L += [f"- Mine: {my_dst} {_f(m['projection'])} vs {m['opp']}. Best available: {b['name']} "
                   f"{_f(b['projection'])} vs {b['opp']} ({gap:+.1f}). Method: {b['method']}."]
-            # Registered 3-point rule. The red team (RT-07) found 2-3 point gaps still gain about 3.5 points on average;
-            # a new rule needs Nick's approval. The pre-lines method is too compressed to act on.
+            # Single week: the registered 3-point rule (waiver claims). Two-week matchup: the RT-07 rule, which
+            # passed in 3 of 3 seasons (docs/streamers.md): switch on a summed two-week Vegas gap of 2 or more
+            # when the better unit is a free agent. The pre-lines method is too compressed to act on.
             if b["method"] != "vegas":
                 L += ["- Lines aren't posted yet, so this gap isn't reliable. Recheck when they post."]
             elif clinched:
                 L += ["- Seed clinched: don't claim for this week."]
             else:
-                L += ["- Worth a move under the registered 3-point rule." if gap >= 3 else
-                      "- Gap under 3 points: hold under the registered rule. Smaller gaps still gained points on "
-                      "average in the red team's recompute (RT-07); a two-week rule awaits Nick's approval."]
+                L += ["- Worth a move: a waiver claim meets the 3-point rule." if gap >= 3 else
+                      "- Single-week gap under 3 points: not worth a waiver claim."]
+                if streamers_next is not None:
+                    n = streamers_next[streamers_next["pos"] == "DST"].set_index("name")
+                    if my_dst in n.index and b["name"] in n.index and (n.loc[[my_dst, b["name"]], "method"] == "vegas").all():
+                        two = (b["projection"] + n.loc[b["name"], "projection"]) - (m["projection"] + n.loc[my_dst, "projection"])
+                        L += [f"- Two-week gap {two:+.1f} (Weeks {week}-{week + 1}). " + (
+                            f"Meets the two-week rule: switch if {b['name']} is a free agent (no waiver priority spent)."
+                            if two >= 2 else "Under 2 points: hold.")]
         k = streamers[streamers["pos"] == "K"].sort_values("projection", ascending=False)
         km = k[k["name"] == my_k]
         ka = k[k.get("available", pd.Series(False, index=k.index)).fillna(False).astype(bool)]
@@ -192,7 +199,9 @@ def main(argv: list[str] | None = None) -> int:
         ranges["team_plays"] = ranges["team"].isin(set(g["home_team"]) | set(g["away_team"]))
         locks = kickoff_table(games, a.season, tw, ranges[["name", "team"]])
     wins, rem = standings(a.season)
-    md = checklist(ranges, streamers, insurance, my_dst, my_k, tw, clinched=seed_clinched(wins, rem, 7), locks=locks)
+    streamers_next = read(d / f"streamers_wk{tw + 1:02d}.csv") if tw in (14, 16) else None
+    md = checklist(ranges, streamers, insurance, my_dst, my_k, tw, clinched=seed_clinched(wins, rem, 7), locks=locks,
+                   streamers_next=streamers_next)
     missing = [n for n, x in (("roster ranges", ranges), ("streamers", streamers)) if x is None]
     if missing:
         md += f"\n_Missing inputs: {', '.join(missing)}. Run those tools first for a full checklist._\n"
