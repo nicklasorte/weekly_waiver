@@ -47,7 +47,7 @@ The repo runs one fantasy team: NCFOM team 7 (Always Call Tails) in ESPN league 
 | Waiver claims | `playoffs.py` | Rank by playoff lineup gain (`shrunk_ppg`); insure the riskiest starters |
 | Start or sit | ESPN projection, `edge.py` | ESPN sets the lineup; the checklist lists byes, players under 0.85 to play, and lineup lock times |
 | Who might sit | `availability.py`, `q_calib.py` | Out = 0, Doubtful = 0.01, Questionable recalibrated by team (adopted although it missed its calibration bar) |
-| D/ST | `streamers.py` | Stream by Vegas; switch only on a gap of 3 or more points; no claims once the seed is clinched |
+| D/ST | `streamers.py`, `edge.py` | Stream by Vegas: a waiver claim needs a single-week gap of 3 or more; in a two-week playoff matchup, switch to a free agent on a summed gap of 2 or more; no claims once the seed is clinched |
 | Kicker | `streamers.py` | Never spend waiver priority; check the wind |
 | Trades | `trades.py`, `scripts/trade_search_live.py` | Gain must beat the noise in every injury case and on both our and ESPN's projections, with byes counted; the partner must not lose; trades that give away a flagged keeper are marked |
 | Rival claims | `profiles.py` | Plan around the stable habits only (D/ST churn, add volume) |

@@ -222,11 +222,11 @@ Mutation check (tests run: `test_review5`, `test_trades`, `test_availability`, `
 
 ## Fix status
 
-Fixed on Nov 28, 2026, after the review. Tests were committed before the code (`d381de9`, then RT-12 and RT-13 in their own commit), and all 219 tests pass. A mutation rerun on a scratch clone caught 10 of 10 targeted mutants (T1, T2, T5, T8, T11, A1, A3, dropping the ESPN view, dropping byes, best-one keeper value; the last needed one more test, `SearchUsesTopThreeKeepers`, written after the fix it covers, so it passed on its first run).
+Fixed on Nov 28, 2026, after the review. All open items were closed the same evening. Tests were committed before the code (`d381de9`, then RT-12 and RT-13 in their own commit), and all 219 tests passed then (237 after the open items were closed). A mutation rerun on a scratch clone caught 10 of 10 targeted mutants (T1, T2, T5, T8, T11, A1, A3, dropping the ESPN view, dropping byes, best-one keeper value; the last needed one more test, `SearchUsesTopThreeKeepers`, written after the fix it covers, so it passed on its first run).
 
 | ID | Status | Check that now passes |
 |---|---|---|
-| RT-17 | Fixed for my side; partner side open | `trades.py` scores every trade on our projections and ESPN's and lists it only if both pass (`EspnView`). The live search uses ESPN numbers for our roster; other rosters have none on file (`espn_missing`), so the partner's ESPN view is still ours |
+| RT-17 | Fixed | `trades.py` scores every trade on our projections and on ESPN's weekly projections and lists it only if both pass (`EspnView`, `WeeklyEspn`). ESPN's Weeks 14–17 projections for all 12 rosters were pulled Nov 28 (`data/history/league/espn_proj_2026_wk14_17.csv`; 160 players, sum checked against the browser; only Tyreek Hill, at 0 points, missing) |
 | RT-18 | Fixed | `last_completed_week` needs every game final and never passes the stats frame (`GamesAheadOfFrame`, `GuardBoundary`); the prompt says `FORCE=1 make data` |
 | RT-19 | Fixed | `keeper_flags` marks players within 0.05 of the 0.70 cutoff (`NearKeepers`); `keeper_change` sums the best three option values |
 | RT-20 | Fixed | Byes are listed apart from "Might sit" and get no risk value on the insurance board (`ByeNotInjury`) |
@@ -235,17 +235,19 @@ Fixed on Nov 28, 2026, after the review. Tests were committed before the code (`
 | RT-23 | Fixed | `kickoff_table` lists starters whose games lock before Sunday (`LockTable`) |
 | RT-24 | Fixed | Coverage join realigned; results match the reviewer's recompute (tier-aware 0.77–0.81, fringe 0.54–0.58, Week 14+ 0.71) and the verdict holds |
 | RT-25 | Fixed in the procedure | Prompt step 1 pulls the waiver position and the opponent's roster |
-| RT-26 | Partly fixed | Mutation rerun: T1, T2, T5, T8, T11, A1, A3 now caught. Not yet covered: T6, T7 (RB cap), T9, T10, T12, A6, E1 |
+| RT-26 | Fixed | Mutation rerun on a scratch clone: 19 of 19 targeted mutants caught (T1–T12, A1, A3, A6, E1, the ESPN view, byes, best-three keeper value). Two tests needed a second pass: the first versions were too weak to catch T12 and E1 |
 | RT-27 | Fixed | Unknown case names raise (`CaseTypo`) |
 | RT-28 | Fixed | Untraced numbers removed or sourced in the prompt, `moneyball.md`, and `edge.py` |
 | RT-29 | Fixed | README, `improvements.md` (Week 13; row 11 now from the corrected search), the "lost" wording, and the 2022–2026 label |
-| RT-30 | Mostly fixed | Status spellings, keeper file path, and NaN spreads fixed (`StatusSpellings`, `KeepersPath`). Open: `pyarrow` in `requirements.txt`, the `/tmp/dp` path in `draft.interim_2027`, `playoff_race` paths |
-| RT-07 | Open | Needs Nick's approval to register a two-week D/ST rule; the prompt and checklist no longer call smaller gaps a coin flip |
-| RT-11 | Open | 2022 Questionable rows still dropped; verdict unchanged |
+| RT-30 | Fixed | Status spellings, keeper file path, NaN spreads; `pyarrow==26.0.1` pinned; download folders set in `src/paths.py` (`WW_EXTERNAL`, `WW_DP`) with an error that names the setting; `playoff_race` writes under its own folder or `WW_PR_OUT` (`ExternalPaths`) |
+| RT-07 | Fixed | Two-week rule registered before running (`docs/streamers.md`), then run: gaps of 2 to under 6 points gained +5.75, +5.28, and +2.39 per two-week window in 2024–2026, intervals above 0 in 3 of 3 seasons (2026 by 0.02; overlapping windows likely make the intervals a little narrow). Now in the checklist and prompt (`TwoWeekDst`, `TwoWeekDstChecklist`) |
+| RT-11 | Fixed | `combine_rows` keeps the row that has a prediction (`QCalibCombine`); 414 2022 Questionable rows restored. Brier 0.2162, 0.1981, 0.2089, 0.2139 (better in 4 of 4); worst bin 0.089, still over the 0.05 bar, so the label "adopted despite missing its bar" stands |
 | RT-12 | Fixed | `as_of` reads RotoWire snapshots, treats a time with no zone as UTC, and new snapshots carry seconds (`SnapshotAsOf`) |
+| RT-15 | Fixed | The board already honored a `status` field in `roster.yaml`, but missed ESPN's `INJURY_RESERVE` code; `is_out` now uses the trade search's status rules (`RosterStatus`), and prompt step 1 says to fill the field |
+| RT-16 | Fixed | The registered 143 vacated rows counted the frame before the first review rebuilt the panel; all 142 current rows have both predictions, noted in the generated results. The two #6 method notes are disclosed in #6's generated row; with 1 of 18 lineups differing, they can't change its verdict |
 | RT-13 | Fixed | `dst_changes` skips empty weeks (`DstChangeEmptyWeek`); stability mean 0.43 |
 
-Live trade search after the fixes (`scripts/trade_search_live.py`, `outputs/playoffs/2026/trade_search_live_wk13_rt.csv`): 29 trades pass in every injury case, on both views, with byes counted. The Hall and Golden trade no longer passes. Top: Rashee Rice and Tony Pollard to team 5 for Bijan Robinson (worst case +10.5 over Weeks 14–17). The partner's side uses our projection for Bijan, so check it on ESPN before offering.
+Live trade search after the fixes (`scripts/trade_search_live.py`, `outputs/playoffs/2026/trade_search_live_wk13_rt.csv`), with ESPN's weekly projections for every roster: 29 trades pass in every injury case, on both views, with byes counted; 25 have ESPN numbers for every player moved. The Hall and Golden trade no longer passes. Top: Rashee Rice and Tony Pollard to team 5 for Bijan Robinson and Tyler Shough (worst case +7.9 for team 7 over Weeks 14–17; team 5 +5.4 on ESPN's projections, +0.3 on ours).
 
 ## Lessons
 

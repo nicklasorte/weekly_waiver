@@ -296,6 +296,15 @@ def summarize(bt: pd.DataFrame, n_boot: int = 4000, seed: int = 0, baseline: str
 # current-season scoring
 # --------------------------------------------------------------------------
 
+def is_out(status: pd.Series) -> pd.Series:
+    """True for players who can't play now: ESPN's OUT and INJURY_RESERVE codes, and the spellings
+    src.trades.effective_proj accepts (red team RT-15). Doubtful counts as out there, but here the board
+    keeps him, since a Doubtful player may still play in a later playoff week."""
+    from src.trades import STATUS_ALIASES
+    s = status.fillna("").astype(str).str.strip().str.upper().str.replace(" ", "_").replace(STATUS_ALIASES)
+    return s.isin({"OUT", "INJURY_RESERVE", "SUSPENSION", "INJURED"})
+
+
 def load_roster(path: str | Path) -> pd.DataFrame:
     import yaml
 
@@ -354,7 +363,7 @@ def score_current(
     r["team"] = pd.Series(keys).map(by_name["team"]).to_numpy()
     r["ppg"] = pd.Series(keys).map(by_name[per_game]).fillna(0.0).to_numpy()
     if "status" in r:
-        out_now = r["status"].astype(str).str.lower().isin(["out", "ir", "injured"])
+        out_now = is_out(r["status"])
         r.loc[out_now, "ppg"] = 0.0
     r["team"] = r["team"].fillna("")
     lineup = r[["name", "position", "team", "ppg", "matched"]]

@@ -29,7 +29,7 @@ L.append(f"| 2 | 80% range coverage for league starters in the top and starter t
          + f"({r2['fringe_share']:.0%} of starters): " + ", ".join(f"{p} {v:.2f}" for p, v in r2["fringe_coverage"].items())
          + f"; Week 14 and later, all tiers: {r2['week14_plus']['coverage']:.2f} ({r2['week14_plus']['rows']} rows)."
          + f" | {yn(r2['passes'])} | {'Live ranges now tier-aware; read fringe and playoff-week ranges as narrow' if r2['passes'] else 'No change'} |")
-L.append(f"| 3 | Vacated RB rows (n = {r3['rows']}): {r3['diff']:+.3f} (95% interval {r3['ci_lo']:+.3f} to {r3['ci_hi']:+.3f}), better in "
+L.append(f"| 3 | Vacated RB rows (n = {r3['rows']}; the registered 143 counted the frame before the first review rebuilt the panel, and every current row has both predictions): {r3['diff']:+.3f} (95% interval {r3['ci_lo']:+.3f} to {r3['ci_hi']:+.3f}), better in "
          f"{r3['better_seasons']} of 4 seasons, {r3['tied_seasons']} tied. | {yn(r3['passes'])} | Checklist item 3 no longer cites E6 |")
 for pos in ("DST", "K"):
     w = r4[pos]
@@ -39,7 +39,7 @@ for pos in ("DST", "K"):
              + ("Kicker wind check added to the weekly prompt (no free forecast feed, so not automated)" if w["passes"] else "No change") + " |")
 L.append("| 5 | `src/snapshot.py` saves lines, injury reports, ESPN and RotoWire projections with a UTC timestamp; `as_of()` reads the latest "
          "snapshot before a given time. First Week 14 snapshot taken Nov 28. | Yes (check) | Added to weekly prompt step 1 |")
-L.append(f"| 6 | {r6['team_matchups']} team-matchups: lineups differed in {r6['differ']}, better in {r6['better']}, worse in {r6['worse']}. | "
+L.append(f"| 6 | {r6['team_matchups']} team-matchups: lineups differed in {r6['differ']}, better in {r6['better']}, worse in {r6['worse']}. Two method notes (red team RT-16): Week 2 starts from the ESPN lineup's Week 1 margin even where the lineups differed, and tiers rank ESPN projections among rostered players while the spreads come from tiers ranked among all players; with {r6['differ']} of {r6['team_matchups']} lineups differing, neither can change the verdict. | "
          f"{yn(r6['passes'])} | ESPN keeps setting lineups |")
 m7 = r7["wr_te"]
 rep7 = (f"; 2014–2022 (route data from 2016): {r7r['wr_te']['diff']:+.4f} (95% interval {r7r['wr_te']['ci_lo']:+.4f} to {r7r['wr_te']['ci_hi']:+.4f})"
@@ -56,11 +56,11 @@ L.append(f"| 9 | Bagged spread (10 refits on 90% of players), Week 12: median " 
          + " points. `is_tie` labels a gap smaller than the spread of the gap as a tie. | Yes (check) | Weekly prompt step 3 |")
 L.append("| 10 | `src/props_snapshot.py` flattens The Odds API player props; it runs only with an `ODDS_API_KEY`, which needs a free sign-up. | "
          "Blocked | Waiting for a key |")
-L.append(f"| 11 | Week 13 live rosters with the red team fixes (byes, ESPN view for our roster, injury cases for Walker and Purdy, "
+L.append(f"| 11 | Week 13 live rosters with the red team fixes (byes, ESPN's weekly projections for every roster, injury cases for Walker and Purdy, "
          f"keeper flags): {len(ts):,} trades pass in every case and both views; {int(ts['gives_keeper'].sum())} give a flagged keeper; "
          f"{int((ts['espn_missing'] == 0).sum())} have ESPN numbers for every player moved. Top: give {ts.iloc[0]['give']} to team "
          f"{ts.iloc[0]['team']} for {ts.iloc[0]['get']} (worst case +{ts.iloc[0]['min_gain']} over Weeks 14–17). | Yes (check) | "
-         "Weekly prompt step 6; the partner's side still needs ESPN numbers for other rosters |")
+         "Weekly prompt step 6; check the trade on ESPN before offering |")
 L += ["", END]
 txt = DOC.read_text()
 DOC.write_text((txt.split(START)[0].rstrip() + "\n\n" + "\n".join(L) + "\n" + (txt.split(END)[1] if END in txt else "")).rstrip() + "\n")
