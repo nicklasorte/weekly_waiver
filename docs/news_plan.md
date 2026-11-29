@@ -70,6 +70,8 @@ A function `status_sweep(lineup, statuses, kickoffs, now)` that lists each start
 
 ### Step 3: role-change alerts (edge 2)
 
+**Status (Nov 29):** built as `python -m src.news alerts` (tests in `tests/test_news_alerts.py`) and in step 0 of the weekly prompt. The lookup rule passed (`docs/rules/backup_lookup.md`, written by `scripts/news_backup_backtest.py`). Sleeper trending counts aren't joined yet: the trending file carries Sleeper ids only. The zero-start measure for step 2 is registered in `docs/rules/zero_starts.md` and scored by `python -m src.news zero-starts`.
+
 A function that, from the latest snapshot, finds starters newly ruled Out for two or more weeks or moved to IR, looks up their backup from the nflverse depth chart, and reports whether the backup is a free agent, his ESPN projection, and Sleeper's trending count.
 
 **Check:** fixture tests; on 2023–2025 data, the backup lookup must match the next game's actual snap leader at the position in at least 70% of cases (count the cases before registering).

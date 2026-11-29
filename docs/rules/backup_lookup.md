@@ -33,3 +33,15 @@ For each alert whose backup is a free agent, record the snapshot time and whethe
 ## Results
 
 Written by `scripts/news_backup_backtest.py`. Nothing below this line is typed by hand.
+
+### Run (written by `scripts/news_backup_backtest.py`)
+
+- Pooled: 149 of 202 matched (0.738), 95% interval 0.673 to 0.793.
+- QB: 47 of 58 (0.810), lower bound 0.691; meets the position bar.
+- RB: 47 of 67 (0.701), lower bound 0.583; misses the position bar.
+- TE: 55 of 77 (0.714), lower bound 0.605; meets the position bar.
+- 2023: 43 of 67 (0.642).
+- 2024: 41 of 58 (0.707).
+- 2025: 65 of 77 (0.844).
+
+**Outcome: Pass.** Named positions: QB, RB, TE (`NAMED_POS` in `src/news.py`).
