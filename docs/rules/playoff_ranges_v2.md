@@ -41,4 +41,45 @@ Pooled 80% coverage on the 572 test rows between 0.77 and 0.83, and no position 
 ## Results
 
 <!-- results:start -->
+Written by `scripts/playoff_ranges_v2.py` from `outputs/experiments/improve/playoff_ranges_v2.json`.
+
+- **Test rows:** 572.
+- **Pooled coverage (decides):** 0.757 (current method 0.752).
+- **Outcome:** **FAIL, low.** No change; playoff ranges still run narrow.
+
+| Position | Rows | v2 coverage | Current | v2 mean width | Current width |
+|---|---:|---:|---:|---:|---:|
+| QB | 65 | 0.723 | 0.723 | 20.0 | 19.8 |
+| RB | 192 | 0.724 | 0.719 | 19.1 | 18.9 |
+| TE | 71 | 0.803 | 0.803 | 19.1 | 18.9 |
+| WR | 244 | 0.779 | 0.770 | 18.9 | 18.7 |
+
+Reported alongside, not deciding:
+
+- Factor for 2024: c = 1.005 from 3208 calibration rows (they cover 0.800 at c).
+- Factor for 2025: c = 1.017 from 3657 calibration rows (they cover 0.800 at c).
+- Factor for live 2026: c = 1.028 from 4109 rows.
+- 2024: 0.761 on 297 rows (current 0.758).
+- 2025: 0.753 on 275 rows (current 0.745).
+- Tier starter: 0.760 on 229 rows (current 0.751).
+- Tier top: 0.755 on 343 rows (current 0.752).
+- Mean width: 19.1 points against 18.9.
+
+Added after the run (descriptive, not part of the rule): the current offsets (c = 1) on every non-fringe Week 14+ row, started or not:
+
+- main 2024: 0.739 on 449 rows.
+- main 2025: 0.737 on 452 rows.
+- replication 2015: 0.807 on 373 rows.
+- replication 2016: 0.773 on 374 rows.
+- replication 2017: 0.828 on 373 rows.
+- replication 2018: 0.772 on 373 rows.
+- replication 2019: 0.805 on 369 rows.
+- replication 2020: 0.777 on 386 rows.
+- replication 2021: 0.788 on 482 rows.
+- replication 2022: 0.818 on 478 rows.
 <!-- results:end -->
+
+## Reading
+
+- The factor stays close to 1 because the all-week offsets already cover about 80% of Week 14+ rows in the replication seasons. The under-coverage shows up only in the main frame's 2024 and 2025 playoff weeks, started or not. A factor fit mostly on 2015–2022 can't fix a gap those seasons don't have.
+- So the narrow playoff ranges are a 2024–2025 problem, not a general Week 14+ effect. Two seasons can't tell a trend from noise, and a fix fit on them alone would be fit on the test rows. No change; ranges in Weeks 14–17 still run narrow, about 0.75 against 0.80.
