@@ -753,6 +753,111 @@ def keeper_option_values(roster: pd.DataFrame) -> pd.Series:
     return pd.Series(out)
 
 
+# --------------------------------------------------------------------------
+# Keeper set (rule registered in docs/rules/keeper_set.md)
+# --------------------------------------------------------------------------
+
+FULL_WEEKS = 17
+LATE_ROUNDS = (13, 14, 15)  # sparse skill picks: one pooled slot mean
+KEEP_MAX = 4
+
+
+def realized_vor(st: pd.DataFrame, starters_: dict, max_week: dict | None = None) -> pd.DataFrame:
+    """Season VOR from weekly points: total over Weeks 1..w minus the k-th best total at the position (k = league
+    starters), scaled by 17 / w. w is 17 unless `max_week` gives a season's last complete week (a partial season)."""
+    max_week = max_week or {}
+    pos = st.groupby("player_id")["position"].agg(lambda s: s.mode().iat[0])
+    w = st["season"].map(lambda s: max_week.get(s, FULL_WEEKS))
+    x = st[st["week"] <= w]
+    t = x.groupby(["player_id", "season"], as_index=False).agg(total=("pts", "sum"))
+    t["pos"] = t["player_id"].map(pos)
+    t["weeks"] = t["season"].map(lambda s: max_week.get(s, FULL_WEEKS))
+    rep = {}
+    for (s, p), g in t.groupby(["season", "pos"]):
+        if p in starters_:
+            v = np.sort(g["total"].to_numpy())[::-1]
+            k = int(round(starters_[p]))
+            rep[(s, p)] = float(v[k - 1]) if len(v) >= k else float(v[-1])
+    t["rep"] = [rep.get((s, p), np.nan) for s, p in zip(t["season"], t["pos"])]
+    t["vor"] = (t["total"] - t["rep"]) * FULL_WEEKS / t["weeks"]
+    return t
+
+
+def november_dynasty(e: pd.DataFrame) -> pd.DataFrame:
+    """Last November dynasty-overall scrape of each year, skill positions; it ranks players for the next season."""
+    x = e[(e["ecr_type"] == "do") & e["fp_page"].str.contains("dynasty-overall") & e["pos"].isin(POOL)
+          & (e["scrape_date"].str[5:7] == "11")].copy()
+    last = x.groupby(x["scrape_date"].str[:4])["scrape_date"].transform("max")
+    x = x[x["scrape_date"] == last].copy()
+    x["season"] = x["scrape_date"].str[:4].astype(int) + 1
+    x = x.sort_values("ecr").drop_duplicates(["season", "id"])
+    x["pos_rank"] = x.groupby(["season", "pos"])["ecr"].rank(method="first").astype(int)
+    return x.reset_index(drop=True)
+
+
+def slot_means(p: pd.DataFrame) -> dict:
+    """Mean max(0, VOR) of non-keeper skill picks by round (columns round, vor0); Rounds 13-15 pooled; NaN if none."""
+    r = p["round"].where(~p["round"].isin(LATE_ROUNDS), LATE_ROUNDS[0])
+    m = p["vor0"].groupby(r).mean()
+    return {rnd: float(m.get(LATE_ROUNDS[0] if rnd in LATE_ROUNDS else rnd, np.nan)) for rnd in range(1, 16)}
+
+
+def _slots_for(players, cost: dict) -> list:
+    """Cost rounds of a keeper set: drafted players their round; undrafted ones 15, then 14 for each further one."""
+    und = [p for p in players if cost.get(p) is None]
+    return [cost[p] for p in players if cost.get(p) is not None] + [15 if i == 0 else 14 for i in range(len(und))]
+
+
+def set_value(players, value: dict, cost: dict, slot: dict) -> float:
+    """Sum of player values minus the slot values of the rounds the set costs."""
+    return float(sum(value[p] for p in players) - sum(slot[r] for r in _slots_for(players, cost)))
+
+
+def best_keeper_set(value: dict, cost: dict, slot: dict, k_max: int = KEEP_MAX) -> tuple:
+    """Set of at most `k_max` players with the largest set value; a player joins only if he adds more than 0
+    (ties go to the smaller set). Exhaustive over subsets."""
+    import itertools
+    names = sorted(p for p in value if not np.isnan(value[p]))
+    best, best_v = (), 0.0
+    for k in range(1, k_max + 1):
+        for s in itertools.combinations(names, k):
+            v = set_value(s, value, cost, slot)
+            if v > best_v + 1e-9:
+                best, best_v = s, v
+    return tuple(sorted(best))
+
+
+def v3_flags(S: dict, boot: dict, kstar: tuple) -> set:
+    """Players in K*, plus any whose S is at least the weakest keeper's S minus the bootstrap SE of the difference."""
+    if not kstar:
+        return set()
+    j = min(kstar, key=lambda p: S[p])
+    out = set(kstar)
+    for i in S:
+        if i in out:
+            continue
+        se = float(np.std(np.asarray(boot[i]) - np.asarray(boot[j]), ddof=1))
+        if S[i] >= S[j] - se:
+            out.add(i)
+    return out
+
+
+def iso_value(pairs: pd.DataFrame):
+    """E[max(0, VOR) | position, dynasty rank]: non-increasing isotonic fit on log rank, per position (pairs: pos,
+    pos_rank, vor0). Returns f(pos, rank); NaN for a position with no pairs."""
+    from sklearn.isotonic import IsotonicRegression
+    fits = {p: IsotonicRegression(increasing=False, out_of_bounds="clip").fit(np.log(g["pos_rank"].to_numpy(float)),
+                                                                                g["vor0"].to_numpy(float))
+            for p, g in pairs.groupby("pos")}
+    return lambda pos, rank: float(fits[pos].predict([np.log(float(rank))])[0]) if pos in fits else float("nan")
+
+
+def v2_choice(p_surplus_: dict, k: int, cutoff: float = 0.70) -> tuple:
+    """The P(surplus > 0) rule at a set size: the top `k` players at or above the cutoff."""
+    ok = sorted((p for p, v in p_surplus_.items() if v >= cutoff), key=lambda p: -p_surplus_[p])
+    return tuple(ok[:k])
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else "d1"
