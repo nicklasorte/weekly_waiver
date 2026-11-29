@@ -25,3 +25,9 @@ A player whose NFL team doesn't play counts as 0 for that week, and he's listed 
 ## 4. Numbers in docs come from files
 
 A count, rate, or percentage in a doc must be written by a script from a result file, or carry the file it came from. A number with neither is removed, not kept as background (RT-25, RT-28).
+
+## 5. A registered rule must be passable by a correct model
+
+Before registering a rule, run a correct model (simulated, or a known effect) through it and confirm it passes, and count the seasons or units that can actually differ. A rule that a perfect model fails most of the time, or that needs more differing cases than the data has, says nothing when a real model fails it.
+
+Three reviews found rules like this: the Questionable calibration bins (a perfectly calibrated model passes 19.6% of the time), improvement #6 (1 of 18 lineups differed against a minimum of 6), and #3 (2023 couldn't differ). See `reviews/red-team/2026-11-28-gaps.md`, RT-51 and RT-54.
