@@ -164,6 +164,11 @@ def search(r: pd.DataFrame, me: int, weeks=4, max_size: int = 2, rb_cap: int = 5
         .reset_index(drop=True)
 
 
+def parse_cases(args: list[str]) -> list[dict]:
+    """`--case "Player=proj;Player=proj"` strings -> scenarios, with the as-given case first."""
+    return [{}] + [{k.strip(): float(v) for k, v in (x.split("=") for x in c.split(";") if x)} for c in args]
+
+
 def main(argv=None) -> int:
     import argparse
     import json
@@ -186,7 +191,7 @@ def main(argv=None) -> int:
     if o.season and "nfl_team" in r:
         r = add_byes(r, pd.read_csv(ROOT / "data" / "raw" / "games.csv", low_memory=False), o.season,
                      PLAYOFF_WEEKS[:o.weeks])
-    cases = [{}] + [{k.strip(): float(v) for k, v in (x.split("=") for x in c.split(";") if x)} for c in o.case]
+    cases = parse_cases(o.case)
     with pd.option_context("display.width", 200):
         print(search(r, o.me, o.weeks, scenarios=cases).head(15).to_string(index=False))
     return 0

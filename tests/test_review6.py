@@ -399,19 +399,11 @@ class KeeperFlagAnyPlayer(unittest.TestCase):
 
 
 class CliKeepsAsGiven(unittest.TestCase):
-    def test_as_given_case_still_applies(self):
-        r = two_teams(me=7)
-        r.loc[r["player"] == "t1", "proj"] = 6.0
-        # hand check, as given (t1 6): base 20+29+39+6+11 = 105, after w3 -> u1: 20+29+38+12+FLEX t1 6 = 105 -> 0,
-        # fails the noise bar. Case t1=2: +3, passes. A trade must pass as given too -> not listed.
-        with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / "r.csv"
-            r.to_csv(p, index=False)
-            out = subprocess.run([sys.executable, "-m", "src.trades", "--rosters", str(p), "--me", "7", "--weeks", "1",
-                                  "--case", "t1=2"], cwd=str(ROOT), capture_output=True, text=True).stdout
-        # Corrected after the first version also matched the 1-for-2 row "w3 for u1, s3": match give and get exactly.
-        rows = [l.split() for l in out.splitlines()[1:]]
-        self.assertFalse(any(x[1] == "w3" and x[2] == "u1" for x in rows if len(x) > 2), out)
+    def test_as_given_case_comes_first(self):
+        from src.trades import parse_cases
+        # hand check: the as-given case ({}) is always first, then each --case in order. (Replaced a CLI-output
+        # test that a mutation rerun showed was too weak: the row it looked for fell below the printed top 15.)
+        self.assertEqual(parse_cases(["t1=2", "a=1;b=3"]), [{}, {"t1": 2.0}, {"a": 1.0, "b": 3.0}])
 
 
 class RegularSeasonOnly(unittest.TestCase):
@@ -429,4 +421,4 @@ class EdgeWording(unittest.TestCase):
         from src.edge import checklist
         md = checklist(None, None, None, None, None, 14)
         # hand check: the lineup item tells you to start the ESPN-ordered lineup (round-3 E7)
-        self.assertIn("ESPN-ordered lineup", md)
+        self.assertIn("Set the ESPN-ordered lineup after", md)
