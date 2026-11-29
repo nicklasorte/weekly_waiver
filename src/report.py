@@ -358,6 +358,23 @@ def roster_check(
     return notes
 
 
+def _clinched(season: int, me: int = 7) -> bool:
+    try:
+        from src.edge import seed_clinched, standings
+        return seed_clinched(*standings(season), me=me)
+    except Exception:  # missing league files: fall back to the regular-season rule
+        return False
+
+
+def priority_rule(clinched: bool) -> str:
+    """The waiver-priority standing rule. Once the playoff seed is clinched, priority is worth more held
+    for the playoff weeks than spent now (red team RT-33)."""
+    if clinched:
+        return ("- Hold waiver priority: the seed is clinched, and contested playoff claims are worth about "
+                "+8.6 playoff points each (red team RT-33). Spend it once the bracket is set.")
+    return "- Claim now. Hoarding priority to Week 10 cost ~69% of a claim's value."
+
+
 def build_report(
     season: int, week: int, roster: dict | None
 ) -> tuple[str, list[dict]]:
@@ -459,7 +476,7 @@ def build_report(
         "## Standing rules",
         "",
         "- Recommendations only. Nothing here places a transaction.",
-        "- Claim now. Hoarding priority to Week 10 cost ~69% of a claim's value.",
+        priority_rule(_clinched(season)),
         "- Ranges are 80% conformal intervals, not projections. They are wide "
         "because the models are.",
         "- Claims are ordered by points above replacement at the same position, "

@@ -102,7 +102,8 @@ def best_lineup_points(players: pd.DataFrame, value: str = "ppg") -> float:
 
 def _week_values(roster: pd.DataFrame, gbw: dict, week: int) -> pd.DataFrame:
     r = roster.copy()
-    r["wk"] = [ppg * gbw.get((team, week), 0) for ppg, team in zip(r["ppg"], r["team"])]
+    avail = r[f"avail_{week}"].fillna(1.0).to_numpy() if f"avail_{week}" in r else np.ones(len(r))
+    r["wk"] = [ppg * gbw.get((team, week), 0) * a for ppg, team, a in zip(r["ppg"], r["team"], avail)]
     return r
 
 
@@ -117,6 +118,8 @@ def lineup_gain(
     season: int,
     weeks,
     weights: dict[int, float] | None = None,
+    protected: set | None = None,
+    rb_cap: int | None = None,
 ) -> tuple[float, str | None]:
     """Weighted starting-lineup points gained by adding `cand` and dropping one player.
 
@@ -128,8 +131,13 @@ def lineup_gain(
     roster = roster.reset_index(drop=True)
     base = lineup_points_by_week(roster, gbw, weeks)
     cand_row = pd.DataFrame([cand[["name", "position", "team", "ppg"]].to_dict()])
+    protected = protected or set()
+    # RB cap (red team RT-34): with the cap already reached, an RB add must drop an RB.
+    rb_full = rb_cap is not None and cand["position"] == "RB" and (roster["position"] == "RB").sum() >= rb_cap
     best_gain, best_drop, best_ppg = -np.inf, None, np.inf
     for i, row in roster.iterrows():
+        if row["name"] in protected or (rb_full and row["position"] != "RB"):
+            continue  # never drop an Out or IR player (RT-31); keep the roster legal (RT-34)
         new = pd.concat([roster.drop(index=i), cand_row], ignore_index=True)
         pts = lineup_points_by_week(new, gbw, weeks)
         gain = sum(weights[w] * (pts[w] - base[w]) for w in weeks)
@@ -305,6 +313,42 @@ def is_out(status: pd.Series) -> pd.Series:
     return s.isin({"OUT", "INJURY_RESERVE", "SUSPENSION", "INJURED"})
 
 
+RB_CAP = 5
+OUT_RATES = Path(__file__).resolve().parents[1] / "outputs" / "experiments" / "improve" / "out_return_rates.json"
+
+
+def return_weights(status: pd.Series, rates: dict, tagged_week: int, weeks) -> pd.DataFrame:
+    """Per-week multipliers on each player's points (rows: status.index, columns: weeks). An Out (not IR)
+    player counts 0 in his tagged week and rates[k] k weeks later (rule #12); IR and suspended players 0;
+    everyone else 1. Red team RT-31."""
+    s = status.fillna("").astype(str).str.strip().str.upper().str.replace(" ", "_")
+    out = pd.DataFrame(1.0, index=status.index, columns=list(weeks))
+    gone = is_out(status) & (s != "OUT")
+    for w in weeks:
+        k = w - tagged_week
+        out.loc[s == "OUT", w] = 0.0 if k <= 0 else float(rates.get(k, rates.get(max(rates), 1.0)) if rates else 1.0)
+        out.loc[gone, w] = 0.0
+    return out
+
+
+def load_return_rates() -> dict:
+    """Rule #12's fitted rates by k, if the rule passed; otherwise {} (Out players count at full points)."""
+    import json
+    if not OUT_RATES.exists():
+        return {}
+    r = json.loads(OUT_RATES.read_text())
+    return {int(k): v["rate"] for k, v in r["train"].items()} if r.get("passes") else {}
+
+
+def check_fresh(path: str | Path, week: int) -> None:
+    """Stop if a weekly league file is older than the week being planned (week + 1). Red team RT-39."""
+    import re
+    m = re.search(r"_wk(\d+)", Path(path).name)
+    if m and int(m.group(1)) < week + 1:
+        raise SystemExit(f"{Path(path).name} is from Week {int(m.group(1))}, but the board plans Week {week + 1}. "
+                         "Pull a fresh file from ESPN first.")
+
+
 def load_roster(path: str | Path) -> pd.DataFrame:
     import yaml
 
@@ -362,11 +406,15 @@ def score_current(
     r["matched"] = pd.Series(keys).isin(by_name.index).to_numpy()
     r["team"] = pd.Series(keys).map(by_name["team"]).to_numpy()
     r["ppg"] = pd.Series(keys).map(by_name[per_game]).fillna(0.0).to_numpy()
+    protected: set = set()
     if "status" in r:
         out_now = is_out(r["status"])
-        r.loc[out_now, "ppg"] = 0.0
+        protected = set(r.loc[out_now, "name"])
+        wts = return_weights(r["status"].set_axis(r.index), load_return_rates(), week + 1, weeks)
+        for w in weeks:
+            r[f"avail_{w}"] = wts[w].to_numpy()
     r["team"] = r["team"].fillna("")
-    lineup = r[["name", "position", "team", "ppg", "matched"]]
+    lineup = r[["name", "position", "team", "ppg", "matched"] + [c for c in r.columns if c.startswith("avail_")]]
 
     rostered = set(keys)
     cand = rates_all.loc[rates_all.index.isin(pool_ids)].copy()
@@ -381,11 +429,12 @@ def score_current(
     semis = [w for w in weeks if w not in final_weeks]
     finals = [w for w in weeks if w in final_weeks]
     rows = []
-    base_roster = lineup[["name", "position", "team", "ppg"]]
+    base_roster = lineup[["name", "position", "team", "ppg"] + [c for c in lineup.columns if c.startswith("avail_")]]
+    kw = dict(protected=protected, rb_cap=RB_CAP)
     for pid, c in cand.iterrows():
-        g_all, drop = lineup_gain(base_roster, c, games, season, weeks, weights)
-        g_semi, _ = lineup_gain(base_roster, c, games, season, semis) if semis else (0.0, None)
-        g_fin, _ = lineup_gain(base_roster, c, games, season, finals) if finals else (0.0, None)
+        g_all, drop = lineup_gain(base_roster, c, games, season, weeks, weights, **kw)
+        g_semi, _ = lineup_gain(base_roster, c, games, season, semis, **kw) if semis else (0.0, None)
+        g_fin, _ = lineup_gain(base_roster, c, games, season, finals, **kw) if finals else (0.0, None)
         rows.append(
             dict(player_display_name=c["name"], position=c["position"], team=c["team"],
                  games_played=int(c["games"]), proj_ppg=round(float(c["ppg"]), 2),
@@ -398,6 +447,7 @@ def score_current(
         )
     table = pd.DataFrame(rows)
     table.attrs["cand"] = cand
+    table.attrs["protected"] = protected
     table.attrs["weights"] = weights
     if not table.empty:
         table = table.sort_values(["gain_weighted", "proj_ppg"], ascending=False).reset_index(drop=True)
@@ -413,6 +463,7 @@ def insurance_board(
     weeks,
     weights: dict[int, float],
     cand: pd.DataFrame,
+    protected: set | None = None,
 ) -> pd.DataFrame:
     """For each starter: lineup points lost if he misses the playoffs, and the best fix.
 
@@ -421,7 +472,7 @@ def insurance_board(
     of the loss does that get back?" before anyone else in the league asks it.
     """
     gbw = games_by_week(games, season, weeks)
-    base_roster = lineup[["name", "position", "team", "ppg"]].reset_index(drop=True)
+    base_roster = lineup[["name", "position", "team", "ppg"] + [c for c in lineup.columns if c.startswith("avail_")]].reset_index(drop=True)
     base = lineup_points_by_week(base_roster, gbw, weeks)
     rows = []
     for i, starter in base_roster.iterrows():
@@ -433,7 +484,8 @@ def insurance_board(
             continue
         best = (0.0, None, None)
         for _, c in cand.iterrows():
-            g, drop = lineup_gain(hurt, c, games, season, weeks, weights)
+            g, drop = lineup_gain(hurt, c, games, season, weeks, weights,
+                                  protected=(protected or set()) - {starter["name"]}, rb_cap=RB_CAP)
             if g > best[0] + 1e-9:
                 best = (g, c["name"], drop)
         rows.append(dict(starter=starter["name"], position=starter["position"],
@@ -525,7 +577,7 @@ def main(argv: list[str] | None = None) -> int:
     table, lineup = score_current(
         panel, games, args.season, args.week, args.weeks, roster,
         method=args.method, p_final=args.p_final, final_weeks=args.final_weeks,
-        available=load_available(args.available),
+        available=(check_fresh(args.available, args.week) or load_available(args.available)) if args.available else None,
     )
     d = OUT_DIR / str(args.season)
     d.mkdir(parents=True, exist_ok=True)
@@ -537,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         print(table.head(20).to_string(index=False))
     if args.insurance:
         ins = insurance_board(table, lineup, games, args.season, args.weeks,
-                              table.attrs["weights"], table.attrs["cand"])
+                              table.attrs["weights"], table.attrs["cand"], table.attrs.get("protected"))
         ins = add_play_probability(ins, args.season, args.week + 1)
         ins.to_csv(d / f"wk{args.week:02d}_insurance.csv", index=False)
         print("\ninsurance board")
