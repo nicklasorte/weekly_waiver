@@ -1,0 +1,129 @@
+{
+ "rival_players": 174,
+ "eligible_skill": 120,
+ "listed_in_dynasty": 120,
+ "missing_age": 0,
+ "fit_pairs": 1872,
+ "slot_picks": 417,
+ "dynasty_scrape": "2026-11-27",
+ "young_bias": {
+  "value": -1.6,
+  "ci": [
+   -5.0,
+   1.5
+  ],
+  "young_rows": 399,
+  "older_rows": 1139,
+  "seasons": [
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "slot_value_by_round": {
+  "1": 86.8,
+  "2": 61.9,
+  "3": 46.4,
+  "4": 34.6,
+  "5": 25.6,
+  "6": 26.4,
+  "7": 17.1,
+  "8": 23.5,
+  "9": 20.5,
+  "10": 13.1,
+  "11": 5.8,
+  "12": 8.1,
+  "13": 7.7,
+  "14": 7.7,
+  "15": 7.7
+ },
+ "targets": 6,
+ "targets_by_cost_round": {
+  "5": 1,
+  "6": 1,
+  "11": 1,
+  "13": 1,
+  "15": 2
+ },
+ "target_rows": [
+  {
+   "player": "Jordyn Tyson",
+   "team_id": 5,
+   "pos": "WR",
+   "cost_round": 15,
+   "drafted_2026": false,
+   "pos_rank": 21,
+   "age_2027": 23,
+   "S": 30.5,
+   "lo": 17.2,
+   "hi": 41.9,
+   "S_uncorrected": 32.2
+  },
+  {
+   "player": "Jonah Coleman",
+   "team_id": 2,
+   "pos": "RB",
+   "cost_round": 15,
+   "drafted_2026": false,
+   "pos_rank": 23,
+   "age_2027": 24,
+   "S": 21.5,
+   "lo": 1.0,
+   "hi": 34.6,
+   "S_uncorrected": 23.1
+  },
+  {
+   "player": "Jordan Love",
+   "team_id": 11,
+   "pos": "QB",
+   "cost_round": 13,
+   "drafted_2026": true,
+   "pos_rank": 10,
+   "age_2027": 29,
+   "S": 16.3,
+   "lo": 2.6,
+   "hi": 30.4,
+   "S_uncorrected": 16.3
+  },
+  {
+   "player": "Parker Washington",
+   "team_id": 6,
+   "pos": "WR",
+   "cost_round": 6,
+   "drafted_2026": true,
+   "pos_rank": 19,
+   "age_2027": 25,
+   "S": 16.0,
+   "lo": 1.4,
+   "hi": 29.1,
+   "S_uncorrected": 16.0
+  },
+  {
+   "player": "Carnell Tate",
+   "team_id": 10,
+   "pos": "WR",
+   "cost_round": 5,
+   "drafted_2026": true,
+   "pos_rank": 14,
+   "age_2027": 22,
+   "S": 15.2,
+   "lo": 1.7,
+   "hi": 30.3,
+   "S_uncorrected": 16.8
+  },
+  {
+   "player": "Denzel Boston",
+   "team_id": 12,
+   "pos": "WR",
+   "cost_round": 11,
+   "drafted_2026": true,
+   "pos_rank": 30,
+   "age_2027": 24,
+   "S": 10.7,
+   "lo": 0.2,
+   "hi": 20.5,
+   "S_uncorrected": 12.4
+  }
+ ]
+}
