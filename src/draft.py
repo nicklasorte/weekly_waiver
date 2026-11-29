@@ -852,6 +852,57 @@ def iso_value(pairs: pd.DataFrame):
     return lambda pos, rank: float(fits[pos].predict([np.log(float(rank))])[0]) if pos in fits else float("nan")
 
 
+YOUNG_AGE = 24
+
+
+def forward_residuals(pairs: pd.DataFrame, seasons) -> pd.DataFrame:
+    """Realized minus predicted max(0, VOR) for each season in `seasons`, the fit using earlier seasons only."""
+    out = []
+    for s in seasons:
+        tr, te = pairs[pairs["season"] < s], pairs[pairs["season"] == s]
+        if tr.empty or te.empty:
+            continue
+        f = iso_value(tr)
+        out.append(te.assign(pred=[f(p, r) for p, r in zip(te["pos"], te["pos_rank"])]))
+    r = pd.concat(out, ignore_index=True)
+    r["resid"] = r["vor0"] - r["pred"]
+    return r.dropna(subset=["resid"])
+
+
+def young_bias(resid: pd.DataFrame, age_max: int = YOUNG_AGE) -> float:
+    """Mean residual of players aged `age_max` or younger minus the mean of older players."""
+    y = resid["age"] <= age_max
+    return float(resid.loc[y, "resid"].mean() - resid.loc[~y & resid["age"].notna(), "resid"].mean())
+
+
+def boot_surplus(pairs: pd.DataFrame, picks: pd.DataFrame, players: pd.DataFrame, resid: pd.DataFrame | None = None,
+                 n: int = 1000, seed: int = 0) -> tuple[dict, dict]:
+    """Surplus S (player value - slot value, plus the young-player bias for `young` players) and `n` bootstrap
+    draws per player. Each draw resamples fit pairs within position, slot picks within round bucket, and residual
+    rows within age group. players: key, pos, pos_rank, cost (round; 15 if undrafted), young."""
+    rng = np.random.default_rng(seed)
+
+    def one(pp, pk, rs):
+        f, sl = iso_value(pp), slot_means(pk)
+        bias = young_bias(rs) if rs is not None else 0.0
+        return {r.key: f(r.pos, r.pos_rank) - sl[int(r.cost)] + (bias if r.young else 0.0) for r in players.itertuples()}
+
+    def rs_(df, by):
+        idx = [ix[rng.integers(0, len(ix), len(ix))] for ix in df.groupby(by).indices.values()]
+        return df.iloc[np.concatenate(idx)]
+
+    S = one(pairs, picks, resid)
+    bucket = picks["round"].where(~picks["round"].isin(LATE_ROUNDS), LATE_ROUNDS[0])
+    draws = {k: np.empty(n) for k in S}
+    for b in range(n):
+        pp = rs_(pairs, "pos")
+        pk = rs_(picks.assign(_b=bucket), "_b")
+        rs = None if resid is None else rs_(resid.assign(_y=resid["age"] <= YOUNG_AGE), "_y")
+        for k, v in one(pp, pk, rs).items():
+            draws[k][b] = v
+    return S, draws
+
+
 def v2_choice(p_surplus_: dict, k: int, cutoff: float = 0.70) -> tuple:
     """The P(surplus > 0) rule at a set size: the top `k` players at or above the cutoff."""
     ok = sorted((p for p, v in p_surplus_.items() if v >= cutoff), key=lambda p: -p_surplus_[p])
