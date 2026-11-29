@@ -2,7 +2,8 @@
 
     python -I -c "import sys; sys.path.insert(0, '.'); from src.draft import main; main(['d1'])"
 
-Steps: d1 (season projection backtest), d2 (VOR board), d4 (simulator test), d6 (assistant replay), keepers.
+Steps: d1 (season projection backtest), d2 (VOR board), d4 (simulator test), d6 (assistant replay), keepers,
+d7_v2 (bench picks), d4_rookie (rookie offset), keeper_forecast (rival keepers; docs/rules/).
 """
 
 from __future__ import annotations
@@ -72,12 +73,65 @@ def lineup_points(r: pd.DataFrame, col: str = "pts") -> float:
     return float(tot + (max(left) if left else 0.0))
 
 
+def lineup_points_draws(pos: np.ndarray, pts: np.ndarray) -> np.ndarray:
+    """lineup_points for every draw at once: `pts` is players x draws; returns one lineup total per draw."""
+    pos, pts = np.asarray(pos), np.asarray(pts, float)
+    tot, left = np.zeros(pts.shape[1] if pts.ndim == 2 else 0), []
+    for p, k in SLOTS.items():
+        m = pts[pos == p]
+        if not len(m):
+            continue
+        srt = -np.sort(-m, axis=0)
+        tot += srt[:k].sum(0)
+        if p != "QB" and len(srt) > k:
+            left.append(srt[k:])
+    if left:
+        tot += np.concatenate(left).max(0)
+    return tot
+
+
+def band_of(pos: str, pos_rank: float) -> int:
+    """Pool-rank band: the position's pool depth split in thirds; past the pool counts as the last band."""
+    third = POOL[pos] / 3
+    return int(min((max(float(pos_rank), 1.0) - 1) // third, 2))
+
+
+def resid_table(d1rows: pd.DataFrame, exclude_season: int) -> dict:
+    """D1 model A residuals (actual minus A) by (position, band), the replay season left out."""
+    x = d1rows[d1rows["season"] != exclude_season]
+    bands = [band_of(p, r) for p, r in zip(x["pos"], x["pos_rank"])]
+    return {k: g.to_numpy(float) for k, g in (x["y"] - x["A"]).groupby([x["pos"].to_numpy(), bands])}
+
+
+def draw_points(proj: float, resid: np.ndarray, rng, n: int) -> np.ndarray:
+    """Season-point draws: projection plus a sampled past residual, clipped at 0."""
+    return np.clip(proj + rng.choice(np.asarray(resid, float), n), 0.0, None)
+
+
+def keeper_cost_rounds(prior_rounds: list) -> list:
+    """Cost round of each of one team's keepers, in order. A drafted keeper costs his prior-year round. Undrafted
+    keepers (None) cost Round 15, and a team's second costs Round 14 (4 of 4 cases in drafts.csv, 2024-2026); each
+    further one takes the next earlier round the team's keepers don't already use (not observed)."""
+    out = []
+    drafted = [None if (r is None or pd.isna(r)) else int(r) for r in prior_rounds]
+    used = {r for r in drafted if r is not None}
+    for r in drafted:
+        if r is None:
+            r = 15
+            while r in used and r > 1:
+                r -= 1
+            used.add(r)
+        out.append(r)
+    return out
+
+
 # --------------------------------------------------------------------------
 # data
 # --------------------------------------------------------------------------
 
 def ids() -> pd.DataFrame:
-    return pd.read_csv(require(IDS), usecols=["fantasypros_id", "gsis_id", "espn_id", "birthdate", "name", "position"], dtype=str)
+    return pd.read_csv(require(IDS), usecols=["fantasypros_id", "gsis_id", "espn_id", "birthdate", "name", "position",
+                                              "draft_year"], dtype=str)
 
 
 def preseason_ecr() -> pd.DataFrame:
@@ -100,8 +154,9 @@ def preseason_ecr() -> pd.DataFrame:
     e["pos_rank"] = e.groupby(["season", "pos"])["ecr"].rank(method="first")
     m = ids().dropna(subset=["fantasypros_id"]).drop_duplicates("fantasypros_id")
     e["id"] = e["id"].astype(str)
-    e = e.merge(m[["fantasypros_id", "gsis_id", "espn_id", "birthdate"]], left_on="id", right_on="fantasypros_id", how="left")
-    return e[["season", "player", "pos", "team", "ecr", "sd", "ecr_overall", "pos_rank", "gsis_id", "espn_id", "birthdate"]]
+    e = e.merge(m[["fantasypros_id", "gsis_id", "espn_id", "birthdate", "draft_year"]], left_on="id", right_on="fantasypros_id", how="left")
+    e["rookie"] = pd.to_numeric(e["draft_year"], errors="coerce") == e["season"]
+    return e[["season", "player", "pos", "team", "ecr", "sd", "ecr_overall", "pos_rank", "gsis_id", "espn_id", "birthdate", "rookie"]]
 
 
 def panel() -> pd.DataFrame:
@@ -280,24 +335,39 @@ def league_picks() -> pd.DataFrame:
     """League draft picks joined to that season's preseason ECR and position."""
     dr = pd.read_csv(LEAGUE / "drafts.csv", dtype={"espn_player_id": str})
     i = ids().dropna(subset=["espn_id"]).drop_duplicates("espn_id")
-    dr = dr.merge(i[["espn_id", "position"]], left_on="espn_player_id", right_on="espn_id", how="left")
+    dr = dr.merge(i[["espn_id", "position", "draft_year"]], left_on="espn_player_id", right_on="espn_id", how="left")
     dr["pos"] = dr["position"].replace({"PK": "K"})
     dr.loc[dr["espn_player_id"].str.startswith("-"), "pos"] = "DST"
     e = preseason_ecr().dropna(subset=["espn_id"])
     dr = dr.merge(e[["season", "espn_id", "ecr_overall", "player", "pos"]].rename(columns={"pos": "ecr_pos"}),
                   on=["season", "espn_id"], how="left")
     dr["pos"] = dr["ecr_pos"].fillna(dr["pos"])  # the ID map has some wrong positions ("XX"); FantasyPros' is current
-    return dr.drop(columns=["espn_id", "position", "ecr_pos"])
+    dr["rookie"] = pd.to_numeric(dr["draft_year"], errors="coerce") == dr["season"]
+    return dr.drop(columns=["espn_id", "position", "ecr_pos", "draft_year"])
 
 
-def fit_sim(picks: pd.DataFrame, offsets: bool = True) -> dict:
+def rookie_offset(sk: pd.DataFrame, off: dict) -> float:
+    """Median of (pick - ECR - position offset) over rookie picks; 0 if there are none (docs/rules/rookie_offset.md)."""
+    r = sk[sk["rookie"].astype(bool)]
+    if r.empty:
+        return 0.0
+    return float((r["pick"] - r["ecr_overall"] - r["pos"].map(off).fillna(0)).median())
+
+
+def fit_sim(picks: pd.DataFrame, offsets: bool = True, rookie: bool = False) -> dict:
     sk = picks[(picks["keeper"] == 0) & picks["pos"].isin(POOL) & picks["ecr_overall"].notna()]
     off = position_offsets(sk.rename(columns={"ecr_overall": "ecr"})) if offsets else {p: 0.0 for p in POOL}
+    roff = rookie_offset(sk, off) if rookie else 0.0
     resid = sk["pick"] - (sk["ecr_overall"] + sk["pos"].map(off).fillna(0))
+    if rookie:
+        resid = resid - roff * sk["rookie"].astype(float)
     grp = pd.cut(sk["round"], [0, 3, 8, 15])
     sd = {str(k): float(1.4826 * (v - v.median()).abs().median()) for k, v in resid.groupby(grp, observed=True)}
     nonskill = picks.assign(ns=~picks["pos"].isin(POOL)).groupby("round")["ns"].mean().to_dict()
-    return dict(off=off, sd=sd, kdst=nonskill, cap={"QB": 3, "TE": 3})
+    out = dict(off=off, sd=sd, kdst=nonskill, cap={"QB": 3, "TE": 3})
+    if rookie:
+        out["rookie_off"] = roff
+    return out
 
 
 def _sd_for(rnd, sd):
@@ -311,6 +381,8 @@ def _sd_for(rnd, sd):
 def simulate_window(pool: pd.DataFrame, picks_between: list, team_counts: dict, fit: dict, rng, n_sims=400) -> np.ndarray:
     """Probability each pool player is taken by other teams during `picks_between` [(pick, round, team_id)]."""
     base = (pool["ecr_overall"] + pool["pos"].map(fit["off"]).fillna(0)).to_numpy(float)
+    if fit.get("rookie_off") and "rookie" in pool:
+        base = base + fit["rookie_off"] * pool["rookie"].fillna(False).astype(float).to_numpy()
     posa = pool["pos"].to_numpy()
     taken = np.zeros(len(pool))
     for _ in range(n_sims):
@@ -431,12 +503,40 @@ def recommend_lineup(pool, between_next, team_counts, roster, fit, rng, n_sims=2
     out["gain"] = [gain(p, v) for p, v in zip(out["pos"], out["proj"])]
     # expected projection of the best same-position player left at my next pick, the candidate excluded
     nb = next_best_excluding(pool, gone, "proj")
+    out["next_proj"] = nb
     out["next_gain"] = [gain(p, v) if v > 0 else 0.0 for p, v in zip(out["pos"], nb)]
     out["score"] = [vona(a, b) for a, b in zip(out["gain"], out["next_gain"])]
     for p in ("QB", "TE"):
         if (roster["pos"] == p).sum() >= 2 if len(roster) else False:
             out = out[out["pos"] != p]
     # Ties (isotonic projections share values within rank blocks) go to the better consensus rank.
+    return out.sort_values(["score", "gain", "ecr_overall"], ascending=[False, False, True])
+
+
+BENCH_EPS = 1.0   # docs/rules/d7_v2.md: a pick is a bench pick when D7's top projected gain is under 1 point
+N_DRAWS = 500
+
+
+def recommend_lineup_v2(pool, between_next, team_counts, roster, fit, rng, n_sims=200, draws_fn=None, eps=BENCH_EPS):
+    """D7 v2 (docs/rules/d7_v2.md): D7's order, except at a bench pick (D7's top gain under `eps`), where each candidate is
+    scored by his expected lineup gain over error draws minus that of a stand-in at the expected next-best projection.
+    `roster` has pos, proj, pos_rank; `draws_fn(pos, proj, pos_rank)` returns one array of season-point draws."""
+    rec = recommend_lineup(pool, between_next, team_counts, roster[["pos", "proj"]], fit, rng, n_sims)
+    if rec.empty or float(rec.iloc[0]["gain"]) >= eps:
+        return rec.assign(bench_pick=False)
+    rd = [draws_fn(p, v, r) for p, v, r in zip(roster["pos"], roster["proj"], roster["pos_rank"])]
+    rpos = roster["pos"].to_numpy()
+    first = draws_fn(rec.iloc[0]["pos"], float(rec.iloc[0]["proj"]), rec.iloc[0]["pos_rank"])
+    rd = np.vstack(rd) if rd else np.zeros((0, len(first)))
+    base = lineup_points_draws(rpos, rd)
+    def exp_gain(pos, d):
+        return float((lineup_points_draws(np.append(rpos, pos), np.vstack([rd, d])) - base).mean())
+    g, ng = [], []
+    for pos, v, r, nxt in zip(rec["pos"], rec["proj"], rec["pos_rank"], rec["next_proj"]):
+        g.append(exp_gain(pos, draws_fn(pos, float(v), r)))
+        ng.append(exp_gain(pos, draws_fn(pos, float(nxt), r)) if nxt > 0 else 0.0)
+    out = rec.rename(columns={"score": "score_d7"}).assign(exp_gain=g, exp_next_gain=ng, bench_pick=True)
+    out["score"] = out["exp_gain"] - out["exp_next_gain"]
     return out.sort_values(["score", "gain", "ecr_overall"], ascending=[False, False, True])
 
 
@@ -462,24 +562,33 @@ def _replay_boards():
     return out
 
 
-def replay(n_sims=200, seed=2) -> tuple[dict, pd.DataFrame]:
-    """D6 and D7 replays of Nick's 2023-2025 drafts. Keepers sit on rosters and off the pool from the start."""
+def replay(n_sims=200, seed=2, assistants=("d5", "d7")) -> tuple[dict, pd.DataFrame]:
+    """D6 and D7 replays of Nick's 2023-2025 drafts. Keepers sit on rosters and off the pool from the start.
+    "d7v2" (docs/rules/d7_v2.md) draws from its own generator, so adding it leaves the D5 and D7 picks unchanged."""
     picks = league_picks()
     boards = _replay_boards()
     rng = np.random.default_rng(seed)
+    rng2 = np.random.default_rng(seed + 1000)
+    d1rows = pd.read_csv(OUT / "d1_rows.csv.gz") if "d7v2" in assistants else None
     res, rows = {"simulator_offsets": _use_offsets(), "seasons": {}}, []
     for s, b in boards.items():
+        if d1rows is not None:
+            R = resid_table(d1rows, exclude_season=s)
+            Rpos = {p_: np.concatenate([v for k, v in R.items() if k[0] == p_]) for p_ in POOL}
+            draws_fn = lambda pos, proj, pr, R=R, Rpos=Rpos: draw_points(
+                proj, R.get((pos, band_of(pos, pr if pd.notna(pr) else 999)), Rpos[pos]), rng2, N_DRAWS)
         fit = fit_sim(picks[picks["season"] != s], _use_offsets())
         dr = picks[picks["season"] == s].sort_values("pick")
         info = lambda pid: b[b["espn_id"] == pid]
         def entry(pid, pos):
             x = info(pid)
             return dict(pos=pos, proj=float(x["proj"].iloc[0]) if len(x) else 0.0, pts=float(x["y"].iloc[0]) if len(x) else 0.0,
-                        real_vor=float(x["real_vor"].iloc[0]) if len(x) else 0.0)
+                        real_vor=float(x["real_vor"].iloc[0]) if len(x) else 0.0,
+                        pos_rank=float(x["pos_rank"].iloc[0]) if len(x) else 999.0)
         my_keep = dr[(dr["team_id"] == 7) & (dr["keeper"] == 1) & (dr["round"] <= 13) & dr["pos"].isin(POOL)]
         keep_rows = [entry(r.espn_player_id, r.pos) for r in my_keep.itertuples()]
-        ros = {k: pd.DataFrame(keep_rows, columns=["pos", "proj", "pts", "real_vor"]) for k in ("d5", "d7", "nick")}
-        took = {"d5": set(), "d7": set()}
+        ros = {k: pd.DataFrame(keep_rows, columns=["pos", "proj", "pts", "real_vor", "pos_rank"]) for k in (*assistants, "nick")}
+        took = {a: set() for a in assistants}
         vor_sum = {"d5": 0.0, "nick": 0.0, "best_ecr": 0.0}
         wins = live_windows(dr)
         for k, (prev, p, _) in enumerate(wins):
@@ -495,22 +604,27 @@ def replay(n_sims=200, seed=2) -> tuple[dict, pd.DataFrame]:
             vor_sum["nick"] += n["real_vor"] if me["pos"] in POOL else 0.0
             base_pool = b[~b["espn_id"].isin(gone) & b["espn_id"].notna()]
             vor_sum["best_ecr"] += float(base_pool.sort_values("ecr_overall").iloc[0]["real_vor"])
-            for a in ("d5", "d7"):
+            for a in assistants:
                 pool = base_pool[~base_pool["espn_id"].isin(took[a])]
                 if a == "d5":
                     rec = recommend(pool, between, tc, ros[a]["pos"].value_counts().to_dict(), fit, rng, n_sims)
-                else:
+                elif a == "d7":
                     rec = recommend_lineup(pool, between, tc, ros[a][["pos", "proj"]], fit, rng, n_sims)
+                else:
+                    rec = recommend_lineup_v2(pool, between, tc, ros[a][["pos", "proj", "pos_rank"]], fit, rng2, n_sims,
+                                              draws_fn=draws_fn)
                 c = rec.iloc[0]
                 # review check: never draft a player already kept or picked
                 assert c["espn_id"] not in gone and c["espn_id"] not in took[a], f"{a} drafted unavailable {c['player']}"
                 took[a].add(c["espn_id"])
-                ros[a] = pd.concat([ros[a], pd.DataFrame([dict(pos=c["pos"], proj=c["proj"], pts=c["y"], real_vor=c["real_vor"])])], ignore_index=True)
+                ros[a] = pd.concat([ros[a], pd.DataFrame([dict(pos=c["pos"], proj=c["proj"], pts=c["y"], real_vor=c["real_vor"],
+                                                               pos_rank=c["pos_rank"])])], ignore_index=True)
                 if a == "d5":
                     vor_sum["d5"] += float(c["real_vor"])
                 rows.append(dict(season=s, round=int(me["round"]), assistant=a, player=c["player"], pos=c["pos"],
                                  proj=round(float(c["proj"]), 1), vor=round(float(c["vor"]), 1), real=round(float(c["y"]), 1),
-                                 nick_player=me["player"], nick_pos=me["pos"]))
+                                 nick_player=me["player"], nick_pos=me["pos"], gain=round(float(c.get("gain", np.nan)), 1),
+                                 bench_pick=bool(c.get("bench_pick", False))))
         res["seasons"][s] = dict(lineup={a: round(lineup_points(ros[a]), 1) for a in ros},
                                  vor_sum={k: round(v, 1) for k, v in vor_sum.items()},
                                  qbs={a: int((ros[a]["pos"] == "QB").sum()) for a in ros})
@@ -574,6 +688,229 @@ def d7(n_sims=200) -> dict:
                 note="Realized lineup points: best season-total lineup from Rounds 1-13 skill picks plus keepers. Review fixes applied Nov 28.")
 
 
+def d7_v2(n_sims=200) -> dict:
+    """D7 v2 replay and rule (docs/rules/d7_v2.md)."""
+    r, rows = replay(n_sims, assistants=("d5", "d7", "d7v2"))
+    S = r["seasons"]
+    T = {a: round(sum(v["lineup"][a] for v in S.values()), 1) for a in ("d5", "d7", "d7v2", "nick")}
+    beats = {s: bool(v["lineup"]["d7v2"] - v["lineup"]["nick"] > 0.1) for s, v in S.items()}
+    w = sum(beats.values())
+    v2 = rows[rows["assistant"] == "d7v2"]
+    bench = v2[v2["bench_pick"]]
+    passes = bool(w >= 2 and T["d7v2"] - T["nick"] > 0.1)
+    rows.to_csv(OUT / "d7_v2_picks.csv", index=False)
+    return dict(seasons={s: dict(**v["lineup"], qbs=v["qbs"]) for s, v in S.items()}, total=T,
+                d7_check=dict(expected=4365.7, got=T["d7"], ok=bool(abs(T["d7"] - 4365.7) <= 0.1)),
+                v2_beats_nick=f"{w} of 3", v2_beats_nick_by_season=beats, v2_beats_nick_total=bool(T["d7v2"] - T["nick"] > 0.1),
+                v2_beats_d7=f"{sum(v['lineup']['d7v2'] > v['lineup']['d7'] for v in S.values())} of 3",
+                live_picks=int(len(v2)), bench_picks=int(len(bench)), bench_picks_by_season={int(k): int(x) for k, x in bench.groupby("season").size().items()},
+                bench_pos=bench["pos"].value_counts().to_dict(),
+                d7_pos_at_bench_picks=rows[(rows["assistant"] == "d7") & rows.set_index(["season", "round"]).index.isin(
+                    bench.set_index(["season", "round"]).index)]["pos"].value_counts().to_dict(),
+                passes=passes, assistant="d7v2" if passes else "d7", n_draws=N_DRAWS, bench_eps=BENCH_EPS,
+                note="Realized lineup points, Rounds 1-13 skill picks plus keepers. v2 differs from D7 only at bench picks.")
+
+
+def d4_rookie(n_sims=300) -> dict:
+    """D4 league-fit simulator with and without the rookie offset, same seed per window (docs/rules/rookie_offset.md)."""
+    picks = league_picks()
+    e = preseason_ecr()
+    res = {"seasons": {}, "counts": {}}
+    sk = picks[(picks["keeper"] == 0) & picks["pos"].isin(POOL) & picks["ecr_overall"].notna()]
+    for s in (2023, 2024, 2025, 2026):
+        tr, dr = picks[picks["season"] != s], picks[picks["season"] == s].sort_values("pick")
+        fits = {"league": fit_sim(tr, True), "rookie": fit_sim(tr, True, rookie=True)}
+        pool_all = e[(e["season"] == s) & (e["ecr_overall"] <= 200)].copy()
+        res["counts"][s] = dict(rookie_picks=int(sk[sk["season"] == s]["rookie"].sum()), rookies_in_pool=int(pool_all["rookie"].sum()),
+                                rookie_off_fit=round(fits["rookie"]["rookie_off"], 2))
+        ll = {k: [] for k in fits}
+        for prev, pk, live in live_windows(dr):
+            between = list(zip(live["pick"], live["round"], live["team_id"]))
+            if not between:
+                continue
+            gone, tc = _state(dr, prev)
+            pool = pool_all[~pool_all["espn_id"].isin(gone)].reset_index(drop=True)
+            y = pool["espn_id"].isin(set(live["espn_player_id"])).to_numpy()
+            for k, f in fits.items():
+                q = np.clip(simulate_window(pool, between, tc, f, np.random.default_rng(s * 1000 + pk), n_sims), 0.005, 0.995)
+                ll[k].extend(list(-(y * np.log(q) + (1 - y) * np.log(1 - q))))
+        r = {k: round(float(np.mean(v)), 4) for k, v in ll.items()}
+        r["rookie_better"] = bool(r["rookie"] < r["league"])
+        res["seasons"][s] = r
+    w = sum(v["rookie_better"] for v in res["seasons"].values())
+    res["rookie_wins"] = f"{w} of 4"
+    res["adopt"] = bool(w >= 3)
+    res["rookie_off_all_seasons"] = round(fit_sim(picks, True, rookie=True)["rookie_off"], 2)
+    return res
+
+
+# --------------------------------------------------------------------------
+# Rival keeper forecast (docs/rules/keeper_forecast.md)
+# --------------------------------------------------------------------------
+
+KF = ["lecr", "lc", "undrafted"]
+
+
+def keeper_candidates(roster: pd.DataFrame, prev: pd.DataFrame, ecr: dict) -> pd.DataFrame:
+    """Keeper candidates from end-of-season rosters: no D/STs, no player kept last season. Cost is last season's draft
+    round (undrafted: 15); consensus rank 400 when unranked."""
+    r = roster[~roster["espn_player_id"].astype(str).str.startswith("-")].copy()
+    pv = prev.set_index("espn_player_id")
+    if not pv.index.is_unique:
+        raise ValueError("draft rows repeat a player")
+    r = r[r["espn_player_id"].map(pv["keeper"]).fillna(0) != 1].copy()
+    rnd = r["espn_player_id"].map(pv["round"])
+    r["undrafted"] = rnd.isna().astype(int)
+    r["cost"] = rnd.fillna(15).astype(int)
+    r["ecr"] = r["espn_player_id"].map(ecr).astype(float).fillna(400.0)
+    r["lecr"] = np.log(r["ecr"])
+    r["lc"] = np.log((r["cost"] - 1) * N_TEAMS + 6.5)
+    return r.reset_index(drop=True)
+
+
+def name_keepers(c: pd.DataFrame, counts: dict, col: str) -> pd.DataFrame:
+    """Each team's `counts[team]` candidates with the highest `col`."""
+    out = [g.nlargest(int(counts.get(t, 0)), col) for t, g in c.groupby("team_id")]
+    return pd.concat(out) if out else c.iloc[:0]
+
+
+def _half_up(x: float) -> int:
+    return int(np.floor(x + 0.5))
+
+
+def count_from_probs(c: pd.DataFrame) -> dict:
+    """Predicted keepers per team: summed probabilities, rounded half up."""
+    return {t: _half_up(float(v)) for t, v in c.groupby("team_id")["p"].sum().items()}
+
+
+def recall_precision(named: set, actual: set) -> tuple[float, float]:
+    hit = len(named & actual)
+    return (hit / len(actual) if actual else float("nan"), hit / len(named) if named else float("nan"))
+
+
+def assign_keeper_costs(named: pd.DataFrame) -> pd.DataFrame:
+    """Cost rounds of a predicted keeper set, by team; undrafted keepers in order of probability (keeper_cost_rounds)."""
+    out = []
+    for _, g in named.sort_values(["team_id", "p"], ascending=[True, False]).groupby("team_id", sort=False):
+        g = g.copy()
+        g["cost_round"] = keeper_cost_rounds([None if u else c for c, u in zip(g["cost"], g["undrafted"])])
+        out.append(g)
+    return pd.concat(out) if out else named.assign(cost_round=pd.Series(dtype=int))
+
+
+def _keeper_frames() -> pd.DataFrame:
+    """Candidates and outcomes for 2024-2026: final roster of the season before, that season's preseason consensus."""
+    dr = pd.read_csv(LEAGUE / "drafts.csv", dtype={"espn_player_id": str})
+    rw = pd.read_csv(LEAGUE / "rosters_weekly.csv", dtype={"espn_player_id": str})
+    e = preseason_ecr().dropna(subset=["espn_id"])
+    out = []
+    for Y in (2024, 2025, 2026):
+        prev = rw[rw["season"] == Y - 1]
+        fin = prev[prev["scoring_period"] == prev["scoring_period"].max()][["team_id", "espn_player_id"]]
+        if fin.duplicated().any():
+            raise ValueError(f"{Y - 1} final roster repeats a player")
+        ey = e[e["season"] == Y].sort_values("ecr_overall").drop_duplicates("espn_id")
+        c = keeper_candidates(fin, dr[dr["season"] == Y - 1], dict(zip(ey["espn_id"], ey["ecr_overall"])))
+        act = dr[(dr["season"] == Y) & (dr["keeper"] == 1)]
+        a = set(zip(act["team_id"], act["espn_player_id"]))
+        c["y"] = [int((t, p_) in a) for t, p_ in zip(c["team_id"], c["espn_player_id"])]
+        c["season"] = Y
+        out.append(c)
+    return pd.concat(out, ignore_index=True), dr
+
+
+def keeper_forecast() -> dict:
+    """Leave-one-season-out backtest (Tests A and B), then the 2027 rival forecast."""
+    from sklearn.linear_model import LogisticRegression
+    A, dr = _keeper_frames()
+    teams = sorted(dr["team_id"].unique())
+    keep = dr[dr["keeper"] == 1]
+    res = {"candidates": {int(k): int(v) for k, v in A.groupby("season").size().items()},
+           "actual": {int(k): int(v) for k, v in keep.groupby("season").size().items()},
+           "actual_among_candidates": int(A["y"].sum()),
+           "actual_keepers_unranked": int(((A["y"] == 1) & (A["ecr"] == 400)).sum()), "seasons": {}}
+    tot = dict(a_hit=0, base_hit=0, b_named=0, b_hit=0, mae_model=0.0, mae_base=0.0, n_actual=0, team_seasons=0)
+    rows = []
+    for Y in (2024, 2025, 2026):
+        tr, te = A[A["season"] != Y], A[A["season"] == Y].copy()
+        m = LogisticRegression().fit(tr[KF], tr["y"])
+        te["p"] = m.predict_proba(te[KF])[:, 1]
+        act = keep[keep["season"] == Y]
+        actual = set(zip(act["team_id"], act["espn_player_id"]))
+        k_true = act.groupby("team_id").size().to_dict()
+        named_a = name_keepers(te, k_true, "p")
+        base = name_keepers(te.assign(neg=-te["ecr"]), k_true, "neg")
+        k_hat = count_from_probs(te)
+        tr_keep = keep[keep["season"].isin(tr["season"].unique())]
+        k_base = _half_up(len(tr_keep) / (N_TEAMS * tr["season"].nunique()))
+        named_b = name_keepers(te, k_hat, "p")
+        sa = lambda n: set(zip(n["team_id"], n["espn_player_id"]))
+        mae_m = float(np.mean([abs(k_hat.get(t, 0) - k_true.get(t, 0)) for t in teams]))
+        mae_b = float(np.mean([abs(k_base - k_true.get(t, 0)) for t in teams]))
+        rb, pb = recall_precision(sa(named_b), actual)
+        res["seasons"][Y] = dict(actual=len(actual), a_found=len(sa(named_a) & actual), baseline_found=len(sa(base) & actual),
+                                 sum_p=round(float(te["p"].sum()), 1), b_named=len(named_b), b_found=len(sa(named_b) & actual),
+                                 b_recall=round(rb, 3), b_precision=round(pb, 3), count_mae_model=round(mae_m, 3),
+                                 count_mae_baseline=round(mae_b, 3), count_baseline=k_base)
+        tot["a_hit"] += len(sa(named_a) & actual)
+        tot["base_hit"] += len(sa(base) & actual)
+        tot["b_named"] += len(named_b)
+        tot["b_hit"] += len(sa(named_b) & actual)
+        tot["mae_model"] += mae_m * len(teams)
+        tot["mae_base"] += mae_b * len(teams)
+        tot["n_actual"] += len(actual)
+        tot["team_seasons"] += len(teams)
+        te["named_a"] = [(t, p_) in sa(named_a) for t, p_ in zip(te["team_id"], te["espn_player_id"])]
+        te["named_b"] = [(t, p_) in sa(named_b) for t, p_ in zip(te["team_id"], te["espn_player_id"])]
+        rows.append(te)
+    pd.concat(rows).to_csv(OUT / "keeper_forecast_backtest.csv", index=False)
+    n = tot["n_actual"]
+    a_pass = bool(tot["a_hit"] >= 0.7 * n and tot["a_hit"] > tot["base_hit"])
+    mae_m, mae_b = tot["mae_model"] / tot["team_seasons"], tot["mae_base"] / tot["team_seasons"]
+    rec, prec = tot["b_hit"] / n, tot["b_hit"] / tot["b_named"] if tot["b_named"] else float("nan")
+    b_pass = bool(mae_m < mae_b and rec >= 0.6 and prec >= 0.6)
+    res["test_a"] = dict(found=tot["a_hit"], baseline_found=tot["base_hit"], actual=n, share=round(tot["a_hit"] / n, 3),
+                         baseline_share=round(tot["base_hit"] / n, 3), passes=a_pass)
+    res["test_b"] = dict(count_mae_model=round(mae_m, 3), count_mae_baseline=round(mae_b, 3), named=tot["b_named"], found=tot["b_hit"],
+                         recall=round(rec, 3), precision=round(prec, 3), team_seasons=tot["team_seasons"], passes=b_pass)
+    res["status"] = "A and B pass" if a_pass and b_pass else "A passes, B fails" if a_pass else "A fails"
+    m = LogisticRegression().fit(A[KF], A["y"])
+    res["coef"] = {k: round(float(v), 3) for k, v in zip(KF, m.coef_[0])}
+    res["intercept"] = round(float(m.intercept_[0]), 3)
+    res["forecast_2027"] = rival_keepers_2027(m, res["status"])
+    return res
+
+
+def rival_keepers_2027(model, status: str, team: int = 7) -> dict:
+    """Apply the keeper model to rivals' Week 13 rosters with the interim 2027 consensus (outputs/draft/rival_keepers_2027.csv)."""
+    lv = pd.read_csv(LEAGUE / "rosters_live_2026_wk13.csv", dtype={"espn_player_id": str})
+    if lv.duplicated(["team_id", "espn_player_id"]).any():
+        raise ValueError("live rosters repeat a player")
+    dr = pd.read_csv(LEAGUE / "drafts.csv", dtype={"espn_player_id": str})
+    b = interim_2027().dropna(subset=["espn_id"]).sort_values("ecr_overall").drop_duplicates("espn_id")
+    skill = lv[lv["pos"].isin(POOL)]
+    unmatched = float((~skill["espn_player_id"].isin(set(b["espn_id"]))).mean())
+    c = keeper_candidates(lv[lv["team_id"] != team], dr[dr["season"] == 2026], dict(zip(b["espn_id"], b["ecr_overall"])))
+    c["p"] = model.predict_proba(c[KF])[:, 1]
+    k_hat = count_from_probs(c)
+    named = assign_keeper_costs(name_keepers(c, k_hat, "p")) if status == "A and B pass" else c.iloc[:0].assign(cost_round=0)
+    c = c.merge(named[["team_id", "espn_player_id", "cost_round"]], on=["team_id", "espn_player_id"], how="left")
+    c["predicted_keeper"] = c["cost_round"].notna() if status == "A and B pass" else pd.NA
+    c["team_expected_keepers"] = c["team_id"].map(c.groupby("team_id")["p"].sum()).round(2)
+    c["status"] = status
+    c = c.rename(columns={"cost": "draft_round_2026", "ecr": "ecr_2027_interim", "p": "p_keep"}).sort_values(
+        ["team_id", "p_keep"], ascending=[True, False])
+    cols = ["team_id", "espn_player_id", "name", "pos", "draft_round_2026", "undrafted", "ecr_2027_interim", "p_keep",
+            "predicted_keeper", "cost_round", "team_expected_keepers", "status"]
+    c[cols].round({"p_keep": 3}).to_csv(OUT / "rival_keepers_2027.csv", index=False)
+    pk = c[c["predicted_keeper"] == True] if status == "A and B pass" else c.iloc[:0]  # noqa: E712
+    return dict(candidates=int(len(c)), skill_rows_without_2027_rank=round(unmatched, 3), expected_keepers=round(float(c["p_keep"].sum()), 1),
+                predicted_counts={int(k): int(v) for k, v in k_hat.items()}, named=int(len(pk)),
+                named_by_cost_round={int(k): int(v) for k, v in pk["cost_round"].value_counts().sort_index().items()},
+                top=pk.sort_values("p_keep", ascending=False)[["team_id", "name", "pos", "cost_round", "ecr_2027_interim", "p_keep"]]
+                .round(3).head(40).to_dict("records"))
+
+
 # --------------------------------------------------------------------------
 # D3: keepers (interim 2027 values from the latest dynasty consensus)
 # --------------------------------------------------------------------------
@@ -622,7 +959,9 @@ def keepers(team: int = 7) -> dict:
         x = b[b["espn_id"] == r.espn_player_id]
         vor = float(x["vor"].iloc[0]) if len(x) else np.nan
         sv = float(slot.get(rnd, slot.loc[slot.index.max()]))
-        out.append(dict(player=r.name, round_cost=rnd, eligible=not kept26, proj_2027=round(float(x["proj"].iloc[0]), 1) if len(x) else None,
+        # A team's second undrafted keeper costs Round 14 (keeper_cost_rounds); slot values for Rounds 14-15 are equal here.
+        second = keeper_cost_rounds([None, None])[1] if not drafted else rnd
+        out.append(dict(player=r.name, round_cost=rnd, round_cost_if_second_undrafted=second, eligible=not kept26, proj_2027=round(float(x["proj"].iloc[0]), 1) if len(x) else None,
                         vor_2027=None if np.isnan(vor) else round(vor, 1), slot_vor=round(sv, 1),
                         surplus=None if np.isnan(vor) else round(keeper_surplus(vor, sv), 1)))
     k = pd.DataFrame(out).sort_values(["eligible", "surplus"], ascending=[False, False])
@@ -764,7 +1103,8 @@ def main(argv=None) -> int:
         o = a.parse_args(argv[1:])
         print(assist(o.slot, o.taken).round(1).to_string(index=False))
         return 0
-    res = {"d1": d1, "d2": d2, "d4": d4, "d6": d6, "keepers": keepers, "d7": d7, "d8": d8, "keepers_v2": keepers_v2}[cmd]()
+    res = {"d1": d1, "d2": d2, "d4": d4, "d6": d6, "keepers": keepers, "d7": d7, "d8": d8, "keepers_v2": keepers_v2,
+           "d7_v2": d7_v2, "d4_rookie": d4_rookie, "keeper_forecast": keeper_forecast}[cmd]()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{cmd}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
