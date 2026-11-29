@@ -63,4 +63,42 @@ For each team-season, *k* is the number of players the team actually kept. Three
 - **Target.** The 2.5th percentile of *S* over 1,000 draws is above 0.
 
 <!-- results:start -->
+## Results
+
+Written by `scripts/keeper_set_results.py` from `outputs/draft/keeper_set_backtest.json`, `outputs/draft/keeper_set_backtest_rows.csv`, and `outputs/draft/keeper_targets_2027.json`.
+
+**Outcome: fail against both.** The v2 flags stay; `keeper_set_v3` isn't built, and `src.trades` is unchanged.
+
+Units: 36 team-seasons, 80 actual keepers. Players kept: rule 79, v2 53, actual 80. The rule chose the same set as the team in 5 team-seasons and the same set as v2 in 5. 2026 uses Weeks 1–11, scaled to 17.
+
+Pooled realized surplus: rule +873.9, actual +2052.6, v2 +620.0.
+
+| Comparison (all 3 seasons) | Pooled total | 95% interval | By season | Better / worse / same |
+|---|---|---|---|---|
+| Rule − actual | -1178.6 | -2144.4 to -332.7 | 2024 -95.8, 2025 +86.3, 2026 -1169.2 | 9 / 20 / 7 |
+| Rule − v2 | +254.0 | -354.2 to +796.4 | 2024 +237.2, 2025 +268.5, 2026 -251.7 | 17 / 14 / 5 |
+
+2024–2025 only (complete seasons; reported, doesn't decide):
+
+| Comparison | Pooled total | 95% interval | By season | Better / worse / same |
+|---|---|---|---|---|
+| Rule − actual | -9.5 | -460.6 to +412.7 | 2024 -95.8, 2025 +86.3 | 8 / 10 / 6 |
+| Rule − v2 | +505.7 | +169.5 to +838.2 | 2024 +237.2, 2025 +268.5 | 14 / 6 / 4 |
+
+### Future-keeper targets
+
+120 eligible rival skill players (174 rival roster rows; 120 listed in the 2026-11-27 dynasty ranks). Fit pairs 1872, slot picks 417.
+
+Young-player bias (aged 24 or younger minus older, forward residuals 2022–2025, 399 young and 1139 older rows): -1.6 points (interval -5.0 to +1.5). Residual rows are resampled within age group, so every draw has both groups.
+
+Targets (2.5th percentile of S above 0): 6. The interval covers the estimate of the expected surplus, not one player's season, which varies far more.
+
+| Player | Team | Pos | Cost round | Dynasty rank | Age 2027 | S | Interval |
+|---|---|---|---|---|---|---|---|
+| Jordyn Tyson | 5 | WR | 15 (undrafted) | WR21 | 23 | +30.5 | +17.2 to +41.9 |
+| Jonah Coleman | 2 | RB | 15 (undrafted) | RB23 | 24 | +21.5 | +1.0 to +34.6 |
+| Jordan Love | 11 | QB | 13 | QB10 | 29 | +16.3 | +2.6 to +30.4 |
+| Parker Washington | 6 | WR | 6 | WR19 | 25 | +16.0 | +1.4 to +29.1 |
+| Carnell Tate | 10 | WR | 5 | WR14 | 22 | +15.2 | +1.7 to +30.3 |
+| Denzel Boston | 12 | WR | 11 | WR30 | 24 | +10.7 | +0.2 to +20.5 |
 <!-- results:end -->
