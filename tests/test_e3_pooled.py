@@ -77,5 +77,14 @@ class Outcome(unittest.TestCase):
         self.assertEqual(r["outcome"], "FAIL, not positive")
 
 
+class UnmatchedShare(unittest.TestCase):
+    def test_share_of_pool_player_weeks_without_a_prediction(self):
+        m = _mod()
+        pool = pd.DataFrame(dict(player_id=["a", "b", "c", "d"], season=[2026] * 4, week=[4, 4, 4, 5]))
+        preds = pd.DataFrame(dict(player_id=["a", "b", "d", "d"], season=[2026] * 4, week=[4, 4, 4, 6], pred=1.0))
+        # c (week 4) has none; d has week 4 and 6 but not week 5 -> 2 of 4 missing
+        self.assertAlmostEqual(m.unmatched_share(pool, preds), 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()
