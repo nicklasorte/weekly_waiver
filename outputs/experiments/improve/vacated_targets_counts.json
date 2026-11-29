@@ -1,0 +1,24 @@
+{
+ "tag": "main",
+ "frame_rows": 27182,
+ "duplicate_keys": 0,
+ "scored_wr_te_rows": 10668,
+ "affected_rows": 2083,
+ "affected_by_season": {
+  "2023": 506,
+  "2024": 584,
+  "2025": 655,
+  "2026": 338
+ },
+ "affected_by_position": {
+  "TE": 698,
+  "WR": 1385
+ },
+ "affected_players": 432,
+ "vacated_tgt_median_affected": 0.1138,
+ "scored_rows_all": 16859,
+ "status_rows_seen": 1856,
+ "out_reports_test_seasons": 1262,
+ "out_reports_for_frame_players": 1190,
+ "out_status_on_frame_rows": 669
+}

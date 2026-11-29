@@ -205,6 +205,20 @@ def _(train, test):
     return _rbv_plus(train, test, [], ["us_gl_share", "u3_gl_share"])
 
 
+@idea("hgb_all_vegas_rbv_vt", "hgb_all_vegas_rbv plus, for WR and TE, the target share of teammates reported Out for the next game (docs/rules/vacated_targets.md)")
+def _(train, test):
+    from src.round3 import teammate_vacated_targets
+    out = pd.Series(_rbv_plus(train, test, [], []), index=test.index)
+    f = POINTS_F + USAGE_F + PRIOR_F + VEGAS_F + ["vacated_tgt"]
+    vt_tr, vt_te = teammate_vacated_targets(train), teammate_vacated_targets(test)
+    for pos in ("WR", "TE"):
+        tr, te = train[train["position"] == pos], test[test["position"] == pos]
+        if not te.empty:
+            out.loc[te.index] = _fit_per_position(tr.assign(vacated_tgt=vt_tr.loc[tr.index]),
+                                                  te.assign(vacated_tgt=vt_te.loc[te.index]), f, _hgb())
+    return out.to_numpy()
+
+
 ROUTE_F = ["us_route_share", "u3_route_share", "us_tprr", "u3_tprr", "us_yprr", "u3_yprr"]
 
 

@@ -108,6 +108,20 @@ def rb_teammate_vacated(rb: pd.DataFrame, status_col: str = "next_status", out_v
     return res
 
 
+def teammate_vacated_targets(d: pd.DataFrame, status_col: str = "next_status", out_values=("Out",),
+                             share_col: str = "us_tgt_share", min_games: int = 2) -> pd.Series:
+    """`vacated_tgt` (docs/rules/vacated_targets.md): the summed season-to-date target share of a
+    player's teammates (same season, week and team, 2+ games) reported Out for the team's next game.
+
+    The player's own share never counts. A missing status (no report yet) counts as playing.
+    """
+    share = pd.to_numeric(d[share_col], errors="coerce").fillna(0.0).clip(lower=0.0)
+    out = d[status_col].fillna("").astype(str).isin(out_values) & (d["g"] >= min_games)
+    contrib = share.where(out, 0.0)
+    total = contrib.groupby([d["season"], d["week"], d["team"]]).transform("sum")
+    return (total - contrib).astype(float)
+
+
 # --------------------------------------------------------------------------
 # shared data
 # --------------------------------------------------------------------------

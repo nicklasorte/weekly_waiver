@@ -1,0 +1,22 @@
+{
+ "rows": 2083,
+ "perturbation_sd": 0.7032,
+ "by_true_gain": {
+  "0.0": {
+   "pass_rate": 0.035,
+   "sim_mean_sd": 0.014
+  },
+  "-0.015": {
+   "pass_rate": 0.27,
+   "sim_mean_sd": 0.014
+  },
+  "-0.026": {
+   "pass_rate": 0.475,
+   "sim_mean_sd": 0.0129
+  },
+  "-0.04": {
+   "pass_rate": 0.825,
+   "sim_mean_sd": 0.0141
+  }
+ }
+}
