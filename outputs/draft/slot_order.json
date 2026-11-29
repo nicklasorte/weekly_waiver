@@ -1,0 +1,19 @@
+{
+ "seasons": {
+  "2024": {
+   "rank_corr_final_rank": -0.18,
+   "rank_corr_wins": 0.02
+  },
+  "2025": {
+   "rank_corr_final_rank": -0.33,
+   "rank_corr_wins": 0.32
+  },
+  "2026": {
+   "rank_corr_final_rank": -0.27,
+   "rank_corr_wins": 0.4
+  }
+ },
+ "mean_rank_corr_final_rank": -0.26,
+ "p_two_sided_random_order": 0.138,
+ "note": "Slot = the team's Round 1 pick. If the worst team picked first, slot and last season's final rank would correlate at -1."
+}

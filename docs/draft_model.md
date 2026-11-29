@@ -6,7 +6,7 @@ This plan builds a full draft system for the 2027 NCFOM draft: season projection
 
 These come from the league constitution and its ESPN data.
 
-- **Teams and rounds:** 12 teams and a 15-round snake draft (180 picks). Slot order is set each year by the previous year's finish.
+- **Teams and rounds:** 12 teams and a 15-round snake draft (180 picks). <!-- slot:start -->Slot order doesn't follow the previous year's finish: in 2024–2026, the rank correlation between a team's Round 1 slot and its final rank the year before was -0.33 to -0.18 (a worst-picks-first order would give -1; permutation p = 0.138 against a random order, `scripts/slot_order.py`). Treat the 2027 slot as unknown.<!-- slot:end -->
 - **Lineup:** QB, 2 RB, 3 WR, TE, FLEX (RB, WR, or TE), K, and D/ST, plus 5 bench spots.
 - **Scoring:** half PPR, with full PPR for TEs.
 - **Keepers:** a keeper costs the round he was drafted the year before; an undrafted player costs Round 15. A player can be kept only once. The first keeper is free, the second costs $20, the third $30, and so on.
