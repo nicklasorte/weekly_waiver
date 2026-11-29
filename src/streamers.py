@@ -158,6 +158,22 @@ def predictions(u: pd.DataFrame) -> pd.DataFrame:
     return u
 
 
+def two_week_pairs(d: pd.DataFrame) -> pd.DataFrame:
+    """Pairs of D/ST units with rows in both weeks w and w + 1 of a season (RT-07 rule, docs/streamers.md).
+    gap = difference of summed two-week projections; gain = the higher-projected unit's realized two-week
+    points minus the lower one's."""
+    d = d.drop_duplicates(["season", "week", "unit"])
+    two = d.merge(d, on=["season", "unit"], suffixes=("", "_2"))
+    two = two[two["week_2"] == two["week"] + 1]
+    k = pd.DataFrame(dict(season=two["season"], week=two["week"], unit=two["unit"],
+                          proj=two["p_vegas"] + two["p_vegas_2"], pts=two["pts"] + two["pts_2"]))
+    pr = k.merge(k, on=["season", "week"])
+    pr = pr[pr["unit_x"] < pr["unit_y"]]
+    hi = pr["proj_x"] >= pr["proj_y"]
+    return pd.DataFrame(dict(season=pr["season"], week=pr["week"], gap=(pr["proj_x"] - pr["proj_y"]).abs(),
+                             gain=np.where(hi, pr["pts_x"] - pr["pts_y"], pr["pts_y"] - pr["pts_x"]))).reset_index(drop=True)
+
+
 def _boot(diff: pd.Series, groups: pd.Series, n: int = 2000, seed: int = 0):
     by = diff.groupby(groups).agg(["sum", "size"])
     s, c = by["sum"].to_numpy(), by["size"].to_numpy()

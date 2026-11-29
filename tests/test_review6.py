@@ -435,3 +435,17 @@ class TwoWeekDst(unittest.TestCase):
         self.assertEqual(len(p), 1)
         self.assertAlmostEqual(p["gap"].iloc[0], 2.0)
         self.assertAlmostEqual(p["gain"].iloc[0], 3.0)
+
+
+class TwoWeekDstChecklist(unittest.TestCase):
+    def test_two_week_line(self):
+        from datetime import date
+        from src.edge import checklist
+        def wk(proj_mine, proj_best, day):
+            return pd.DataFrame(dict(pos="DST", name=["Mine D/ST", "Best D/ST"], opp=["X", "Y"], projection=[proj_mine, proj_best],
+                                     method="vegas", available=[False, True], gameday=day))
+        md = checklist(None, wk(8.0, 9.0, "2026-12-13"), None, "Mine D/ST", None, 14, today=date(2026, 12, 8),
+                       streamers_next=wk(8.0, 9.0, "2026-12-20"))
+        # hand check: one-week gap +1 (under 3); two-week gap (9+9) - (8+8) = +2 -> meets the two-week rule
+        self.assertIn("Two-week gap +2.0", md)
+        self.assertIn("switch if Best D/ST is a free agent", md)

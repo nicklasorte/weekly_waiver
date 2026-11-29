@@ -1,0 +1,39 @@
+{
+ "seasons": {
+  "2024": {
+   "pairs": 345,
+   "weeks": 16,
+   "mean_gain": 5.75,
+   "ci": [
+    4.12,
+    7.19
+   ],
+   "higher_wins": 0.67,
+   "passes": true
+  },
+  "2025": {
+   "pairs": 312,
+   "weeks": 16,
+   "mean_gain": 5.28,
+   "ci": [
+    2.73,
+    7.61
+   ],
+   "higher_wins": 0.644,
+   "passes": true
+  },
+  "2026": {
+   "pairs": 185,
+   "weeks": 10,
+   "mean_gain": 2.39,
+   "ci": [
+    0.02,
+    4.86
+   ],
+   "higher_wins": 0.557,
+   "passes": true
+  }
+ },
+ "seasons_passing": 3,
+ "passes": true
+}
