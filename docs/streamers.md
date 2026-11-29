@@ -84,3 +84,16 @@ Run Nov 27, 2026. Raw output: `outputs/experiments/streamers/eval.json` and `uni
   - **Best available D/STs:** Raiders D/ST 8.5, Patriots D/ST 8.1, Falcons D/ST 8.0.
   - **Lions against the field:** the gap to the best available defense is under 1 point, smaller than the Nov 24 simulation assumed. Recheck when Week 14 lines post (around Dec 6–8).
 - **Caveat:** these were judged on rostered units only, which skew toward good defenses.
+
+## Two-week D/ST rule (RT-07, registered Nov 28, 2026, before any run)
+
+The red team found that single-week Vegas gaps of 2–3 points still gained about 3.5 points on average, but the registered rule moves only on 3 or more. A playoff matchup lasts two weeks, so this rule is tested on two-week windows.
+
+- **Population:** pairs of rostered D/ST units in the same two-week window (weeks *w* and *w* + 1) of 2024, 2025, and 2026, with both units rostered in both weeks. Projections are the walk-forward Vegas projections (`streamers.predictions`, `p_vegas`), fit on earlier seasons only. Free-agent units aren't in the data, so the population is rostered units only.
+- **Gap:** the difference between the two units' summed two-week projections.
+- **Test band:** gaps from 2 to under 6 points, the band where the current rule (3 or more in one week, about 6 over two weeks) mostly doesn't act.
+- **Gain:** the higher-projected unit's realized two-week points minus the lower one's. A gain of exactly 0 counts as 0.
+- **Data available (counted before registering):** 345, 312, and 185 pairs in the band, over 16, 16, and 10 season-weeks. So the rule asks for seasons, not weeks.
+- **Pass:** the band's mean gain is above 0, with the 95% bootstrap interval (resampling season-weeks) above 0, in at least 2 of the 3 seasons.
+- **If it passes:** the weekly prompt's D/ST rule for a two-week matchup becomes "switch when the summed two-week Vegas gap is 2 or more and the better unit is a free agent (no waiver priority spent)". The 3-point single-week rule stays for waiver claims.
+- **If it fails (1 or 0 seasons):** the 3-point rule stays, and the prompt says smaller gaps are unproven.
