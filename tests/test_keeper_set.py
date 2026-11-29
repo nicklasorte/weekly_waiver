@@ -124,3 +124,34 @@ class TestV2Choice(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestYoungBias(unittest.TestCase):
+    def test_forward_residuals_fit_only_on_earlier_seasons(self):
+        from src.draft import forward_residuals, young_bias
+        pairs = pd.DataFrame(dict(season=[2021, 2021, 2022, 2022], pos=["RB"] * 4, pos_rank=[1, 2, 1, 2],
+                                  vor0=[80.0, 20.0, 50.0, 30.0], age=[22, 28, 23, 29]))
+        r = forward_residuals(pairs, [2022]).set_index("pos_rank")
+        # 2022 is predicted from 2021 alone: rank 1 -> 80, rank 2 -> 20; residuals 50 - 80 = -30 and 30 - 20 = +10
+        self.assertAlmostEqual(r.loc[1, "resid"], -30.0)
+        self.assertAlmostEqual(r.loc[2, "resid"], 10.0)
+        self.assertEqual(len(r), 2)            # 2021 has no earlier season: not predicted
+        # young (age <= 24) mean -30 minus older mean +10 = -40
+        self.assertAlmostEqual(young_bias(r.reset_index()), -40.0)
+
+
+class TestBootSurplus(unittest.TestCase):
+    def test_constant_data_gives_constant_draws_and_young_shift(self):
+        from src.draft import boot_surplus
+        pairs = pd.DataFrame(dict(pos=["WR", "WR"], pos_rank=[1, 2], vor0=[50.0, 50.0]))
+        picks = pd.DataFrame(dict(round=[1, 1, 15], vor0=[20.0, 20.0, 5.0]))
+        resid = pd.DataFrame(dict(resid=[-10.0, -10.0, 0.0, 0.0], age=[22, 23, 27, 30]))
+        players = pd.DataFrame(dict(key=["y", "o", "late"], pos=["WR"] * 3, pos_rank=[1, 3, 2], cost=[1, 1, 15],
+                                    young=[True, False, False]))
+        S, draws = boot_surplus(pairs, picks, players, resid=resid, n=50, seed=0)
+        # value 50 everywhere; slot round 1 = 20, round 15 = 5; young bias = -10 - 0 = -10
+        self.assertAlmostEqual(S["o"], 30.0)      # 50 - 20
+        self.assertAlmostEqual(S["y"], 20.0)      # 50 - 20 - 10
+        self.assertAlmostEqual(S["late"], 45.0)   # 50 - 5
+        self.assertEqual(draws["y"].shape, (50,))
+        self.assertTrue(np.allclose(draws["y"], 20.0) and np.allclose(draws["late"], 45.0))
