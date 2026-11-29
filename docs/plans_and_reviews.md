@@ -116,6 +116,28 @@ Run with the `red-team-review` skill after review 5. Report, findings RT-17 to R
 
 Report, findings RT-31 to RT-59, the ranked edge plan, and fix status: [reviews/red-team/2026-11-28-gaps.md](../reviews/red-team/2026-11-28-gaps.md). Plan items 1–8 built; rules #12 and #13 passed and are live, #14 failed; the keeper-set rule (item 9) waits for a registered test before July.
 
+## Build round (Nov 28, 2026, evening)
+
+Six workstreams, each with its rule registered in `docs/rules/` before it ran, tests committed before code, and results written by script.
+
+| Item | Rule file | Result | Live change |
+|---|---|---|---|
+| Wire-pickup model retest (E3 pooled) | `e3_pooled.md` | Pass: +0.43 per pick per week (+0.13 to +0.75), 48 clusters; playoff window alone +0.50 (−0.07 to +1.07) | Board ranks free agents by `wire_ppg`; roster keeps `shrunk_ppg` |
+| Playoff-week ranges v2 | `playoff_ranges_v2.md` | Fail: 0.757 against 0.77 | None |
+| Vacated targets for WR/TE (RT-55) | `vacated_targets.md` | Fail by +0.0002 on the interval (power about 48%) | None; re-register with 2027 rows |
+| Lock advice for every slot; opponent holes | `edge_tools.md` | Deterministic, fixture-tested; fixed a name-suffix join that dropped Kyle Pitts | Checklist items 1 and 4 |
+| Keeper-set rule (RT-40) | `keeper_set.md` | Fail against actual keepers and v2 (test is underpowered) | None; v2 flags stay. 2027 targets listed |
+| D7 v2 bench picks (RT-43) | `d7_v2.md` | Fail: beat Nick in 1 of 3 drafts (−13.8 total), beat D7 in 3 of 3 | None |
+| Rival keeper forecast (RT-44) | `keeper_forecast.md` | Pass: 58 of 80 keepers against 43; count model recall 66%, precision 64% | `rival_keepers_2027.csv` |
+| Rookie offset in D4 (RT-46) | `rookie_offset.md` | Pass: 3 of 4 seasons, offset 8.5 picks | Live in `assist` once the 2027 class is in the ID map |
+| Second undrafted keeper costs Round 14 (RT-47) | (deterministic) | Fixed in `keepers()` and the forecast | `keeper_option_values` and `keepers_v2` still charge Round 15 (open) |
+| Slot order (RT-48) | (script) | Correlations −0.18 to −0.33, p = 0.14 | `docs/draft_model.md` fixed |
+| Decision grader (RT-50, RT-59) | `decision_grades.md` | Team 7: −1.42 points a week against ESPN's order (−3.17 to +0.21), losses from RB, QB, and FLEX choices; TE departures gained | `src/grade.py`, prompt step 7 |
+| Untested rules (RT-59) | `untested_rules.md` | P_FLAG 0.85 kept; insurance order not shown better (4% power); Wednesday DNP not testable | None |
+| League history | — | 2026 transactions through Week 12 (458 rows, totals match ESPN); waiver order: team 7 #2 behind team 11 | `waiver_order_2026_wk13.csv` |
+
+Still open: Round 14 in `keeper_option_values` and `keepers_v2`; free-agent weekly projections for the opponent block check; a daily practice-report source; the stale round-3 E3 result files (superseded by `e3_pooled`); props (needs Nick's Odds API key); the repeat-keeper rule (commissioner); RotoWire and trending tests after Week 17.
+
 ## Open issues worked on Nov 28
 
 - **Replication panel bug:** fixed. Both panels were rebuilt, and the replications were rerun.

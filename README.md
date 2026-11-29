@@ -44,7 +44,7 @@ The repo runs one fantasy team: NCFOM team 7 (Always Call Tails) in ESPN league 
 
 | Decision | Tool | Rule in use |
 |---|---|---|
-| Waiver claims | `playoffs.py` | Rank by playoff lineup gain (`shrunk_ppg`); insure the riskiest starters |
+| Waiver claims | `playoffs.py` | Rank free agents by playoff lineup gain (`wire_ppg`, after `scripts/e3_pooled.py --refit main`; roster at `shrunk_ppg`); weight Out players by return rates; never drop Out or IR players; hold priority once the seed is clinched |
 | Start or sit | ESPN projection, `edge.py` | ESPN sets the lineup; the checklist lists byes, players under 0.85 to play, and lineup lock times |
 | Who might sit | `availability.py`, `q_calib.py` | Out = 0, Doubtful = 0.01, Questionable recalibrated by team (adopted although it missed its calibration bar) |
 | D/ST | `streamers.py`, `edge.py` | Stream by Vegas: a waiver claim needs a single-week gap of 3 or more; in a two-week playoff matchup, switch to a free agent on a summed gap of 2 or more; no claims once the seed is clinched |
@@ -66,11 +66,13 @@ The repo runs one fantasy team: NCFOM team 7 (Always Call Tails) in ESPN league 
 | `src/xfp.py`, `src/routes.py`, `src/sources.py` | Edge tests: expected points, goal-line share, routes, all-source stacking |
 | `src/playoffs.py` | Playoff waiver board, insurance board, backtest |
 | `src/streamers.py` | K and D/ST projections |
-| `src/edge.py` | Weekly edge checklist |
+| `src/edge.py` | Weekly edge checklist: clinch line, byes, lock break-evens for every slot, two-week D/ST rule, opponent holes (`--opponent`) |
+| `src/grade.py` | Grades a completed week: lineup against ESPN's order and hindsight, by slot; each add against its drop and the best free agent |
+| `src/gaps.py` | Return rates after an Out tag and the first-game-back shift (rules #12, #13) |
 | `src/trades.py` | Keeper-aware trade search on live rosters |
 | `src/profiles.py` | Manager profiles: in-game habits by team ID, with a stability test |
 | `src/snapshot.py`, `src/sleeper_snapshot.py`, `src/props_snapshot.py` | As-of snapshots of lines, injuries, projections, trending adds, props |
-| `src/draft.py` | Draft models D1–D8, keepers, command-line assistant |
+| `src/draft.py` | Draft models D1–D8, keepers, rival keeper forecast (`keeper_forecast`), 2027 keeper targets, rookie offset in D4, command-line assistant |
 | `scripts/*_results.py` | Write every results section from result files |
 | `scripts/espn_export.js` | Export league history from a signed-in ESPN browser |
 
@@ -81,7 +83,7 @@ data/raw/          downloaded source files (gitignored, except MANIFEST.json)
 data/processed/    derived panels and feature files
 data/history/      committed league history (ESPN) and NFL history snapshots
 data/external/     dated pregame snapshots
-docs/              plans, registered rules, results, reviews (index: docs/plans_and_reviews.md)
+docs/              plans, results, reviews (index: docs/plans_and_reviews.md); docs/rules/ holds rules registered since Nov 28
 outputs/           backtests, experiments, playoff boards, trade searches, profiles
 graphics/, playoff_race/   league graphics and 2026 playoff-odds charts
 tests/             unit tests, each committed before the code it covers
