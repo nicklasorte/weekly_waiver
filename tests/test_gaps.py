@@ -156,3 +156,18 @@ class BlockRule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ApplyFirstGameBack(unittest.TestCase):
+    def test_shifts_returning_players_only(self):
+        from src.gaps import apply_first_game_back
+        r = pd.DataFrame(dict(name=["Purdy", "Chase"], position=["QB", "WR"], team="T1", as_of_week=[10, 13],
+                              target_week=14, p_play=[0.8, 1.0], q10=[8.0, 9.0], q50=[18.0, 15.0], q90=[28.0, 25.0],
+                              exp_next=[14.4, 15.0]))
+        out = apply_first_game_back(r, _games(range(10, 15)), {"QB": -3.0, "other": -0.7})
+        # hand check: Purdy last played Week 10, target 14 -> missed 11, 12, 13 (3) -> QB offset -3:
+        # q10 5, q50 15, q90 25, exp_next 0.8 x 15 = 12.0. Chase played Week 13 -> unchanged.
+        self.assertEqual(out.loc[0, ["q10", "q50", "q90"]].tolist(), [5.0, 15.0, 25.0])
+        self.assertAlmostEqual(out.loc[0, "exp_next"], 12.0)
+        self.assertEqual(out.loc[1, ["q10", "q50", "q90", "exp_next"]].tolist(), [9.0, 15.0, 25.0, 15.0])
+        self.assertTrue(bool(out.loc[0, "first_game_back"]))
