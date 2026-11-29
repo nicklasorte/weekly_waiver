@@ -41,9 +41,11 @@ Not on the list: reading coach quotes or beat-reporter text to predict playing t
 
 ## Build plan
 
-### Step 1: a snapshot schedule (as-of data)
+### Step 1: as-of snapshots, pulled on demand
 
-Every news test needs to know what was known at the moment of the decision. Extend `src/snapshot.py` to take, on a schedule:
+**Status (Nov 29):** built. `scripts/espn_snapshot.js` pulls every rostered player's slot, status, ESPN projection, and kickoff; `python -m src.news save` stores it under `data/external/snapshots/espn/<season>_wk<NN>/` with a row-count and player-id checksum. Nick chose on-demand pulls over a schedule: step 0 of `docs/playoff_weekly_prompt.md` pulls a snapshot on every run, and "Run the NCFOM news check" pulls one before a lock. The first live snapshot is Week 12, Sunday 10:03 AM ET (190 rows).
+
+Every news test needs to know what was known at the moment of the decision. The times below are the useful moments to run; a pull happens only when Nick runs the prompt, so the measures cover only the moments he ran it:
 
 | When (ET) | What | Why |
 |---|---|---|
@@ -54,11 +56,13 @@ Every news test needs to know what was known at the moment of the decision. Exte
 | Sunday 11:30 | ESPN statuses and inactives for team 7's starters | Last chance before the 1:00 lock |
 | Sunday 15:30 | Same, for late games | Before the 4:05/4:25 lock |
 
-**Check:** each snapshot file has a UTC time stamp with seconds, is read back by `as_of` (`tests/test_review6.py`, `SnapshotAsOf`), and covers at least 99% of rostered players. ESPN pulls need the built-in browser on Nick's computer, so these run as scheduled tasks while the desktop app is open; Sleeper and nflverse pulls run in the cloud.
+**Check:** each snapshot file has a UTC time stamp with seconds, is read back by `as_of` (`tests/test_review6.py`, `SnapshotAsOf`), and covers at least 99% of rostered players. ESPN pulls need the built-in browser on Nick's computer, so they run only while the desktop app is open; Sleeper and nflverse pulls run in the cloud.
 
 ### Step 2: the status sweep (edge 1)
 
-A function `status_sweep(lineup, statuses, kickoffs, now)` that lists each starter whose status is Out, Doubtful, or Questionable and whose game hasn't locked, with his best legal backup, the backup's kickoff, and the lock break-even from `lock_advice`. Run it at the Sunday 11:30 and 15:30 snapshots, and print it at the top of the report.
+A function `status_sweep(lineup, statuses, kickoffs, now)` that lists each starter whose status is Out, Doubtful, or Questionable and whose game hasn't locked, with his best legal backup, the backup's kickoff, and the lock break-even from `lock_advice`. Run it after every snapshot, and print it at the top of the report.
+
+**Status (Nov 29):** built as `src.news.status_sweep` (tests in `tests/test_news.py`, 5 passing). It also flags a starter with no game, and marks a slot "no backup" when every fitting bench player has locked or can't play. First live run, Week 12: every starter active, no change.
 
 **Check:** fixture tests with hand-worked values, including a starter whose game has already locked (no advice) and a backup in an earlier, already-locked game (no switch possible).
 
@@ -94,7 +98,7 @@ Store ESPN's projection at each snapshot. Report each rostered player's Tuesday-
 
 ## Stop condition
 
-The build is done when the snapshot schedule runs from Week 13, the status sweep and role-change alerts are in the weekly prompt with passing tests, and the three measures are registered with their decision dates. The measures report after Week 17, and again after the 2027 season.
+The build is done when every weekly run pulls a snapshot from Week 13, the status sweep and role-change alerts are in the weekly prompt with passing tests, and the three measures are registered with their decision dates. The measures report after Week 17, and again after the 2027 season.
 
 ## What's missing
 
