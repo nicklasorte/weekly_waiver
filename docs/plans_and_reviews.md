@@ -112,6 +112,10 @@ Week 13 trade search rerun with the fixes (`outputs/playoffs/2026/trade_search_l
 
 Run with the `red-team-review` skill after review 5. Report, findings RT-17 to RT-30, and fix status: [reviews/red-team/2026-11-28-framework.md](../reviews/red-team/2026-11-28-framework.md). Review 5's rows #1–#16 are RT-01 to RT-16 there. Rules that came out of it are in [REVIEW.md](../REVIEW.md).
 
+## Gap review (Nov 28, 2026)
+
+Report, findings RT-31 to RT-59, the ranked edge plan, and fix status: [reviews/red-team/2026-11-28-gaps.md](../reviews/red-team/2026-11-28-gaps.md). Plan items 1–8 built; rules #12 and #13 passed and are live, #14 failed; the keeper-set rule (item 9) waits for a registered test before July.
+
 ## Open issues worked on Nov 28
 
 - **Replication panel bug:** fixed. Both panels were rebuilt, and the replications were rerun.
