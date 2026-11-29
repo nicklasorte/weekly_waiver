@@ -1,0 +1,29 @@
+{
+ "tag": "replication_2014_2022",
+ "frame_rows": 54859,
+ "duplicate_keys": 0,
+ "scored_wr_te_rows": 24761,
+ "affected_rows": 4107,
+ "affected_by_season": {
+  "2014": 288,
+  "2015": 411,
+  "2016": 427,
+  "2017": 414,
+  "2018": 384,
+  "2019": 498,
+  "2020": 512,
+  "2021": 568,
+  "2022": 605
+ },
+ "affected_by_position": {
+  "TE": 1360,
+  "WR": 2747
+ },
+ "affected_players": 707,
+ "vacated_tgt_median_affected": 0.1036,
+ "scored_rows_all": 39639,
+ "status_rows_seen": 5289,
+ "out_reports_test_seasons": 2757,
+ "out_reports_for_frame_players": 2569,
+ "out_status_on_frame_rows": 1120
+}
