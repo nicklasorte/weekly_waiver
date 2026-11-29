@@ -449,3 +449,11 @@ class TwoWeekDstChecklist(unittest.TestCase):
         # hand check: one-week gap +1 (under 3); two-week gap (9+9) - (8+8) = +2 -> meets the two-week rule
         self.assertIn("Two-week gap +2.0", md)
         self.assertIn("switch if Best D/ST is a free agent", md)
+
+
+class RosterStatus(unittest.TestCase):
+    def test_espn_status_codes_mark_out(self):
+        from src.playoffs import is_out
+        s = pd.Series(["OUT", "INJURY_RESERVE", "ACTIVE", "QUESTIONABLE", "ir", None])
+        # hand check (RT-15): ESPN's OUT and INJURY_RESERVE codes, and "ir", are out; active, Questionable, blank aren't
+        self.assertEqual(is_out(s).tolist(), [True, True, False, False, True, False])
