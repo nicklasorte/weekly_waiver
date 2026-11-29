@@ -1,0 +1,137 @@
+{
+ "seasons": {
+  "2024": {
+   "teams_keeping": 12,
+   "keepers": 28,
+   "keepers_found_eligible": 28,
+   "eligible_players": 158,
+   "eligible_unmatched_to_stats": 0,
+   "eligible_unmatched_share": 0.0,
+   "teams_with_unmatched_keeper": 0,
+   "eligible_listed_in_dynasty": 152,
+   "fit_pairs": 1097,
+   "fit_pair_seasons": [
+    2021,
+    2022,
+    2023
+   ],
+   "dynasty_pool_unmapped_share": 0.0,
+   "slot_picks": 155,
+   "slot_picks_unmatched": 0,
+   "slot_picks_by_round": {
+    "1": 12,
+    "2": 12,
+    "3": 12,
+    "4": 12,
+    "5": 12,
+    "6": 12,
+    "7": 12,
+    "8": 12,
+    "9": 12,
+    "10": 12,
+    "11": 9,
+    "12": 11,
+    "13": 5,
+    "14": 6,
+    "15": 4
+   },
+   "keeper_count_hist": {
+    "1": 3,
+    "2": 3,
+    "3": 5,
+    "4": 1
+   },
+   "feasible_team_seasons": 12
+  },
+  "2025": {
+   "teams_keeping": 12,
+   "keepers": 21,
+   "keepers_found_eligible": 20,
+   "eligible_players": 139,
+   "eligible_unmatched_to_stats": 0,
+   "eligible_unmatched_share": 0.0,
+   "teams_with_unmatched_keeper": 0,
+   "eligible_listed_in_dynasty": 138,
+   "fit_pairs": 1455,
+   "fit_pair_seasons": [
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "dynasty_pool_unmapped_share": 0.0,
+   "slot_picks": 282,
+   "slot_picks_unmatched": 0,
+   "slot_picks_by_round": {
+    "1": 19,
+    "2": 21,
+    "3": 22,
+    "4": 23,
+    "5": 22,
+    "6": 22,
+    "7": 24,
+    "8": 23,
+    "9": 24,
+    "10": 22,
+    "11": 16,
+    "12": 18,
+    "13": 11,
+    "14": 9,
+    "15": 6
+   },
+   "keeper_count_hist": {
+    "1": 5,
+    "2": 5,
+    "3": 2
+   },
+   "feasible_team_seasons": 12
+  },
+  "2026": {
+   "teams_keeping": 12,
+   "keepers": 31,
+   "keepers_found_eligible": 31,
+   "eligible_players": 146,
+   "eligible_unmatched_to_stats": 0,
+   "eligible_unmatched_share": 0.0,
+   "teams_with_unmatched_keeper": 0,
+   "eligible_listed_in_dynasty": 145,
+   "fit_pairs": 1872,
+   "fit_pair_seasons": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "dynasty_pool_unmapped_share": 0.0,
+   "slot_picks": 417,
+   "slot_picks_unmatched": 0,
+   "slot_picks_by_round": {
+    "1": 30,
+    "2": 33,
+    "3": 31,
+    "4": 34,
+    "5": 34,
+    "6": 32,
+    "7": 35,
+    "8": 31,
+    "9": 34,
+    "10": 33,
+    "11": 25,
+    "12": 26,
+    "13": 16,
+    "14": 13,
+    "15": 10
+   },
+   "keeper_count_hist": {
+    "1": 2,
+    "2": 3,
+    "3": 5,
+    "4": 2
+   },
+   "feasible_team_seasons": 12
+  }
+ },
+ "feasible_team_seasons": 36,
+ "realized_2026_weeks": 11
+}
