@@ -222,7 +222,7 @@ Mutation check (tests run: `test_review5`, `test_trades`, `test_availability`, `
 
 ## Fix status
 
-Fixed on Nov 28, 2026, after the review. All open items were closed the same evening. Tests were committed before the code (`d381de9`, then RT-12 and RT-13 in their own commit), and all 219 tests passed then (237 after the open items were closed). A mutation rerun on a scratch clone caught 10 of 10 targeted mutants (T1, T2, T5, T8, T11, A1, A3, dropping the ESPN view, dropping byes, best-one keeper value; the last needed one more test, `SearchUsesTopThreeKeepers`, written after the fix it covers, so it passed on its first run).
+Fixed on Nov 28, 2026, after the review. All open items were closed the same evening. Tests were committed before the code (`d381de9`, then RT-12 and RT-13 in their own commit), and all 219 tests passed then (233 after the open items were closed). A mutation rerun on a scratch clone caught 10 of 10 targeted mutants (T1, T2, T5, T8, T11, A1, A3, dropping the ESPN view, dropping byes, best-one keeper value; the last needed one more test, `SearchUsesTopThreeKeepers`, written after the fix it covers, so it passed on its first run).
 
 | ID | Status | Check that now passes |
 |---|---|---|
