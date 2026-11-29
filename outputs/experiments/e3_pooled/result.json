@@ -1,0 +1,97 @@
+{
+ "late_cells_differing_from_round3": {
+  "main": {
+   "cells": 96,
+   "differ": 50
+  },
+  "rep": {
+   "cells": 256,
+   "differ": 95
+  }
+ },
+ "pool_without_wire_prediction": {
+  "main_late": {
+   "pool_player_weeks": 2059,
+   "share": 0.0
+  },
+  "main_mid": {
+   "pool_player_weeks": 2879,
+   "share": 0.0
+  },
+  "rep_late": {
+   "pool_player_weeks": 5451,
+   "share": 0.0
+  },
+  "rep_mid": {
+   "pool_player_weeks": 5423,
+   "share": 0.0
+  }
+ },
+ "decision_weeks": 368,
+ "pooled": {
+  "mean": 0.4305164930555556,
+  "ci_lo": 0.12572450086805564,
+  "ci_hi": 0.7524838324652781,
+  "clusters": 48,
+  "positive": 32,
+  "outcome": "PASS"
+ },
+ "late_only": {
+  "mean": 0.5039488636363637,
+  "ci_lo": -0.06809517045454529,
+  "ci_hi": 1.0704786931818182,
+  "clusters": 44,
+  "positive": 26,
+  "outcome": "FAIL, positive"
+ },
+ "mid_only": {
+  "mean": 0.40069444444444446,
+  "ci_lo": 0.0107215711805555,
+  "ci_hi": 0.793501953125,
+  "clusters": 48,
+  "positive": 30,
+  "outcome": "PASS"
+ },
+ "mid_2026_only": {
+  "mean": -0.01937500000000006,
+  "ci_lo": -0.4659375,
+  "ci_hi": 0.2645833333333332,
+  "clusters": 4,
+  "positive": 3,
+  "outcome": "FAIL, not positive"
+ },
+ "by_position": {
+  "QB": {
+   "mean": 0.334027777777778,
+   "ci_lo": -0.31868793402777745,
+   "ci_hi": 1.0380742187500003,
+   "clusters": 12,
+   "positive": 7,
+   "outcome": "FAIL, positive"
+  },
+  "RB": {
+   "mean": 0.6492187500000001,
+   "ci_lo": 0.0006054687500000759,
+   "ci_hi": 1.39271484375,
+   "clusters": 12,
+   "positive": 8,
+   "outcome": "PASS"
+  },
+  "TE": {
+   "mean": 0.3937847222222221,
+   "ci_lo": -0.14651996527777786,
+   "ci_hi": 0.9451414930555553,
+   "clusters": 12,
+   "positive": 8,
+   "outcome": "FAIL, positive"
+  },
+  "WR": {
+   "mean": 0.34503472222222226,
+   "ci_lo": -0.26195833333333335,
+   "ci_hi": 0.974305555555556,
+   "clusters": 12,
+   "positive": 9,
+   "outcome": "FAIL, positive"
+  }
+ }
+}

@@ -47,6 +47,10 @@ PANEL_PATH = ROOT / "data" / "processed" / "panel.csv"
 GAMES_PATH = ROOT / "data" / "raw" / "games.csv"
 OUT_DIR = ROOT / "outputs" / "playoffs"
 MODEL_PREDS = ROOT / "outputs" / "experiments" / "preds" / "hgb_all_vegas.csv.gz"
+# Round-3 E3 wire model, refit on the current lab frame by `python scripts/e3_pooled.py --refit main`.
+WIRE_PREDS = ROOT / "outputs" / "experiments" / "e3_pooled" / "preds" / "wire_fwd3_main.csv.gz"
+# Pickup ranking default: wire_ppg passed the pooled E3 rule (docs/rules/e3_pooled.md, Nov 28, 2026).
+DEFAULT_METHOD = "wire_ppg"
 
 SUFFIX = r"\s+(jr|sr|ii|iii|iv|v)$"
 
@@ -375,11 +379,12 @@ def score_current(
     week: int,
     weeks,
     roster: pd.DataFrame,
-    method: str = "shrunk_ppg",
+    method: str = DEFAULT_METHOD,
     p_final: float = 0.75,
     final_weeks=None,
     available: set[str] | None = None,
     min_games: int = 2,
+    wire_preds: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Rank wire candidates by weighted lineup gain over the playoff weeks."""
     weeks = list(weeks)
@@ -397,6 +402,15 @@ def score_current(
         if preds is None:
             raise SystemExit(f"{MODEL_PREDS} not found -- run `python -m src.points_lab run hgb_all_vegas`")
         rates_all = attach_model(rates_all, preds, season, week)
+    if method.startswith("wire"):
+        wp = wire_preds if wire_preds is not None else (pd.read_csv(WIRE_PREDS) if Path(WIRE_PREDS).exists() else None)
+        refit = "run `python scripts/e3_pooled.py --refit main` (after `make panel`)"
+        if wp is None:
+            raise SystemExit(f"{WIRE_PREDS} not found -- {refit}, or pass --method shrunk_ppg")
+        if not ((wp["season"] == season) & (wp["week"] == week)).any():
+            raise SystemExit(f"wire predictions have no rows for {season} week {week} -- {refit}")
+        # A player with no prediction keeps his shrunk average (attach_model).
+        rates_all = attach_model(rates_all, wp, season, week, col="wire_ppg")
     per_game = method.replace("_x_games", "")
 
     rates_all["key"] = name_key(rates_all["name"]).to_numpy()
@@ -405,7 +419,9 @@ def score_current(
     keys = name_key(r["name"]).to_numpy()
     r["matched"] = pd.Series(keys).isin(by_name.index).to_numpy()
     r["team"] = pd.Series(keys).map(by_name["team"]).to_numpy()
-    r["ppg"] = pd.Series(keys).map(by_name[per_game]).fillna(0.0).to_numpy()
+    # The wire model was fit and tested on wire players only (E3), so rostered players keep shrunk_ppg.
+    roster_col = "shrunk_ppg" if per_game == "wire_ppg" else per_game
+    r["ppg"] = pd.Series(keys).map(by_name[roster_col]).fillna(0.0).to_numpy()
     protected: set = set()
     if "status" in r:
         out_now = is_out(r["status"])
@@ -552,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--final-weeks", type=int, nargs="*", help="weeks of the championship round")
     ap.add_argument("--roster", default=str(ROOT / "data" / "roster.yaml"))
     ap.add_argument("--available", help="CSV with a `name` column of free agents")
-    ap.add_argument("--method", default="shrunk_ppg", choices=[m for m in METHODS if "_x_" not in m])
+    ap.add_argument("--method", default=DEFAULT_METHOD, choices=[m for m in METHODS if "_x_" not in m])
     ap.add_argument("--p-final", type=float, default=0.75, help="chance of reaching the final")
     ap.add_argument("--insurance", action="store_true", help="also write the injury-insurance board")
     args = ap.parse_args(argv)
