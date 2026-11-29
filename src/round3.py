@@ -286,12 +286,13 @@ def e2(d: pd.DataFrame, games: pd.DataFrame, inj: pd.DataFrame) -> tuple[dict, p
     return res, a
 
 
-def e3(d: pd.DataFrame) -> dict:
+def fit_wire(d: pd.DataFrame, test_seasons=TEST_SEASONS) -> pd.DataFrame:
+    """E3's wire model: walk-forward predictions of fwd3 from models fit on earlier seasons' wire rows, Weeks 2-14."""
     from sklearn.ensemble import HistGradientBoostingRegressor
     from src.lab_ideas import POINTS_F, PRIOR_F, USAGE_F, VEGAS_F
     feats = POINTS_F + USAGE_F + PRIOR_F + VEGAS_F
     out = pd.Series(np.nan, index=d.index)
-    for s in TEST_SEASONS:
+    for s in test_seasons:
         te = d[d["season"] == s]
         tr = d[(d["season"] < s) & d["on_wire"].astype(bool) & d["week"].between(2, 14) & d["fwd3"].notna()]
         for pos in POSITIONS:
@@ -303,7 +304,11 @@ def e3(d: pd.DataFrame) -> dict:
                                               min_samples_leaf=40, random_state=0)
             m.fit(A[f], A["fwd3"])
             out.loc[B.index] = m.predict(B[f])
-    p = pd.DataFrame({"player_id": d["player_id"], "season": d["season"], "week": d["week"], "pred": out}).dropna()
+    return pd.DataFrame({"player_id": d["player_id"], "season": d["season"], "week": d["week"], "pred": out}).dropna()
+
+
+def e3(d: pd.DataFrame) -> dict:
+    p = fit_wire(d)
     p.to_csv(PREDS / "wire_fwd3.csv.gz", index=False)
     from src.playoffs import GAMES_PATH, backtest, summarize
     panel = pd.read_csv(LAB_PANEL, low_memory=False)

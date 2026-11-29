@@ -54,4 +54,21 @@ Changes to the run (the rule, the measure, the clusters, and the named outcomes 
 ## Results
 
 <!-- results:start -->
+Written by `scripts/e3_pooled.py` from `outputs/experiments/e3_pooled/result.json`.
+
+- **Late-window cells that differ from the saved round-3 cells** (current panels, refit model): main: 50 of 96; rep: 95 of 256.
+- **Pool player-weeks with no refit wire prediction:** main_late: 0.00% of 2059; main_mid: 0.00% of 2879; rep_late: 0.00% of 5451; rep_mid: 0.00% of 5423.
+- **Decision weeks scored:** 368 (season × position × window × week).
+- **Pooled (decides):** +0.43 points per pick per week (95% interval +0.13 to +0.75), positive in 32 of 48 clusters.
+- **Outcome:** **PASS.** `wire_ppg` becomes the pickup default in `src/playoffs.py`.
+
+Reported alongside, not deciding:
+
+- Late window only (2015–2025): +0.50 points per pick per week (95% interval -0.07 to +1.07), positive in 26 of 44 clusters.
+- Mid window only (2015–2026): +0.40 points per pick per week (95% interval +0.01 to +0.79), positive in 30 of 48 clusters.
+- Mid window, 2026 only: -0.02 points per pick per week (95% interval -0.47 to +0.26), positive in 3 of 4 clusters.
+- QB: +0.33 points per pick per week (95% interval -0.32 to +1.04), positive in 7 of 12 clusters.
+- RB: +0.65 points per pick per week (95% interval +0.00 to +1.39), positive in 8 of 12 clusters.
+- TE: +0.39 points per pick per week (95% interval -0.15 to +0.95), positive in 8 of 12 clusters.
+- WR: +0.35 points per pick per week (95% interval -0.26 to +0.97), positive in 9 of 12 clusters.
 <!-- results:end -->
