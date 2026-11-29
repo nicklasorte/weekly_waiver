@@ -207,6 +207,21 @@ def attach_model(rates: pd.DataFrame, preds: pd.DataFrame, season: int, week: in
     return r
 
 
+def attach_wire(rates: pd.DataFrame, preds: pd.DataFrame, season: int, week: int) -> pd.DataFrame:
+    """`wire_ppg`: each player's latest wire-model prediction at or before `week` (final review, Nov 28:
+    players on bye or who didn't play have no row that week). No prediction at all -> NaN and `wire_missing`."""
+    r = rates.copy()
+    p = preds[(preds["season"] == season) & (preds["week"] <= week)].sort_values("week").drop_duplicates("player_id", keep="last")
+    r["wire_ppg"] = r.index.map(p.set_index("player_id")["pred"])
+    r["wire_missing"] = r["wire_ppg"].isna()
+    return r
+
+
+def order_board(t: pd.DataFrame) -> pd.DataFrame:
+    """Rank by lineup gain, then by wire_ppg (the E3 rule ranks pickups), players without a prediction last."""
+    return t.sort_values(["gain_weighted", "wire_ppg"], ascending=[False, False], na_position="last").reset_index(drop=True)
+
+
 def load_model_preds(path: Path = MODEL_PREDS) -> pd.DataFrame | None:
     return pd.read_csv(path) if Path(path).exists() else None
 
@@ -409,8 +424,7 @@ def score_current(
             raise SystemExit(f"{WIRE_PREDS} not found -- {refit}, or pass --method shrunk_ppg")
         if not ((wp["season"] == season) & (wp["week"] == week)).any():
             raise SystemExit(f"wire predictions have no rows for {season} week {week} -- {refit}")
-        # A player with no prediction keeps his shrunk average (attach_model).
-        rates_all = attach_model(rates_all, wp, season, week, col="wire_ppg")
+        rates_all = attach_wire(rates_all, wp, season, week)
     per_game = method.replace("_x_games", "")
 
     rates_all["key"] = name_key(rates_all["name"]).to_numpy()
@@ -437,10 +451,14 @@ def score_current(
     if available is not None:
         cand = rates_all[rates_all["key"].isin(available)].copy()
     cand = cand[~cand["key"].isin(rostered) & (cand["games"] >= min_games) & cand["position"].isin(SKILL)]
-    cand["ppg"] = cand[per_game]
+    wire = per_game == "wire_ppg"
+    # Lineup gain is compared with rostered players, so it stays on their scale (shrunk_ppg); the wire model
+    # only orders free agents, which is what rule E3 tested (final review, Nov 28).
+    cand["ppg"] = cand["shrunk_ppg"] if wire else cand[per_game]
     # Pre-filter: a candidate who would not start for the weakest lineup in the league
-    # cannot add anything; keep the top 25 per position by projection to bound the work.
-    cand = cand.sort_values("ppg", ascending=False).groupby("position").head(25)
+    # cannot add anything; keep the top 25 per position to bound the work.
+    key_col = "wire_ppg" if wire else "ppg"
+    cand = cand.sort_values(key_col, ascending=False, na_position="last").groupby("position").head(25)
 
     semis = [w for w in weeks if w not in final_weeks]
     finals = [w for w in weeks if w in final_weeks]
@@ -459,14 +477,16 @@ def score_current(
                  games_semis=int(sum(gbw.get((c["team"], w), 0) for w in semis)),
                  games_final=int(sum(gbw.get((c["team"], w), 0) for w in finals)),
                  gain_semis=round(g_semi, 2), gain_final=round(g_fin, 2),
-                 gain_weighted=round(g_all, 2), drop=drop if g_all > 0 else "")
+                 gain_weighted=round(g_all, 2), drop=drop if g_all > 0 else "",
+                 wire_ppg=round(float(c["wire_ppg"]), 2) if wire and pd.notna(c.get("wire_ppg")) else float("nan"))
         )
     table = pd.DataFrame(rows)
     table.attrs["cand"] = cand
     table.attrs["protected"] = protected
     table.attrs["weights"] = weights
     if not table.empty:
-        table = table.sort_values(["gain_weighted", "proj_ppg"], ascending=False).reset_index(drop=True)
+        table = order_board(table) if wire else \
+            table.sort_values(["gain_weighted", "proj_ppg"], ascending=False).reset_index(drop=True)
         table.insert(0, "rank", range(1, len(table) + 1))
     return table, lineup
 

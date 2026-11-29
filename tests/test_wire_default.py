@@ -63,32 +63,35 @@ class WireDefault(unittest.TestCase):
         self.assertAlmostEqual(g["WX"], 2.5)
         self.assertAlmostEqual(g["WY"], 0.5)
 
-    def test_wire_ranks_by_wire_prediction(self):
-        wire = _wire([("WX", 2030, 3, 2.0), ("WY", 2030, 3, 9.0)])
-        # WX 2.0 is below every bench option, so the best swap loses points: gain floored at 0
-        # WY 9.0: drop WR3 -> WRs 9, 8, 8: gain 9 - 4.5 = 4.5
-        g = _board("wire_ppg", wire)
-        self.assertAlmostEqual(g["WX"], 0.0)
-        self.assertAlmostEqual(g["WY"], 4.5)
+    # Final review (Nov 28): gain stays on the roster's shrunk scale; wire_ppg only orders free agents. These three
+    # tests replace W1's originals, which expected gain on the wire scale and a shrunk fallback (the reviewed bug).
 
-    def test_player_without_prediction_keeps_shrunk(self):
-        # partly finished refit: WX has no week-3 row (only week 2), so he keeps shrunk 7 (gain 2.5); WY 9.0 (gain 4.5)
-        wire = _wire([("WY", 2030, 3, 9.0), ("WX", 2030, 2, 0.5)])
-        g = _board("wire_ppg", wire)
-        self.assertAlmostEqual(g["WX"], 2.5)
-        self.assertAlmostEqual(g["WY"], 4.5)
-
-    def test_roster_players_keep_shrunk(self):
-        # The pooled test covered ranking wire players only. A rostered WR3 with a wire prediction of 0.1
-        # must keep shrunk 4.5; if he took 0.1, WY's gain would be 9 - 4.55 (drop RB3, keep WR3 benched) = 4.45
-        # and the board would read the roster with a model fit on wire rows. Expected stays 0 and 4.5.
-        wire = _wire([("WX", 2030, 3, 2.0), ("WY", 2030, 3, 9.0), ("WR3", 2030, 3, 0.1)])
+    def _wire_board(self, wire):
         t, lineup = po.score_current(_panel(), _games(), 2030, 3, [14], _roster(), method="wire_ppg",
                                      final_weeks=[], wire_preds=wire)
+        return t.set_index("player_display_name"), lineup
+
+    def test_wire_ranks_by_wire_prediction(self):
+        t, _ = self._wire_board(_wire([("WX", 2030, 3, 2.0), ("WY", 2030, 3, 9.0)]))
+        # hand check: gain on shrunk scale as in test_shrunk_still_available: WX 2.5, WY 0.5; wire_ppg reported 2.0, 9.0
+        self.assertAlmostEqual(t.loc["WX", "gain_weighted"], 2.5)
+        self.assertAlmostEqual(t.loc["WY", "gain_weighted"], 0.5)
+        self.assertEqual(t.loc["WY", "wire_ppg"], 9.0)
+
+    def test_player_without_prediction_keeps_shrunk(self):
+        # partly finished refit: WX has no week-3 row, only week 2 -> wire_ppg 0.5 (latest at or before week 3);
+        # gain stays on the shrunk scale: WX 2.5, WY 0.5
+        t, _ = self._wire_board(_wire([("WY", 2030, 3, 9.0), ("WX", 2030, 2, 0.5)]))
+        self.assertEqual(t.loc["WX", "wire_ppg"], 0.5)
+        self.assertAlmostEqual(t.loc["WX", "gain_weighted"], 2.5)
+        self.assertAlmostEqual(t.loc["WY", "gain_weighted"], 0.5)
+
+    def test_roster_players_keep_shrunk(self):
+        # a rostered WR3 with a wire prediction of 0.1 keeps shrunk 4.5; gains as above (WX 2.5, WY 0.5)
+        t, lineup = self._wire_board(_wire([("WX", 2030, 3, 2.0), ("WY", 2030, 3, 9.0), ("WR3", 2030, 3, 0.1)]))
         self.assertAlmostEqual(float(lineup.set_index("name").loc["WR3", "ppg"]), 4.5)
-        g = t.set_index("player_display_name")["gain_weighted"].to_dict()
-        self.assertAlmostEqual(g["WX"], 0.0)
-        self.assertAlmostEqual(g["WY"], 4.5)
+        self.assertAlmostEqual(t.loc["WX", "gain_weighted"], 2.5)
+        self.assertAlmostEqual(t.loc["WY", "gain_weighted"], 0.5)
 
     def test_stale_predictions_stop(self):
         # predictions stop at week 2 (the refit hasn't seen week 3): don't silently fall back to shrunk for everyone
