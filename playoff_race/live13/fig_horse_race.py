@@ -25,6 +25,12 @@ sys.path.insert(0, os.environ.get(
     "/root/.claude/skills/synced/8fe34e78-4e2f-41c4-ad4f-1934b3a49ad2_af1203e0-6009-4b64-aaf5-d5acde13fb8d/dataviz-resources/scripts"))
 from onepager import OnePager  # noqa: E402
 
+
+def plt_fmt(pattern):
+    """Axis date labels without a leading zero, portable (no %-I)."""
+    from matplotlib.ticker import FuncFormatter
+    return FuncFormatter(lambda v, _: mdates.num2date(v).strftime(pattern).lstrip("0"))
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "out")
 ET = timezone(timedelta(hours=-5))
@@ -57,11 +63,11 @@ def load():
 
 def fmt_time(ax):
     ax.xaxis.set_major_locator(mdates.HourLocator())
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%-I %p"))
+    ax.xaxis.set_major_formatter(plt_fmt('%I %p'))
 
 
 def page(name, headline, subhead, alt, t_last, layout="hero", margin_right=1.4):
-    return OnePager(headline=headline, subhead=subhead, source=SOURCE.format(t=f"{t_last:%-I:%M %p}"),
+    return OnePager(headline=headline, subhead=subhead, source=SOURCE.format(t=f"{t_last.strftime('%I:%M %p').lstrip('0')}"),
                     theme="modern", layout=layout, alt=alt, marking=False, margin_right=margin_right,
                     size=(11, 6.5))
 
@@ -205,10 +211,10 @@ def fig27_swings(times, odds):
     lim = max(max(np.abs(v).max() for v in d.values()) * 1.45, 5)
     poss = SHORTN[big_k] + ("'" if SHORTN[big_k].endswith("s") else "'s")
     p = OnePager(headline=f"The biggest 5-minute swing was {poss} {d[big_k][bi]:+.0f} points at "
-                 f"{tms[bi]:%-I:%M}",
+                 f"{tms[bi].strftime('%I:%M').lstrip('0')}",
                  subhead="Change in playoff odds per 5 minutes, percentage points; label = biggest fantasy play "
                  "in that team's largest window",
-                 source=SOURCE.format(t=f"{t_last:%-I:%M %p}"), theme="modern", layout="grid2x2",
+                 source=SOURCE.format(t=f"{t_last.strftime('%I:%M %p').lstrip('0')}"), theme="modern", layout="grid2x2",
                  alt="Four small bar charts, one per team, of 5-minute changes in playoff odds on a shared scale.",
                  marking=False, size=(11, 7.5))
     for i, k in enumerate(RACE):

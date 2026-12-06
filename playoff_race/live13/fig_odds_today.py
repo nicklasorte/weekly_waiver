@@ -11,6 +11,12 @@ matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
+
+def plt_fmt(pattern):
+    """Axis date labels without a leading zero, portable (no %-I)."""
+    from matplotlib.ticker import FuncFormatter
+    return FuncFormatter(lambda v, _: mdates.num2date(v).strftime(pattern).lstrip("0"))
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "out", "fig22_playoff_odds_today_wk13.png")
 ET = timezone(timedelta(hours=-5))
@@ -56,11 +62,11 @@ for hh, mm, label in [(13, 0, "1 PM kickoffs"), (16, 5, "4 PM kickoffs")]:
 ax.set_ylim(0, 100)
 ax.set_yticks(range(0, 101, 25))
 ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
-ax.xaxis.set_major_formatter(mdates.DateFormatter("%-I:%M"))
+ax.xaxis.set_major_formatter(plt_fmt('%I:%M'))
 ax.grid(axis="y", color="#e5e5e5", lw=0.8)
 ax.set_xlim(right=last_t + timedelta(minutes=55))
 ax.set_ylabel("Chance of making the playoffs")
-ax.set_xlabel(f"Sunday, Dec 6 (ET), through {last_t:%-I:%M %p}")
+ax.set_xlabel(f"Sunday, Dec 6 (ET), through {last_t.strftime('%I:%M %p').lstrip('0')}")
 fig.suptitle("Two playoff spots, four teams: Week 13 odds through Sunday afternoon",
              x=0.06, ha="left", fontsize=14, fontweight="bold")
 ax.set_title("Always Call Tails and Fearsome Creatures are locked in. Odds rebuilt every 5 minutes "

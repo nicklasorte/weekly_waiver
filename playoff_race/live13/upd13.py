@@ -200,7 +200,7 @@ def main():
     hist = []
     t = START
     times = []
-    while t < pulled:
+    while t <= pulled - STEP / 2:  # no grid point within 2.5 minutes of the pull (red team RT-10)
         times.append(t)
         t += STEP
     times.append(pulled)
@@ -234,13 +234,13 @@ def main():
             k = int(k)
             act[k] = live
             rem[k] = max(v - act[k], 0.0)
-        a2, r2 = dict(act), dict(rem)
-        hist = [h for h in hist if h[0] != pulled.strftime("%Y-%m-%dT%H:%M:%SZ")]
-        po_h, wp_h = simulate(a2, r2, meta)
-        for k in BUBBLE:
-            hist.append([pulled.strftime("%Y-%m-%dT%H:%M:%SZ"), fmt_et(pulled),
-                         SHORT[k], round(po_h[k], 1), round(wp_h[k], 1), round(a2[k], 1), round(a2[k] + r2[k], 1)])
     po, wp = simulate(act, rem, meta, n=200_000)
+    # The history's last point is this same 200,000-run result, so figures and odds_latest.csv
+    # agree (red team RT-11).
+    hist = [h for h in hist if h[0] != pulled.strftime("%Y-%m-%dT%H:%M:%SZ")]
+    for k in BUBBLE:
+        hist.append([pulled.strftime("%Y-%m-%dT%H:%M:%SZ"), fmt_et(pulled), SHORT[k], round(po[k], 1),
+                     round(wp[k], 1), round(act[k], 1), round(act[k] + rem[k], 1)])
     # The SD is weakly pinned down by six matchups (fit loss is nearly flat from 30 to 38),
     # so report the odds at SD 26 and 42 too (red team).
     po_lo, _ = simulate(act, rem, meta, sd_full=26.0)

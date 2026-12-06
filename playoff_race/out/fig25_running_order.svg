@@ -8,7 +8,7 @@
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
     <dc:title>The two seats changed hands 5 times; Interns held one for 100% of the afternoon</dc:title>
-    <dc:date>2026-12-06T16:32:18.237815</dc:date>
+    <dc:date>2026-12-06T16:45:57.408522</dc:date>
     <dc:description>Bump chart of each team's rank by playoff odds over time.</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
@@ -46,7 +46,7 @@ L 644.4 144.627539
 L 644.4 267.949102 
 L 69.02375 267.949102 
 z
-" clip-path="url(#p799646fb18)" style="fill: #f2f4f7; stroke: #f2f4f7; stroke-linejoin: miter"/>
+" clip-path="url(#p7bc1da9eb1)" style="fill: #f2f4f7; stroke: #f2f4f7; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -528,11 +528,9 @@ L 592.233901 171.758283
 L 592.233901 171.758283 
 L 604.660318 171.758283 
 L 604.660318 233.419064 
-L 617.086735 233.419064 
-L 617.086735 233.419064 
 L 618.246534 233.419064 
 L 618.246534 233.419064 
-" clip-path="url(#p799646fb18)" style="fill: none; stroke: #0072b2; stroke-width: 2.4; stroke-linecap: square"/>
+" clip-path="url(#p7bc1da9eb1)" style="fill: none; stroke: #0072b2; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
    <g id="text_10">
     <!-- Interns  69% -->
@@ -806,14 +804,12 @@ L 592.233901 235.885495
 L 592.233901 235.885495 
 L 604.660318 235.885495 
 L 604.660318 174.224714 
-L 617.086735 174.224714 
-L 617.086735 174.224714 
 L 618.246534 174.224714 
 L 618.246534 174.224714 
-" clip-path="url(#p799646fb18)" style="fill: none; stroke: #d55e00; stroke-width: 2.4; stroke-linecap: square"/>
+" clip-path="url(#p7bc1da9eb1)" style="fill: none; stroke: #d55e00; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
    <g id="text_11">
-    <!-- Mahomes  70% -->
+    <!-- Mahomes  71% -->
     <g style="fill: #a8440a" transform="translate(625.246534 179.095625) scale(0.1 -0.1)">
      <defs>
       <path id="Inter-Bold-125" d="M 422 0 
@@ -923,17 +919,15 @@ L 2491 3838
 L 553 0 
 z
 " transform="scale(0.015625)"/>
-      <path id="Inter-Bold-53f" d="M 2156 -63 
-C 3338 -63 4022 816 4022 2325 
-C 4022 3831 3331 4719 2156 4719 
-C 984 4719 294 3831 294 2325 
-C 294 816 981 -63 2156 -63 
-z
-M 2156 728 
-C 1581 728 1266 1303 1266 2325 
-C 1266 3347 1584 3931 2156 3931 
-C 2731 3931 3050 3350 3050 2325 
-C 3050 1303 2731 728 2156 728 
+      <path id="Inter-Bold-540" d="M 2341 4656 
+L 1319 4656 
+L 291 3934 
+L 291 3063 
+L 1356 3816 
+L 1388 3816 
+L 1388 0 
+L 2341 0 
+L 2341 4656 
 z
 " transform="scale(0.015625)"/>
      </defs>
@@ -947,8 +941,8 @@ z
      <use xlink:href="#Inter-Bold-6eb" transform="translate(481.65625 0)"/>
      <use xlink:href="#Inter-Bold-6eb" transform="translate(505.34375 0)"/>
      <use xlink:href="#Inter-Bold-548" transform="translate(529.03125 0)"/>
-     <use xlink:href="#Inter-Bold-53f" transform="translate(585.625 0)"/>
-     <use xlink:href="#Inter-Bold-6ca" transform="translate(653.0625 0)"/>
+     <use xlink:href="#Inter-Bold-540" transform="translate(587.1875 0)"/>
+     <use xlink:href="#Inter-Bold-6ca" transform="translate(630.296875 0)"/>
     </g>
    </g>
    <g id="line2d_11">
@@ -1035,11 +1029,9 @@ L 592.233901 361.673489
 L 592.233901 300.012708 
 L 604.660318 300.012708 
 L 604.660318 300.012708 
-L 617.086735 300.012708 
-L 617.086735 300.012708 
 L 618.246534 300.012708 
 L 618.246534 300.012708 
-" clip-path="url(#p799646fb18)" style="fill: none; stroke: #009e73; stroke-width: 2.4; stroke-linecap: square"/>
+" clip-path="url(#p7bc1da9eb1)" style="fill: none; stroke: #009e73; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
    <g id="text_12">
     <!-- Hounds  33% -->
@@ -1214,11 +1206,9 @@ L 592.233901 302.479139
 L 592.233901 364.13992 
 L 604.660318 364.13992 
 L 604.660318 364.13992 
-L 617.086735 364.13992 
-L 617.086735 364.13992 
 L 618.246534 364.13992 
 L 618.246534 364.13992 
-" clip-path="url(#p799646fb18)" style="fill: none; stroke: #cc79a7; stroke-width: 2.4; stroke-linecap: square"/>
+" clip-path="url(#p7bc1da9eb1)" style="fill: none; stroke: #cc79a7; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
    <g id="text_13">
     <!-- Zorpwave  26% -->
@@ -1493,15 +1483,17 @@ L 2344 2778
 L 2344 3494 
 z
 " transform="scale(0.015625)"/>
-     <path id="Inter-Bold-540" d="M 2341 4656 
-L 1319 4656 
-L 291 3934 
-L 291 3063 
-L 1356 3816 
-L 1388 3816 
-L 1388 0 
-L 2341 0 
-L 2341 4656 
+     <path id="Inter-Bold-53f" d="M 2156 -63 
+C 3338 -63 4022 816 4022 2325 
+C 4022 3831 3331 4719 2156 4719 
+C 984 4719 294 3831 294 2325 
+C 294 816 981 -63 2156 -63 
+z
+M 2156 728 
+C 1581 728 1266 1303 1266 2325 
+C 1266 3347 1584 3931 2156 3931 
+C 2731 3931 3050 3350 3050 2325 
+C 3050 1303 2731 728 2156 728 
 z
 " transform="scale(0.015625)"/>
     </defs>
@@ -2285,7 +2277,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p799646fb18">
+  <clipPath id="p7bc1da9eb1">
    <rect x="69.02375" y="144.627539" width="575.37625" height="246.643125"/>
   </clipPath>
  </defs>

@@ -2,13 +2,13 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="792pt" height="468pt" viewBox="0 0 792 468" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <title>Of the two open seats, Mahomes holds 0.70 and Interns 0.69; the other teams split the rest</title>
+ <title>Of the two open seats, Mahomes holds 0.71 and Interns 0.69; the other teams split the rest</title>
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:title>Of the two open seats, Mahomes holds 0.70 and Interns 0.69; the other teams split the rest</dc:title>
-    <dc:date>2026-12-06T16:32:17.790371</dc:date>
+    <dc:title>Of the two open seats, Mahomes holds 0.71 and Interns 0.69; the other teams split the rest</dc:title>
+    <dc:date>2026-12-06T16:45:56.786949</dc:date>
     <dc:description>Stacked area chart of each team's expected share of the two open playoff seats over time.</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
@@ -213,7 +213,7 @@ z
      <g id="line2d_5">
       <path d="M 66.07625 391.270664 
 L 630 391.270664 
-" clip-path="url(#pad8c8fbd45)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p1b308ee7f2)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_6"/>
      <g id="text_5">
@@ -251,7 +251,7 @@ z
      <g id="line2d_7">
       <path d="M 66.07625 329.609883 
 L 630 329.609883 
-" clip-path="url(#pad8c8fbd45)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p1b308ee7f2)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_8"/>
      <g id="text_6">
@@ -288,7 +288,7 @@ z
      <g id="line2d_9">
       <path d="M 66.07625 267.949102 
 L 630 267.949102 
-" clip-path="url(#pad8c8fbd45)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p1b308ee7f2)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_10"/>
      <g id="text_7">
@@ -304,7 +304,7 @@ L 630 267.949102
      <g id="line2d_11">
       <path d="M 66.07625 206.28832 
 L 630 206.28832 
-" clip-path="url(#pad8c8fbd45)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p1b308ee7f2)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_12"/>
      <g id="text_8">
@@ -320,7 +320,7 @@ L 630 206.28832
      <g id="line2d_13">
       <path d="M 66.07625 144.627539 
 L 630 144.627539 
-" clip-path="url(#pad8c8fbd45)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p1b308ee7f2)" style="fill: none; stroke: #e5e8ec; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_14"/>
      <g id="text_9">
@@ -335,7 +335,7 @@ L 630 144.627539
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
-     <path id="m5ea97dc399" d="M 91.709148 -143.569623 
+     <path id="m15ed5f7fce" d="M 91.709148 -143.569623 
 L 91.709148 -76.729336 
 L 103.888225 -76.729336 
 L 116.067302 -76.729336 
@@ -378,11 +378,9 @@ L 554.51408 -76.729336
 L 566.693157 -76.729336 
 L 578.872234 -76.729336 
 L 591.051311 -76.729336 
-L 603.230388 -76.729336 
 L 604.367102 -76.729336 
 L 604.367102 -162.067857 
 L 604.367102 -162.067857 
-L 603.230388 -161.944536 
 L 591.051311 -161.821214 
 L 578.872234 -161.327928 
 L 566.693157 -174.15337 
@@ -428,13 +426,13 @@ L 91.709148 -143.569623
 z
 " style="stroke: #ffffff; stroke-width: 0.6"/>
     </defs>
-    <g clip-path="url(#pad8c8fbd45)">
-     <use xlink:href="#m5ea97dc399" x="0" y="468" style="fill: #0072b2; stroke: #ffffff; stroke-width: 0.6"/>
+    <g clip-path="url(#p1b308ee7f2)">
+     <use xlink:href="#m15ed5f7fce" x="0" y="468" style="fill: #0072b2; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_2">
     <defs>
-     <path id="m064e22ee0c" d="M 91.709148 -199.310969 
+     <path id="m53a3b658e0" d="M 91.709148 -199.310969 
 L 91.709148 -143.569623 
 L 103.888225 -143.569623 
 L 116.067302 -143.569623 
@@ -477,11 +475,9 @@ L 554.51408 -173.043476
 L 566.693157 -174.15337 
 L 578.872234 -161.327928 
 L 591.051311 -161.821214 
-L 603.230388 -161.944536 
 L 604.367102 -162.067857 
-L 604.367102 -249.009559 
-L 604.367102 -249.009559 
-L 603.230388 -248.886237 
+L 604.367102 -249.13288 
+L 604.367102 -249.13288 
 L 591.051311 -248.639594 
 L 578.872234 -242.473516 
 L 566.693157 -253.942421 
@@ -527,13 +523,13 @@ L 91.709148 -199.310969
 z
 " style="stroke: #ffffff; stroke-width: 0.6"/>
     </defs>
-    <g clip-path="url(#pad8c8fbd45)">
-     <use xlink:href="#m064e22ee0c" x="0" y="468" style="fill: #d55e00; stroke: #ffffff; stroke-width: 0.6"/>
+    <g clip-path="url(#p1b308ee7f2)">
+     <use xlink:href="#m53a3b658e0" x="0" y="468" style="fill: #d55e00; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_3">
     <defs>
-     <path id="mcbf2144d80" d="M 91.709148 -261.958323 
+     <path id="m475b0a4dcc" d="M 91.709148 -261.958323 
 L 91.709148 -199.310969 
 L 103.888225 -199.310969 
 L 116.067302 -199.310969 
@@ -576,11 +572,9 @@ L 554.51408 -251.969276
 L 566.693157 -253.942421 
 L 578.872234 -242.473516 
 L 591.051311 -248.639594 
-L 603.230388 -248.886237 
-L 604.367102 -249.009559 
-L 604.367102 -289.952317 
-L 604.367102 -289.952317 
-L 603.230388 -291.062212 
+L 604.367102 -249.13288 
+L 604.367102 -290.198961 
+L 604.367102 -290.198961 
 L 591.051311 -291.308855 
 L 578.872234 -286.129349 
 L 566.693157 -288.102494 
@@ -626,13 +620,13 @@ L 91.709148 -261.958323
 z
 " style="stroke: #ffffff; stroke-width: 0.6"/>
     </defs>
-    <g clip-path="url(#pad8c8fbd45)">
-     <use xlink:href="#mcbf2144d80" x="0" y="468" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.6"/>
+    <g clip-path="url(#p1b308ee7f2)">
+     <use xlink:href="#m475b0a4dcc" x="0" y="468" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_4">
     <defs>
-     <path id="mc7f4ff6e5c" d="M 91.709148 -304.134297 
+     <path id="m7f73ba7ad2" d="M 91.709148 -304.134297 
 L 91.709148 -261.958323 
 L 103.888225 -261.958323 
 L 116.067302 -261.958323 
@@ -675,11 +669,9 @@ L 554.51408 -288.472459
 L 566.693157 -288.102494 
 L 578.872234 -286.129349 
 L 591.051311 -291.308855 
-L 603.230388 -291.062212 
-L 604.367102 -289.952317 
+L 604.367102 -290.198961 
 L 604.367102 -322.385888 
 L 604.367102 -322.385888 
-L 603.230388 -322.385888 
 L 591.051311 -322.385888 
 L 578.872234 -322.139245 
 L 566.693157 -322.50921 
@@ -725,13 +717,13 @@ L 91.709148 -304.134297
 z
 " style="stroke: #ffffff; stroke-width: 0.6"/>
     </defs>
-    <g clip-path="url(#pad8c8fbd45)">
-     <use xlink:href="#mc7f4ff6e5c" x="0" y="468" style="fill: #cc79a7; stroke: #ffffff; stroke-width: 0.6"/>
+    <g clip-path="url(#p1b308ee7f2)">
+     <use xlink:href="#m7f73ba7ad2" x="0" y="468" style="fill: #cc79a7; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_5">
     <defs>
-     <path id="m5785314c3f" d="M 91.709148 -323.372461 
+     <path id="m7ebdab04e1" d="M 91.709148 -323.372461 
 L 91.709148 -304.134297 
 L 103.888225 -304.134297 
 L 116.067302 -304.134297 
@@ -774,11 +766,9 @@ L 554.51408 -322.262567
 L 566.693157 -322.50921 
 L 578.872234 -322.139245 
 L 591.051311 -322.385888 
-L 603.230388 -322.385888 
 L 604.367102 -322.385888 
 L 604.367102 -323.372461 
 L 604.367102 -323.372461 
-L 603.230388 -323.372461 
 L 591.051311 -323.372461 
 L 578.872234 -323.372461 
 L 566.693157 -323.372461 
@@ -824,8 +814,8 @@ L 91.709148 -323.372461
 z
 " style="stroke: #ffffff; stroke-width: 0.6"/>
     </defs>
-    <g clip-path="url(#pad8c8fbd45)">
-     <use xlink:href="#m5785314c3f" x="0" y="468" style="fill: #d0d0d0; stroke: #ffffff; stroke-width: 0.6"/>
+    <g clip-path="url(#p1b308ee7f2)">
+     <use xlink:href="#m7ebdab04e1" x="0" y="468" style="fill: #d0d0d0; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="patch_3">
@@ -1004,8 +994,8 @@ z
     </g>
    </g>
    <g id="text_11">
-    <!-- Mahomes  0.70 -->
-    <g style="fill: #a8440a" transform="translate(611.367102 266.098987) scale(0.1 -0.1)">
+    <!-- Mahomes  0.71 -->
+    <g style="fill: #a8440a" transform="translate(611.367102 266.037327) scale(0.1 -0.1)">
      <defs>
       <path id="Inter-Bold-125" d="M 422 0 
 L 1369 0 
@@ -1114,6 +1104,17 @@ L 2491 3838
 L 553 0 
 z
 " transform="scale(0.015625)"/>
+      <path id="Inter-Bold-540" d="M 2341 4656 
+L 1319 4656 
+L 291 3934 
+L 291 3063 
+L 1356 3816 
+L 1388 3816 
+L 1388 0 
+L 2341 0 
+L 2341 4656 
+z
+" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#Inter-Bold-125"/>
      <use xlink:href="#Inter-Bold-1fc" transform="translate(93.171875 0)"/>
@@ -1127,12 +1128,12 @@ z
      <use xlink:href="#Inter-Bold-53f" transform="translate(529.03125 0)"/>
      <use xlink:href="#Inter-Bold-5e0" transform="translate(593.546875 0)"/>
      <use xlink:href="#Inter-Bold-548" transform="translate(624.421875 0)"/>
-     <use xlink:href="#Inter-Bold-53f" transform="translate(681.015625 0)"/>
+     <use xlink:href="#Inter-Bold-540" transform="translate(682.578125 0)"/>
     </g>
    </g>
    <g id="text_12">
     <!-- Hounds  0.33 -->
-    <g style="fill: #006b4e" transform="translate(611.367102 202.156757) scale(0.1 -0.1)">
+    <g style="fill: #006b4e" transform="translate(611.367102 201.971775) scale(0.1 -0.1)">
      <defs>
       <path id="Inter-Bold-a1" d="M 422 0 
 L 1375 0 
@@ -1222,7 +1223,7 @@ z
    </g>
    <g id="text_13">
     <!-- Zorpwave  0.26 -->
-    <g style="fill: #9c4579" transform="translate(611.367102 165.468592) scale(0.1 -0.1)">
+    <g style="fill: #9c4579" transform="translate(611.367102 165.345271) scale(0.1 -0.1)">
      <defs>
       <path id="Inter-Bold-1f1" d="M 359 0 
 L 3900 0 
@@ -1331,7 +1332,7 @@ z
    </g>
   </g>
   <g id="text_14">
-   <!-- Of the two open seats, Mahomes holds 0.70 and -->
+   <!-- Of the two open seats, Mahomes holds 0.71 and -->
    <g style="fill: #1b2433" transform="translate(46.8 42.811406) scale(0.24 -0.24)">
     <defs>
      <path id="Inter-Bold-142" d="M 2466 -63 
@@ -1421,11 +1422,11 @@ z
     <use xlink:href="#Inter-Bold-53f" transform="translate(1919.359375 0)"/>
     <use xlink:href="#Inter-Bold-5e0" transform="translate(1983.875 0)"/>
     <use xlink:href="#Inter-Bold-548" transform="translate(2014.75 0)"/>
-    <use xlink:href="#Inter-Bold-53f" transform="translate(2071.34375 0)"/>
-    <use xlink:href="#Inter-Bold-6eb" transform="translate(2138.78125 0)"/>
-    <use xlink:href="#Inter-Bold-1fc" transform="translate(2162.46875 0)"/>
-    <use xlink:href="#Inter-Bold-307" transform="translate(2220.53125 0)"/>
-    <use xlink:href="#Inter-Bold-256" transform="translate(2282.78125 0)"/>
+    <use xlink:href="#Inter-Bold-540" transform="translate(2072.90625 0)"/>
+    <use xlink:href="#Inter-Bold-6eb" transform="translate(2116.015625 0)"/>
+    <use xlink:href="#Inter-Bold-1fc" transform="translate(2139.703125 0)"/>
+    <use xlink:href="#Inter-Bold-307" transform="translate(2197.765625 0)"/>
+    <use xlink:href="#Inter-Bold-256" transform="translate(2260.015625 0)"/>
    </g>
    <!-- Interns 0.69; the other teams split the rest -->
    <g style="fill: #1b2433" transform="translate(46.8 71.921719) scale(0.24 -0.24)">
@@ -2334,7 +2335,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pad8c8fbd45">
+  <clipPath id="p1b308ee7f2">
    <rect x="66.07625" y="144.627539" width="563.92375" height="246.643125"/>
   </clipPath>
  </defs>

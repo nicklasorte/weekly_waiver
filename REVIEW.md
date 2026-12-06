@@ -31,3 +31,12 @@ A count, rate, or percentage in a doc must be written by a script from a result 
 Before registering a rule, run a correct model (simulated, or a known effect) through it and confirm it passes, and count the seasons or units that can actually differ. A rule that a perfect model fails most of the time, or that needs more differing cases than the data has, says nothing when a real model fails it.
 
 Three reviews found rules like this: the Questionable calibration bins (a perfectly calibrated model passes 19.6% of the time), improvement #6 (1 of 18 lineups differed against a minimum of 6), and #3 (2023 couldn't differ). See `reviews/red-team/2026-11-28-gaps.md`, RT-51 and RT-54.
+
+## 6. A rebuilt number matches the platform's own number before it's used
+
+When code rebuilds a number that ESPN also reports (a team's live score, live projection, or win probability), it compares the two for every team on every run, writes the gaps to a file, and flags any gap over a set limit. Don't publish or plot the rebuilt number until that check has run.
+
+The live Week 13 model added each D/ST's full projection on top of ESPN's +10 kickoff credit and overstated two teams by 7 to 9 points; a per-team comparison with ESPN's `totalProjectedPointsLive` would have caught it on the first run (`reviews/red-team/2026-12-06-live13.md`, RT-01). Rule 1 is the same idea for decisions.
+
+Check: `playoff_race/live13/check_formula_vs_espn.csv` (limit 2 points) and `tests/test_live13.py`, `test_formula_matches_espn_team_projection`.
+
