@@ -36,6 +36,9 @@ Graphics use the `dataviz-resources` toolkit (`onepager.py`, `review.py`), which
 - `pull13.js`: run in a signed-in browser tab on lm-api-reads.fantasy.espn.com; returns one snapshot (rosters and projections, every fantasy-scoring play with its wall-clock time, NFL game clocks, and ESPN's live score, live projection, and matchup win probability per team). `save_snap.py` saves it to `snapshots/`.
 - `upd13.py`: rebuilds each team's score every 5 minutes from the plays, adds ESPN's live projection (points so far + pre-game projection x share of game left, the same formula ESPN uses), simulates the deciding matchups, and seeds by wins, then points for. The scatter SD (34 per full lineup) is fit to ESPN's six matchup win probabilities. At the latest pull it uses ESPN's own team live projections.
 - Outputs: `players_latest.csv`, `odds_latest.csv`, `odds_history.csv` (5-minute grid), `espn_win_history.csv`.
-- `fig_odds_today.py` -> `out/fig22_playoff_odds_today_wk13.png`. `make_xlsx.py` builds the workbook behind the Claude Sheet.
+- `fig_odds_today.py` -> `out/fig22_playoff_odds_today_wk13.png`.
+- `fig_horse_race.py` -> five horse-race drafts, `out/fig23`-`fig27`: race lines, two seats stacked, running order (bump), race track (dot lanes with trail), and the Hounds' 5-minute swings with the play behind each. Uses the `dataviz-resources` toolkit.
+- `DATA.md`: steps to get the data, sources and fields, snapshot and CSV formats.
+- `IDEA_live_dashboard.md`: plan for a free, auto-updating playoff dashboard shared with the league. `make_xlsx.py` builds the workbook behind the Claude Sheet.
 
 Run: `python live13/upd13.py && python live13/fig_odds_today.py`

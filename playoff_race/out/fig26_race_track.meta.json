@@ -1,0 +1,39 @@
+{
+  "theme": "modern",
+  "layout": "hero",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    9.5,
+    10.0,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#1B2433",
+    "#2457D6",
+    "#4B5565",
+    "#E5E8EC"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Dot plot with one horizontal lane per team showing current playoff odds, a trail for the last hour, and the 1 PM starting point.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig26_race_track.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig26_race_track.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig26_race_track.svg"
+  },
+  "lint": [
+    {
+      "severity": "warn",
+      "message": "Mark color #E5E8EC has contrast 1.23:1; marks need 3:1."
+    }
+  ]
+}

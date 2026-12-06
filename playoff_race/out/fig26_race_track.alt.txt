@@ -1,0 +1,1 @@
+Dot plot with one horizontal lane per team showing current playoff odds, a trail for the last hour, and the 1 PM starting point.

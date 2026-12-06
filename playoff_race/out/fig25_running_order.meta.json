@@ -1,0 +1,38 @@
+{
+  "theme": "modern",
+  "layout": "hero",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    9.5,
+    10.0,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#2457D6",
+    "#828C9B",
+    "#F2F4F7"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Bump chart of each team's rank by playoff odds over time; the Hounds are highlighted.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig25_running_order.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig25_running_order.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig25_running_order.svg"
+  },
+  "lint": [
+    {
+      "severity": "warn",
+      "message": "Mark color #F2F4F7 has contrast 1.10:1; marks need 3:1."
+    }
+  ]
+}
