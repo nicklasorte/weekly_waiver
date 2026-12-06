@@ -1,13 +1,265 @@
-time_utc,team,p_playoffs_pct,method
-2026-12-06T17:07:00Z,Chancellor's Chumps,7.3,"ESPN projections, pre-kickoff (Thursday KC game final)"
-2026-12-06T17:07:00Z,Hounds of Higgins,50.3,"ESPN projections, pre-kickoff (Thursday KC game final)"
-2026-12-06T17:07:00Z,Mahomes Cookin,48.7,"ESPN projections, pre-kickoff (Thursday KC game final)"
-2026-12-06T17:07:00Z,The Zorpwave Initiative,35.6,"ESPN projections, pre-kickoff (Thursday KC game final)"
-2026-12-06T17:07:00Z,Unpaid Interns,54.7,"ESPN projections, pre-kickoff (Thursday KC game final)"
-2026-12-06T17:07:00Z,nondescript humans,0.0,"ESPN projections, pre-kickoff (Thursday KC game final)"
-2026-12-06T21:08:24Z,Chancellor's Chumps,0.1,Live: actual + ESPN projection x share of game left
-2026-12-06T21:08:24Z,Hounds of Higgins,27.1,Live: actual + ESPN projection x share of game left
-2026-12-06T21:08:24Z,Mahomes Cookin,79.6,Live: actual + ESPN projection x share of game left
-2026-12-06T21:08:24Z,The Zorpwave Initiative,18.9,Live: actual + ESPN projection x share of game left
-2026-12-06T21:08:24Z,Unpaid Interns,74.2,Live: actual + ESPN projection x share of game left
-2026-12-06T21:08:24Z,nondescript humans,0.0,Live: actual + ESPN projection x share of game left
+time_utc,time_et,team,p_playoffs_pct,p_win_wk13_pct,score_so_far,proj_final
+2026-12-06T17:45:00Z,12:45 PM,Hounds of Higgins,50.8,31.5,6.4,90.6
+2026-12-06T17:45:00Z,12:45 PM,Unpaid Interns,54.2,53.6,0.0,102.0
+2026-12-06T17:45:00Z,12:45 PM,Mahomes Cookin,45.2,54.4,0.0,124.2
+2026-12-06T17:45:00Z,12:45 PM,The Zorpwave Initiative,34.2,45.6,0.0,118.6
+2026-12-06T17:45:00Z,12:45 PM,Chancellor's Chumps,9.8,42.2,0.0,122.1
+2026-12-06T17:45:00Z,12:45 PM,nondescript humans,5.9,72.2,0.0,121.1
+2026-12-06T17:50:00Z,12:50 PM,Hounds of Higgins,50.8,31.5,6.4,90.6
+2026-12-06T17:50:00Z,12:50 PM,Unpaid Interns,54.2,53.6,0.0,102.0
+2026-12-06T17:50:00Z,12:50 PM,Mahomes Cookin,45.2,54.4,0.0,124.2
+2026-12-06T17:50:00Z,12:50 PM,The Zorpwave Initiative,34.2,45.6,0.0,118.6
+2026-12-06T17:50:00Z,12:50 PM,Chancellor's Chumps,9.8,42.2,0.0,122.1
+2026-12-06T17:50:00Z,12:50 PM,nondescript humans,5.9,72.2,0.0,121.1
+2026-12-06T17:55:00Z,12:55 PM,Hounds of Higgins,50.8,31.5,6.4,90.6
+2026-12-06T17:55:00Z,12:55 PM,Unpaid Interns,54.2,53.6,0.0,102.0
+2026-12-06T17:55:00Z,12:55 PM,Mahomes Cookin,45.2,54.4,0.0,124.2
+2026-12-06T17:55:00Z,12:55 PM,The Zorpwave Initiative,34.2,45.6,0.0,118.6
+2026-12-06T17:55:00Z,12:55 PM,Chancellor's Chumps,9.8,42.2,0.0,122.1
+2026-12-06T17:55:00Z,12:55 PM,nondescript humans,5.9,72.2,0.0,121.1
+2026-12-06T18:00:00Z,1:00 PM,Hounds of Higgins,50.8,31.5,6.4,90.6
+2026-12-06T18:00:00Z,1:00 PM,Unpaid Interns,54.2,53.6,0.0,102.0
+2026-12-06T18:00:00Z,1:00 PM,Mahomes Cookin,45.2,54.4,0.0,124.2
+2026-12-06T18:00:00Z,1:00 PM,The Zorpwave Initiative,34.2,45.6,0.0,118.6
+2026-12-06T18:00:00Z,1:00 PM,Chancellor's Chumps,9.8,42.2,0.0,122.1
+2026-12-06T18:00:00Z,1:00 PM,nondescript humans,5.9,72.2,0.0,121.1
+2026-12-06T18:05:00Z,1:05 PM,Hounds of Higgins,38.9,22.3,4.3,87.2
+2026-12-06T18:05:00Z,1:05 PM,Unpaid Interns,59.1,58.0,14.8,115.4
+2026-12-06T18:05:00Z,1:05 PM,Mahomes Cookin,46.4,53.3,-0.0,122.4
+2026-12-06T18:05:00Z,1:05 PM,The Zorpwave Initiative,35.3,46.7,0.3,118.3
+2026-12-06T18:05:00Z,1:05 PM,Chancellor's Chumps,13.0,49.7,10.6,130.5
+2026-12-06T18:05:00Z,1:05 PM,nondescript humans,7.4,78.7,10.5,129.1
+2026-12-06T18:10:00Z,1:10 PM,Hounds of Higgins,41.2,23.7,7.3,88.8
+2026-12-06T18:10:00Z,1:10 PM,Unpaid Interns,58.5,57.5,14.8,114.0
+2026-12-06T18:10:00Z,1:10 PM,Mahomes Cookin,46.7,54.0,2.2,122.8
+2026-12-06T18:10:00Z,1:10 PM,The Zorpwave Initiative,34.6,46.0,0.3,117.8
+2026-12-06T18:10:00Z,1:10 PM,Chancellor's Chumps,12.7,50.5,11.5,129.3
+2026-12-06T18:10:00Z,1:10 PM,nondescript humans,6.4,77.9,9.9,125.9
+2026-12-06T18:15:00Z,1:15 PM,Hounds of Higgins,46.3,28.3,14.7,94.9
+2026-12-06T18:15:00Z,1:15 PM,Unpaid Interns,58.4,57.7,14.8,112.6
+2026-12-06T18:15:00Z,1:15 PM,Mahomes Cookin,47.8,57.2,8.6,127.5
+2026-12-06T18:15:00Z,1:15 PM,The Zorpwave Initiative,31.4,42.8,1.4,118.4
+2026-12-06T18:15:00Z,1:15 PM,Chancellor's Chumps,10.1,45.3,13.1,128.7
+2026-12-06T18:15:00Z,1:15 PM,nondescript humans,6.0,81.0,15.7,129.1
+2026-12-06T18:20:00Z,1:20 PM,Hounds of Higgins,50.0,30.4,19.0,97.9
+2026-12-06T18:20:00Z,1:20 PM,Unpaid Interns,58.0,57.4,14.8,111.2
+2026-12-06T18:20:00Z,1:20 PM,Mahomes Cookin,48.9,59.3,12.5,129.6
+2026-12-06T18:20:00Z,1:20 PM,The Zorpwave Initiative,29.8,40.7,1.4,117.8
+2026-12-06T18:20:00Z,1:20 PM,Chancellor's Chumps,8.1,38.5,12.1,125.5
+2026-12-06T18:20:00Z,1:20 PM,nondescript humans,5.3,80.6,15.7,126.6
+2026-12-06T18:25:00Z,1:25 PM,Hounds of Higgins,44.2,20.7,19.0,96.6
+2026-12-06T18:25:00Z,1:25 PM,Unpaid Interns,59.3,58.6,15.9,110.9
+2026-12-06T18:25:00Z,1:25 PM,Mahomes Cookin,50.4,57.3,12.5,127.8
+2026-12-06T18:25:00Z,1:25 PM,The Zorpwave Initiative,33.2,42.7,2.7,118.6
+2026-12-06T18:25:00Z,1:25 PM,Chancellor's Chumps,7.6,34.2,11.8,123.1
+2026-12-06T18:25:00Z,1:25 PM,nondescript humans,5.4,80.6,16.5,124.8
+2026-12-06T18:30:00Z,1:30 PM,Hounds of Higgins,42.0,21.4,20.1,96.3
+2026-12-06T18:30:00Z,1:30 PM,Unpaid Interns,62.5,62.0,19.4,113.0
+2026-12-06T18:30:00Z,1:30 PM,Mahomes Cookin,48.3,55.7,12.5,126.0
+2026-12-06T18:30:00Z,1:30 PM,The Zorpwave Initiative,33.6,44.3,3.6,118.9
+2026-12-06T18:30:00Z,1:30 PM,Chancellor's Chumps,6.5,33.6,11.8,120.9
+2026-12-06T18:30:00Z,1:30 PM,nondescript humans,7.0,83.6,28.3,134.1
+2026-12-06T18:35:00Z,1:35 PM,Hounds of Higgins,43.3,23.5,21.1,96.0
+2026-12-06T18:35:00Z,1:35 PM,Unpaid Interns,64.0,63.5,21.6,113.8
+2026-12-06T18:35:00Z,1:35 PM,Mahomes Cookin,46.7,54.8,12.5,124.2
+2026-12-06T18:35:00Z,1:35 PM,The Zorpwave Initiative,33.8,45.2,3.6,118.4
+2026-12-06T18:35:00Z,1:35 PM,Chancellor's Chumps,6.3,34.3,12.8,119.8
+2026-12-06T18:35:00Z,1:35 PM,nondescript humans,5.9,82.7,27.3,130.5
+2026-12-06T18:40:00Z,1:40 PM,Hounds of Higgins,43.2,22.4,21.1,94.7
+2026-12-06T18:40:00Z,1:40 PM,Unpaid Interns,63.0,62.4,21.6,112.4
+2026-12-06T18:40:00Z,1:40 PM,Mahomes Cookin,48.6,56.4,15.7,125.7
+2026-12-06T18:40:00Z,1:40 PM,The Zorpwave Initiative,33.4,43.6,3.6,117.8
+2026-12-06T18:40:00Z,1:40 PM,Chancellor's Chumps,6.2,31.3,14.9,119.7
+2026-12-06T18:40:00Z,1:40 PM,nondescript humans,5.7,82.2,27.3,128.0
+2026-12-06T18:45:00Z,1:45 PM,Hounds of Higgins,42.4,23.1,21.1,93.3
+2026-12-06T18:45:00Z,1:45 PM,Unpaid Interns,64.6,64.1,23.2,112.6
+2026-12-06T18:45:00Z,1:45 PM,Mahomes Cookin,48.9,57.3,19.2,127.4
+2026-12-06T18:45:00Z,1:45 PM,The Zorpwave Initiative,32.7,42.7,4.7,118.4
+2026-12-06T18:45:00Z,1:45 PM,Chancellor's Chumps,6.4,32.5,18.1,120.8
+2026-12-06T18:45:00Z,1:45 PM,nondescript humans,4.9,80.9,27.1,125.1
+2026-12-06T18:50:00Z,1:50 PM,Hounds of Higgins,41.7,21.6,21.1,92.0
+2026-12-06T18:50:00Z,1:50 PM,Unpaid Interns,63.6,63.0,23.2,111.3
+2026-12-06T18:50:00Z,1:50 PM,Mahomes Cookin,48.7,56.3,19.2,125.6
+2026-12-06T18:50:00Z,1:50 PM,The Zorpwave Initiative,33.9,43.7,4.7,117.9
+2026-12-06T18:50:00Z,1:50 PM,Chancellor's Chumps,6.2,31.6,18.2,118.7
+2026-12-06T18:50:00Z,1:50 PM,nondescript humans,5.9,83.9,32.7,128.2
+2026-12-06T18:55:00Z,1:55 PM,Hounds of Higgins,43.0,23.6,23.9,93.4
+2026-12-06T18:55:00Z,1:55 PM,Unpaid Interns,65.9,65.4,25.6,112.3
+2026-12-06T18:55:00Z,1:55 PM,Mahomes Cookin,47.5,56.1,22.0,126.6
+2026-12-06T18:55:00Z,1:55 PM,The Zorpwave Initiative,33.8,43.9,6.6,119.2
+2026-12-06T18:55:00Z,1:55 PM,Chancellor's Chumps,4.7,27.7,16.2,114.6
+2026-12-06T18:55:00Z,1:55 PM,nondescript humans,5.1,84.4,34.1,127.1
+2026-12-06T19:00:00Z,2:00 PM,Hounds of Higgins,43.4,24.1,26.6,94.8
+2026-12-06T19:00:00Z,2:00 PM,Unpaid Interns,66.1,65.7,25.6,110.9
+2026-12-06T19:00:00Z,2:00 PM,Mahomes Cookin,51.6,61.2,29.4,132.2
+2026-12-06T19:00:00Z,2:00 PM,The Zorpwave Initiative,30.0,38.8,6.6,118.7
+2026-12-06T19:00:00Z,2:00 PM,Chancellor's Chumps,4.5,27.3,20.1,116.3
+2026-12-06T19:00:00Z,2:00 PM,nondescript humans,4.4,85.0,35.9,126.3
+2026-12-06T19:05:00Z,2:05 PM,Hounds of Higgins,39.4,24.0,26.4,93.3
+2026-12-06T19:05:00Z,2:05 PM,Unpaid Interns,73.2,72.8,33.5,117.4
+2026-12-06T19:05:00Z,2:05 PM,Mahomes Cookin,50.8,61.4,33.2,134.2
+2026-12-06T19:05:00Z,2:05 PM,The Zorpwave Initiative,29.5,38.6,9.0,120.5
+2026-12-06T19:05:00Z,2:05 PM,Chancellor's Chumps,3.5,26.9,20.1,114.1
+2026-12-06T19:05:00Z,2:05 PM,nondescript humans,3.6,84.3,37.5,125.4
+2026-12-06T19:10:00Z,2:10 PM,Hounds of Higgins,39.5,24.0,26.4,92.0
+2026-12-06T19:10:00Z,2:10 PM,Unpaid Interns,72.9,72.5,33.5,116.0
+2026-12-06T19:10:00Z,2:10 PM,Mahomes Cookin,50.0,60.4,33.2,132.4
+2026-12-06T19:10:00Z,2:10 PM,The Zorpwave Initiative,30.4,39.6,9.0,120.0
+2026-12-06T19:10:00Z,2:10 PM,Chancellor's Chumps,3.7,28.3,22.1,114.0
+2026-12-06T19:10:00Z,2:10 PM,nondescript humans,3.5,84.8,39.1,124.4
+2026-12-06T19:15:00Z,2:15 PM,Hounds of Higgins,40.5,24.6,27.1,91.3
+2026-12-06T19:15:00Z,2:15 PM,Unpaid Interns,73.3,72.9,33.5,114.6
+2026-12-06T19:15:00Z,2:15 PM,Mahomes Cookin,47.9,58.3,33.2,130.6
+2026-12-06T19:15:00Z,2:15 PM,The Zorpwave Initiative,31.9,41.7,10.2,120.6
+2026-12-06T19:15:00Z,2:15 PM,Chancellor's Chumps,3.2,23.8,22.1,111.8
+2026-12-06T19:15:00Z,2:15 PM,nondescript humans,3.1,83.6,37.8,120.5
+2026-12-06T19:20:00Z,2:20 PM,Hounds of Higgins,39.7,24.6,27.1,90.0
+2026-12-06T19:20:00Z,2:20 PM,Unpaid Interns,72.9,72.6,33.5,113.2
+2026-12-06T19:20:00Z,2:20 PM,Mahomes Cookin,47.1,57.3,33.2,128.9
+2026-12-06T19:20:00Z,2:20 PM,The Zorpwave Initiative,32.7,42.7,10.2,120.1
+2026-12-06T19:20:00Z,2:20 PM,Chancellor's Chumps,3.3,24.4,25.1,112.7
+2026-12-06T19:20:00Z,2:20 PM,nondescript humans,4.2,88.4,46.9,127.0
+2026-12-06T19:25:00Z,2:25 PM,Hounds of Higgins,39.1,24.3,26.8,88.3
+2026-12-06T19:25:00Z,2:25 PM,Unpaid Interns,73.3,72.9,33.5,111.8
+2026-12-06T19:25:00Z,2:25 PM,Mahomes Cookin,47.6,57.8,36.2,130.1
+2026-12-06T19:25:00Z,2:25 PM,The Zorpwave Initiative,32.8,42.2,11.6,121.0
+2026-12-06T19:25:00Z,2:25 PM,Chancellor's Chumps,3.0,22.4,25.0,110.4
+2026-12-06T19:25:00Z,2:25 PM,nondescript humans,4.3,89.2,49.1,126.7
+2026-12-06T19:30:00Z,2:30 PM,Hounds of Higgins,38.7,17.9,26.8,87.0
+2026-12-06T19:30:00Z,2:30 PM,Unpaid Interns,66.9,66.4,33.5,110.4
+2026-12-06T19:30:00Z,2:30 PM,Mahomes Cookin,53.8,60.9,41.0,133.2
+2026-12-06T19:30:00Z,2:30 PM,The Zorpwave Initiative,32.8,39.1,11.6,120.4
+2026-12-06T19:30:00Z,2:30 PM,Chancellor's Chumps,2.8,16.0,25.0,108.3
+2026-12-06T19:30:00Z,2:30 PM,nondescript humans,5.0,88.4,49.1,124.1
+2026-12-06T19:35:00Z,2:35 PM,Hounds of Higgins,38.3,16.7,26.8,85.6
+2026-12-06T19:35:00Z,2:35 PM,Unpaid Interns,66.7,66.1,34.6,110.1
+2026-12-06T19:35:00Z,2:35 PM,Mahomes Cookin,53.6,60.3,41.5,131.8
+2026-12-06T19:35:00Z,2:35 PM,The Zorpwave Initiative,33.9,39.7,11.6,119.9
+2026-12-06T19:35:00Z,2:35 PM,Chancellor's Chumps,2.8,16.3,25.0,106.1
+2026-12-06T19:35:00Z,2:35 PM,nondescript humans,4.7,88.1,49.1,121.5
+2026-12-06T19:40:00Z,2:40 PM,Hounds of Higgins,36.8,14.1,26.8,84.3
+2026-12-06T19:40:00Z,2:40 PM,Unpaid Interns,67.0,66.4,34.6,108.7
+2026-12-06T19:40:00Z,2:40 PM,Mahomes Cookin,53.7,59.2,41.5,130.0
+2026-12-06T19:40:00Z,2:40 PM,The Zorpwave Initiative,35.5,40.8,11.6,119.3
+2026-12-06T19:40:00Z,2:40 PM,Chancellor's Chumps,2.6,16.0,25.0,104.0
+2026-12-06T19:40:00Z,2:40 PM,nondescript humans,4.4,87.9,49.1,119.0
+2026-12-06T19:45:00Z,2:45 PM,Hounds of Higgins,37.3,15.3,28.9,85.1
+2026-12-06T19:45:00Z,2:45 PM,Unpaid Interns,68.9,68.4,36.3,109.0
+2026-12-06T19:45:00Z,2:45 PM,Mahomes Cookin,52.2,58.2,41.5,128.2
+2026-12-06T19:45:00Z,2:45 PM,The Zorpwave Initiative,35.8,41.8,11.6,118.8
+2026-12-06T19:45:00Z,2:45 PM,Chancellor's Chumps,2.3,14.3,28.6,105.4
+2026-12-06T19:45:00Z,2:45 PM,nondescript humans,3.5,87.6,49.1,116.4
+2026-12-06T19:50:00Z,2:50 PM,Hounds of Higgins,37.8,15.9,28.9,83.8
+2026-12-06T19:50:00Z,2:50 PM,Unpaid Interns,67.7,67.2,36.3,107.6
+2026-12-06T19:50:00Z,2:50 PM,Mahomes Cookin,51.9,58.0,42.5,127.5
+2026-12-06T19:50:00Z,2:50 PM,The Zorpwave Initiative,35.9,42.0,11.6,118.2
+2026-12-06T19:50:00Z,2:50 PM,Chancellor's Chumps,3.6,18.8,36.5,111.2
+2026-12-06T19:50:00Z,2:50 PM,nondescript humans,3.2,85.7,49.1,113.9
+2026-12-06T19:55:00Z,2:55 PM,Hounds of Higgins,37.1,15.8,28.9,82.4
+2026-12-06T19:55:00Z,2:55 PM,Unpaid Interns,69.3,68.8,37.8,107.7
+2026-12-06T19:55:00Z,2:55 PM,Mahomes Cookin,52.3,58.6,44.3,127.5
+2026-12-06T19:55:00Z,2:55 PM,The Zorpwave Initiative,35.5,41.4,11.6,117.7
+2026-12-06T19:55:00Z,2:55 PM,Chancellor's Chumps,3.1,16.9,36.5,109.0
+2026-12-06T19:55:00Z,2:55 PM,nondescript humans,2.7,85.3,49.1,111.3
+2026-12-06T20:00:00Z,3:00 PM,Hounds of Higgins,36.4,12.6,37.5,89.7
+2026-12-06T20:00:00Z,3:00 PM,Unpaid Interns,71.3,71.1,37.8,106.3
+2026-12-06T20:00:00Z,3:00 PM,Mahomes Cookin,52.4,57.5,44.3,125.7
+2026-12-06T20:00:00Z,3:00 PM,The Zorpwave Initiative,36.3,42.5,11.6,117.2
+2026-12-06T20:00:00Z,3:00 PM,Chancellor's Chumps,2.2,15.7,36.6,106.9
+2026-12-06T20:00:00Z,3:00 PM,nondescript humans,1.3,83.5,46.9,106.5
+2026-12-06T20:05:00Z,3:05 PM,Hounds of Higgins,35.0,12.9,38.3,89.1
+2026-12-06T20:05:00Z,3:05 PM,Unpaid Interns,73.6,73.4,40.2,107.3
+2026-12-06T20:05:00Z,3:05 PM,Mahomes Cookin,52.2,57.6,46.7,126.3
+2026-12-06T20:05:00Z,3:05 PM,The Zorpwave Initiative,36.2,42.4,12.7,117.7
+2026-12-06T20:05:00Z,3:05 PM,Chancellor's Chumps,1.9,15.0,36.6,104.8
+2026-12-06T20:05:00Z,3:05 PM,nondescript humans,1.0,82.6,47.3,104.4
+2026-12-06T20:10:00Z,3:10 PM,Hounds of Higgins,35.9,12.9,38.6,88.1
+2026-12-06T20:10:00Z,3:10 PM,Unpaid Interns,72.1,71.9,40.2,105.9
+2026-12-06T20:10:00Z,3:10 PM,Mahomes Cookin,56.6,62.3,53.0,130.8
+2026-12-06T20:10:00Z,3:10 PM,The Zorpwave Initiative,32.7,37.7,12.7,117.2
+2026-12-06T20:10:00Z,3:10 PM,Chancellor's Chumps,1.8,13.7,37.2,103.2
+2026-12-06T20:10:00Z,3:10 PM,nondescript humans,0.9,82.2,47.3,101.8
+2026-12-06T20:15:00Z,3:15 PM,Hounds of Higgins,37.5,13.6,39.7,87.9
+2026-12-06T20:15:00Z,3:15 PM,Unpaid Interns,71.0,70.9,40.2,104.5
+2026-12-06T20:15:00Z,3:15 PM,Mahomes Cookin,56.5,62.4,54.3,130.4
+2026-12-06T20:15:00Z,3:15 PM,The Zorpwave Initiative,32.6,37.6,12.7,116.6
+2026-12-06T20:15:00Z,3:15 PM,Chancellor's Chumps,1.6,13.5,37.5,101.4
+2026-12-06T20:15:00Z,3:15 PM,nondescript humans,0.7,81.8,47.3,99.3
+2026-12-06T20:20:00Z,3:20 PM,Hounds of Higgins,38.0,14.6,45.3,92.2
+2026-12-06T20:20:00Z,3:20 PM,Unpaid Interns,70.2,70.1,41.5,104.4
+2026-12-06T20:20:00Z,3:20 PM,Mahomes Cookin,56.1,62.4,57.4,131.7
+2026-12-06T20:20:00Z,3:20 PM,The Zorpwave Initiative,32.1,37.6,14.7,118.1
+2026-12-06T20:20:00Z,3:20 PM,Chancellor's Chumps,3.3,23.4,52.3,114.0
+2026-12-06T20:20:00Z,3:20 PM,nondescript humans,0.5,83.5,49.9,99.4
+2026-12-06T20:25:00Z,3:25 PM,Hounds of Higgins,36.0,12.2,45.0,90.6
+2026-12-06T20:25:00Z,3:25 PM,Unpaid Interns,70.0,69.9,41.5,103.1
+2026-12-06T20:25:00Z,3:25 PM,Mahomes Cookin,58.2,63.5,59.7,132.3
+2026-12-06T20:25:00Z,3:25 PM,The Zorpwave Initiative,31.8,36.5,14.7,117.5
+2026-12-06T20:25:00Z,3:25 PM,Chancellor's Chumps,3.7,24.8,55.5,115.1
+2026-12-06T20:25:00Z,3:25 PM,nondescript humans,0.3,80.2,48.9,95.8
+2026-12-06T20:30:00Z,3:30 PM,Hounds of Higgins,39.8,15.6,45.0,89.2
+2026-12-06T20:30:00Z,3:30 PM,Unpaid Interns,68.0,67.9,41.5,101.7
+2026-12-06T20:30:00Z,3:30 PM,Mahomes Cookin,57.2,63.9,62.6,133.4
+2026-12-06T20:30:00Z,3:30 PM,The Zorpwave Initiative,31.2,36.1,16.0,118.3
+2026-12-06T20:30:00Z,3:30 PM,Chancellor's Chumps,3.4,22.9,55.3,112.7
+2026-12-06T20:30:00Z,3:30 PM,nondescript humans,0.4,82.7,52.2,96.5
+2026-12-06T20:35:00Z,3:35 PM,Hounds of Higgins,42.1,16.5,46.3,89.2
+2026-12-06T20:35:00Z,3:35 PM,Unpaid Interns,67.1,67.0,41.5,100.3
+2026-12-06T20:35:00Z,3:35 PM,Mahomes Cookin,56.8,63.7,63.6,132.6
+2026-12-06T20:35:00Z,3:35 PM,The Zorpwave Initiative,31.3,36.3,16.0,117.8
+2026-12-06T20:35:00Z,3:35 PM,Chancellor's Chumps,2.4,15.7,55.6,110.9
+2026-12-06T20:35:00Z,3:35 PM,nondescript humans,0.3,83.1,53.2,95.0
+2026-12-06T20:40:00Z,3:40 PM,Hounds of Higgins,44.7,17.1,46.3,87.9
+2026-12-06T20:40:00Z,3:40 PM,Unpaid Interns,64.3,64.2,43.9,101.3
+2026-12-06T20:40:00Z,3:40 PM,Mahomes Cookin,57.0,64.0,65.0,132.2
+2026-12-06T20:40:00Z,3:40 PM,The Zorpwave Initiative,31.2,36.0,16.0,117.2
+2026-12-06T20:40:00Z,3:40 PM,Chancellor's Chumps,2.2,12.6,55.6,108.7
+2026-12-06T20:40:00Z,3:40 PM,nondescript humans,0.6,89.8,62.6,101.8
+2026-12-06T20:45:00Z,3:45 PM,Hounds of Higgins,37.8,17.8,47.3,87.6
+2026-12-06T20:45:00Z,3:45 PM,Unpaid Interns,73.8,73.7,52.3,108.3
+2026-12-06T20:45:00Z,3:45 PM,Mahomes Cookin,60.4,69.4,72.7,138.1
+2026-12-06T20:45:00Z,3:45 PM,The Zorpwave Initiative,26.0,30.6,16.0,116.7
+2026-12-06T20:45:00Z,3:45 PM,Chancellor's Chumps,1.7,13.9,58.3,109.2
+2026-12-06T20:45:00Z,3:45 PM,nondescript humans,0.2,87.6,59.6,96.3
+2026-12-06T20:50:00Z,3:50 PM,Hounds of Higgins,30.2,8.6,47.3,86.2
+2026-12-06T20:50:00Z,3:50 PM,Unpaid Interns,75.1,75.0,52.3,106.9
+2026-12-06T20:50:00Z,3:50 PM,Mahomes Cookin,68.8,73.5,78.6,142.2
+2026-12-06T20:50:00Z,3:50 PM,The Zorpwave Initiative,24.3,26.5,16.0,116.1
+2026-12-06T20:50:00Z,3:50 PM,Chancellor's Chumps,1.4,11.5,58.4,107.2
+2026-12-06T20:50:00Z,3:50 PM,nondescript humans,0.2,87.3,59.6,93.7
+2026-12-06T20:55:00Z,3:55 PM,Hounds of Higgins,29.7,10.1,50.8,88.4
+2026-12-06T20:55:00Z,3:55 PM,Unpaid Interns,77.7,77.6,54.1,107.4
+2026-12-06T20:55:00Z,3:55 PM,Mahomes Cookin,64.2,69.7,78.6,140.6
+2026-12-06T20:55:00Z,3:55 PM,The Zorpwave Initiative,27.5,30.3,19.6,119.2
+2026-12-06T20:55:00Z,3:55 PM,Chancellor's Chumps,0.8,6.7,59.3,106.3
+2026-12-06T20:55:00Z,3:55 PM,nondescript humans,0.1,90.1,63.5,95.4
+2026-12-06T21:00:00Z,4:00 PM,Hounds of Higgins,27.7,8.6,51.8,88.0
+2026-12-06T21:00:00Z,4:00 PM,Unpaid Interns,78.8,78.7,56.4,108.9
+2026-12-06T21:00:00Z,4:00 PM,Mahomes Cookin,64.8,69.5,80.5,141.3
+2026-12-06T21:00:00Z,4:00 PM,The Zorpwave Initiative,27.9,30.5,21.1,120.1
+2026-12-06T21:00:00Z,4:00 PM,Chancellor's Chumps,0.6,5.0,59.6,105.6
+2026-12-06T21:00:00Z,4:00 PM,nondescript humans,0.1,91.6,65.9,96.3
+2026-12-06T21:05:00Z,4:05 PM,Hounds of Higgins,35.4,6.7,51.8,86.7
+2026-12-06T21:05:00Z,4:05 PM,Unpaid Interns,68.5,68.4,56.4,108.0
+2026-12-06T21:05:00Z,4:05 PM,Mahomes Cookin,65.9,69.0,80.5,140.0
+2026-12-06T21:05:00Z,4:05 PM,The Zorpwave Initiative,29.2,31.0,21.1,119.6
+2026-12-06T21:05:00Z,4:05 PM,Chancellor's Chumps,0.9,5.0,59.6,104.6
+2026-12-06T21:05:00Z,4:05 PM,nondescript humans,0.1,91.6,65.9,94.8
+2026-12-06T21:10:00Z,4:10 PM,Hounds of Higgins,39.0,11.9,62.2,95.9
+2026-12-06T21:10:00Z,4:10 PM,Unpaid Interns,69.0,69.0,56.4,107.4
+2026-12-06T21:10:00Z,4:10 PM,Mahomes Cookin,71.6,77.9,90.5,148.9
+2026-12-06T21:10:00Z,4:10 PM,The Zorpwave Initiative,19.9,22.1,21.1,117.6
+2026-12-06T21:10:00Z,4:10 PM,Chancellor's Chumps,0.6,4.8,59.6,103.8
+2026-12-06T21:10:00Z,4:10 PM,nondescript humans,0.0,90.6,65.9,93.1
+2026-12-06T21:15:00Z,4:15 PM,Hounds of Higgins,38.3,11.1,62.2,95.0
+2026-12-06T21:15:00Z,4:15 PM,Unpaid Interns,69.1,69.1,56.4,107.1
+2026-12-06T21:15:00Z,4:15 PM,Mahomes Cookin,71.7,77.6,88.5,146.3
+2026-12-06T21:15:00Z,4:15 PM,The Zorpwave Initiative,20.3,22.4,21.1,115.8
+2026-12-06T21:15:00Z,4:15 PM,Chancellor's Chumps,0.6,4.9,59.6,103.5
+2026-12-06T21:15:00Z,4:15 PM,nondescript humans,0.0,85.3,65.9,92.0
+2026-12-06T21:15:28Z,4:15 PM,Hounds of Higgins,33.2,4.4,62.2,85.8
+2026-12-06T21:15:28Z,4:15 PM,Unpaid Interns,69.2,69.2,56.4,107.1
+2026-12-06T21:15:28Z,4:15 PM,Mahomes Cookin,70.5,72.6,88.5,139.2
+2026-12-06T21:15:28Z,4:15 PM,The Zorpwave Initiative,26.3,27.4,21.1,115.6
+2026-12-06T21:15:28Z,4:15 PM,Chancellor's Chumps,0.9,4.9,59.6,103.5
+2026-12-06T21:15:28Z,4:15 PM,nondescript humans,0.0,85.4,65.9,91.9

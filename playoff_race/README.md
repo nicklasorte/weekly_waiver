@@ -33,8 +33,9 @@ Graphics use the `dataviz-resources` toolkit (`onepager.py`, `review.py`), which
 
 `live13/` tracks the race for seeds 3-4 during Week 13.
 
-- `snapshots/*.json`: per-player rows from the ESPN league API plus NFL game state from the ESPN scoreboard, one file per pull.
-- `upd13.py`: estimates each starter's final score (actual + ESPN projection x share of his game left), simulates the deciding matchups (200,000 runs, tiebreak by points for), and writes `players_latest.csv`, `odds_latest.csv`, and `odds_history.csv`.
-- `odds_history.csv` also holds the 12:07 PM ET pre-kickoff run (team-level only).
+- `pull13.js`: run in a signed-in browser tab on lm-api-reads.fantasy.espn.com; returns one snapshot (rosters and projections, every fantasy-scoring play with its wall-clock time, NFL game clocks, and ESPN's live score, live projection, and matchup win probability per team). `save_snap.py` saves it to `snapshots/`.
+- `upd13.py`: rebuilds each team's score every 5 minutes from the plays, adds ESPN's live projection (points so far + pre-game projection x share of game left, the same formula ESPN uses), simulates the deciding matchups, and seeds by wins, then points for. The scatter SD (34 per full lineup) is fit to ESPN's six matchup win probabilities. At the latest pull it uses ESPN's own team live projections.
+- Outputs: `players_latest.csv`, `odds_latest.csv`, `odds_history.csv` (5-minute grid), `espn_win_history.csv`.
+- `fig_odds_today.py` -> `out/fig22_playoff_odds_today_wk13.png`. `make_xlsx.py` builds the workbook behind the Claude Sheet.
 
-Run: `python live13/upd13.py`
+Run: `python live13/upd13.py && python live13/fig_odds_today.py`
