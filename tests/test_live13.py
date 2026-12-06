@@ -15,7 +15,8 @@ import unittest
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIVE = os.path.join(ROOT, "playoff_race", "live13")
+# LIVE13_DIR lets the mutation check point the tests at a mutated copy.
+LIVE = os.environ.get("LIVE13_DIR", os.path.join(ROOT, "playoff_race", "live13"))
 
 
 def load_upd13(path=os.path.join(LIVE, "upd13.py")):
@@ -76,17 +77,44 @@ class TestLive13(unittest.TestCase):
 
     def test_seeding_by_wins_then_points_for(self):
         # No points left anywhere, so every outcome is fixed. Worked by hand:
-        # 11v2 ties 100-100 and a tie goes to team b, so 2 -> 9 wins; 11 stays at 7 wins, pf 1600.
-        # 10v5: 10 wins -> 8. 7v1: 7 -> 11. Every other team ends at 5 or 6 wins.
-        # Order: 7 (11 W), 2 (9), 10 (8), 11 (7) -> top four {7, 2, 10, 11}.
+        # 11v2 ties 100-100 and a tie goes to team b, so 2 -> 9 wins; 11 -> 7 wins, pf 1500+100 = 1600.
+        # 10v5: 10 -> 8 wins. 7v1: 7 -> 11 wins. 12v6: 12 scores 10 to 0 -> 7 wins, pf 1550+10 = 1560.
+        # 9v3: 0-0 tie goes to team b (3), so 3 -> 5 wins, still out despite pf 2000.
+        # Final: 7 (11 W), 2 (9), 10 (8), then the 7-win teams 11 (1600) and 12 (1560): 11.
+        # Top four {7, 2, 10, 11}.
+        # Ranking by pf first would put 3 (pf 2000) in; dropping the Week 13 score from pf would
+        # put 12 (1550) ahead of 11 (1500).
         u = self.u
         meta = {k: (5, 1000.0) for k in u.TEAMS}
-        meta.update({7: (10, 1500.0), 2: (8, 1500.0), 11: (7, 1500.0), 10: (7, 1490.0)})
-        act = defaultdict(float, {7: 100, 1: 50, 2: 100, 11: 100, 10: 100, 5: 50})
+        meta.update({7: (10, 1500.0), 2: (8, 1500.0), 11: (7, 1500.0), 10: (7, 1490.0),
+                     12: (6, 1550.0), 3: (4, 2000.0)})
+        act = defaultdict(float, {7: 100, 1: 50, 2: 100, 11: 100, 10: 100, 5: 50, 12: 10})
         rem = defaultdict(float)
         po, _ = u.simulate(act, rem, meta, n=10)
         top = {k for k, v in po.items() if v == 100.0}
         self.assertEqual(top, {7, 2, 10, 11})
+
+    def test_scatter_shrinks_with_points_left(self):
+        # Team 11 leads 100-90 with 1 point left each. SD per team = 34 x sqrt(1/110) = 3.24, so the
+        # margin's SD is 4.58 and P(11 wins) = Phi(10/4.58) = Phi(2.18), about 98.5%.
+        # A scatter that ignored points left (SD 34 each) would give about 58%.
+        u = self.u
+        meta = {k: (5, 1000.0) for k in u.TEAMS}
+        act = defaultdict(float, {11: 100, 2: 90})
+        rem = defaultdict(float, {11: 1.0, 2: 1.0})
+        _, wp = u.simulate(act, rem, meta, n=20_000)
+        self.assertGreater(wp[11], 95.0)
+
+    def test_latest_odds_use_espn_team_numbers(self):
+        # At the pull, live score and projected final come from ESPN's own team numbers.
+        rows = list(csv.DictReader(open(os.path.join(LIVE, "odds_latest.csv"))))
+        by_name = {r["team"]: r for r in rows}
+        for k, v in self.snap["espn_proj_live"].items():
+            name = self.u.SHORT[int(k)]
+            if name in by_name:
+                self.assertAlmostEqual(float(by_name[name]["proj_final"]), v, delta=0.06, msg=name)
+                self.assertAlmostEqual(float(by_name[name]["live_score"]),
+                                       self.snap["espn_live"][k], delta=0.06, msg=name)
 
     def test_history_grid_starts_at_start(self):
         rows = list(csv.DictReader(open(os.path.join(LIVE, "odds_history.csv"))))
