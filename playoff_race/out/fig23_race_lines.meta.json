@@ -16,12 +16,14 @@
     24.0
   ],
   "mark_colors": [
-    "#2457D6",
-    "#828C9B"
+    "#0072B2",
+    "#009E73",
+    "#CC79A7",
+    "#D55E00"
   ],
   "accent": "#2457D6",
   "context": "#828C9B",
-  "alt": "Line chart of playoff odds over Sunday afternoon for four teams; the Hounds line is highlighted.",
+  "alt": "Line chart of playoff odds over Sunday afternoon for the four teams chasing the last two playoff seats.",
   "alt_supplied": true,
   "files": {
     "png": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig23_race_lines.png",

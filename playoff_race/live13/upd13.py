@@ -6,8 +6,8 @@ Input: snapshots/*.json, each a pull13.js result (ESPN league API + NFL scoreboa
   espn_win_prob  ESPN's own win probability for each Week 13 matchup at pull time
 
 Model, at any moment T:
-  - each starter's points so far = his plays with wallClock <= T (they sum exactly
-    to ESPN's live score);
+  - each starter's points so far = his plays with wallClock <= T (they match ESPN's
+    actual points to within 0.05, the rounding of each play);
   - points still to come = pre-game ESPN projection x share of his NFL game left,
     which is how ESPN computes its live projection (checked against the app:
     Gibbs 21 + 26.28 x 0:39/60 = 21.29). At the latest pull the share comes from
@@ -17,7 +17,9 @@ Model, at any moment T:
     and teams are seeded by wins, then points for; top 4 make the playoffs.
 
 The odds are rebuilt every 5 minutes from 12:45 PM ET Sunday to the latest pull,
-using the latest snapshot's plays, so the whole curve uses one method.
+using the latest snapshot's plays. Every point but the last uses the formula above;
+the last point (the pull itself) uses ESPN's team live projections, so it can step
+from the point before (the size of each team's step is in check_formula_vs_espn.csv).
 
 Writes:
   players_latest.csv      starters in the deciding matchups, latest pull
@@ -58,6 +60,11 @@ def ms(dtm):
     return int(dtm.timestamp() * 1000)
 
 
+def fmt_et(t):
+    """12-hour ET clock without a leading zero, portable (no %-I)."""
+    return t.astimezone(ET).strftime("%I:%M %p").lstrip("0")
+
+
 def parse_iso(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
@@ -74,7 +81,7 @@ def game_clock_model(snap):
         if g["state"] == "FINAL":
             end = last.get(g["id"], kick + 190 * 60_000)
             out[g["id"]] = (kick, end, max(end - kick, 1))
-        elif g["state"] == "IN_PROGRESS":
+        elif g["state"] != "SCHEDULED":  # IN_PROGRESS, HALFTIME, END_PERIOD, ...
             try:
                 m, s = g["clock"].split(":")
                 left_q = (int(m) * 60 + int(s)) / 900
@@ -130,8 +137,15 @@ def state_at(snap, t, clock, plays_by_player, exact=None):
         sh = exact.get(r["nfl_game_id"]) if exact is not None else None
         if sh is None:
             sh = share_left(r["nfl_game_id"], t, clock)
-        # ESPN's live projection: points so far + pre-game projection x share of game left
-        left = r["projected"] * sh
+        # ESPN's live projection: points so far + pre-game projection x share of game left.
+        # Exception, D/ST: ESPN credits the points-allowed bonus (+10) at kickoff and takes
+        # points back as the defense allows them, so once its game starts the points so far
+        # already stand in for the projection; adding projection x share double-counts it
+        # (red team RT-01). After kickoff a D/ST adds nothing more.
+        if r["slot"] == "D/ST" and sh < 1:
+            left = 0.0
+        else:
+            left = r["projected"] * sh
         act[r["team_id"]] += a
         rem[r["team_id"]] += left
         rows.append(dict(r, so_far=round(a, 2), share_left=round(sh, 3),
@@ -139,7 +153,7 @@ def state_at(snap, t, clock, plays_by_player, exact=None):
     return act, rem, rows
 
 
-def simulate(act, rem, meta, n=N, seed=13):
+def simulate(act, rem, meta, n=N, seed=13, sd_full=SD_FULL):
     rng = np.random.default_rng(seed)
     idx = {k: i for i, k in enumerate(TEAMS)}
     wins = np.array([meta[k][0] for k in TEAMS], float)[None, :].repeat(n, 0)
@@ -148,7 +162,7 @@ def simulate(act, rem, meta, n=N, seed=13):
     for a, b in MATCHUPS:
         s = {}
         for k in (a, b):
-            sd = SD_FULL * np.sqrt(rem[k] / 110) if rem[k] > 0 else 0.0
+            sd = sd_full * np.sqrt(rem[k] / 110) if rem[k] > 0 else 0.0
             s[k] = act[k] + np.maximum(0.0, rng.normal(rem[k], sd, n)) if sd else np.full(n, act[k] + rem[k])
         aw = s[a] > s[b]
         wins[:, idx[a]] += aw
@@ -194,25 +208,43 @@ def main():
         act, rem, _ = state_at(snap, ms(t), clock, pbp)
         po, wp = simulate(act, rem, meta)
         for k in BUBBLE:
-            hist.append([t.strftime("%Y-%m-%dT%H:%M:%SZ"), t.astimezone(ET).strftime("%-I:%M %p"),
+            hist.append([t.strftime("%Y-%m-%dT%H:%M:%SZ"), fmt_et(t),
                          SHORT[k], round(po[k], 1), round(wp[k], 1),
                          round(act[k], 1), round(act[k] + rem[k], 1)])
 
     act, rem, rows = state_at(snap, ms(pulled), clock, pbp, exact_shares(snap))
+    # Check: the formula's team totals should match ESPN's team live projections.
+    checks = []
+    for k, v in (snap.get("espn_proj_live") or {}).items():
+        if v is None:
+            continue
+        gap = act[int(k)] + rem[int(k)] - v
+        checks.append([SHORT[int(k)], round(act[int(k)] + rem[int(k)], 2), round(v, 2), round(gap, 2),
+                       "ok" if abs(gap) <= 2.0 else "CHECK"])
+    for c in checks:
+        if c[-1] != "ok":
+            print(f"WARNING formula vs ESPN live projection differs by {c[3]:+.1f} for {c[0]}")
     # At the pull itself, use ESPN's own live score and live projection for each team
     # (what the app shows); the player rows keep the formula.
     if snap.get("espn_proj_live"):
         for k, v in snap["espn_proj_live"].items():
+            live = (snap.get("espn_live") or {}).get(k)
+            if v is None or live is None:
+                continue
             k = int(k)
-            act[k] = snap["espn_live"][str(k)]
+            act[k] = live
             rem[k] = max(v - act[k], 0.0)
         a2, r2 = dict(act), dict(rem)
         hist = [h for h in hist if h[0] != pulled.strftime("%Y-%m-%dT%H:%M:%SZ")]
         po_h, wp_h = simulate(a2, r2, meta)
         for k in BUBBLE:
-            hist.append([pulled.strftime("%Y-%m-%dT%H:%M:%SZ"), pulled.astimezone(ET).strftime("%-I:%M %p"),
+            hist.append([pulled.strftime("%Y-%m-%dT%H:%M:%SZ"), fmt_et(pulled),
                          SHORT[k], round(po_h[k], 1), round(wp_h[k], 1), round(a2[k], 1), round(a2[k] + r2[k], 1)])
     po, wp = simulate(act, rem, meta, n=200_000)
+    # The SD is weakly pinned down by six matchups (fit loss is nearly flat from 30 to 38),
+    # so report the odds at SD 26 and 42 too (red team).
+    po_lo, _ = simulate(act, rem, meta, sd_full=26.0)
+    po_hi, _ = simulate(act, rem, meta, sd_full=42.0)
     stamp = snap["pulled"][:19] + "Z"
     ewp = {int(k): v for k, v in snap.get("espn_win_prob", {}).items()}
 
@@ -232,19 +264,24 @@ def main():
         w = csv.writer(f)
         w.writerow(["snapshot_utc", "team", "record_before_wk13", "points_for_before",
                     "opponent", "live_score", "est_remaining", "proj_final", "opp_proj_final",
-                    "p_win_wk13_pct", "espn_win_prob_pct", "p_playoffs_pct"])
+                    "p_win_wk13_pct", "espn_win_prob_pct", "p_playoffs_pct",
+                    "p_playoffs_sd26_pct", "p_playoffs_sd42_pct"])
         for k in sorted(keep, key=lambda k: -po[k]):
             o = opponent(k)
             w.writerow([stamp, SHORT[k], f"{meta[k][0]}-{12 - meta[k][0]}", meta[k][1], SHORT[o],
                         round(act[k], 1), round(rem[k], 1), round(act[k] + rem[k], 1),
                         round(act[o] + rem[o], 1), round(wp[k], 1),
                         round(ewp[k] * 100) if k in ewp and ewp[k] is not None else "",
-                        round(po[k], 1)])
+                        round(po[k], 1), round(po_lo[k], 1), round(po_hi[k], 1)])
     with open(os.path.join(HERE, "odds_history.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["time_utc", "time_et", "team", "p_playoffs_pct", "p_win_wk13_pct",
                     "score_so_far", "proj_final"])
         w.writerows(hist)
+    with open(os.path.join(HERE, "check_formula_vs_espn.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["team", "formula_proj_final", "espn_proj_live", "gap", "status"])
+        w.writerows(checks)
     with open(os.path.join(HERE, "espn_win_history.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["pulled_utc", "team", "opponent", "espn_win_prob_pct"])
@@ -254,7 +291,7 @@ def main():
                     w.writerow([s["pulled"][:19] + "Z", SHORT[int(k)], SHORT[opponent(int(k))], round(v * 100)])
     for k in sorted(BUBBLE, key=lambda k: -po[k]):
         print(f"{SHORT[k]:24s} live {act[k]:6.1f} +{rem[k]:5.1f}  win {wp[k]:5.1f}% "
-              f"(ESPN {ewp.get(k, 0) * 100:3.0f}%)  playoffs {po[k]:5.1f}%")
+              f"(ESPN {(ewp.get(k) or 0) * 100:3.0f}%)  playoffs {po[k]:5.1f}%")
     print(len(times), "history points")
 
 

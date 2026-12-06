@@ -16,14 +16,16 @@
     24.0
   ],
   "mark_colors": [
+    "#0072B2",
+    "#009E73",
     "#1B2433",
-    "#2457D6",
-    "#4B5565",
+    "#CC79A7",
+    "#D55E00",
     "#E5E8EC"
   ],
   "accent": "#2457D6",
   "context": "#828C9B",
-  "alt": "Dot plot with one horizontal lane per team showing current playoff odds, a trail for the last hour, and the 1 PM starting point.",
+  "alt": "Dot plot with one horizontal lane per team showing current playoff odds, a trail for the last hour, and the 12:45 PM starting point.",
   "alt_supplied": true,
   "files": {
     "png": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig26_race_track.png",

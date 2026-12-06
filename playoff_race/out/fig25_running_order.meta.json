@@ -16,13 +16,15 @@
     24.0
   ],
   "mark_colors": [
-    "#2457D6",
-    "#828C9B",
+    "#0072B2",
+    "#009E73",
+    "#CC79A7",
+    "#D55E00",
     "#F2F4F7"
   ],
   "accent": "#2457D6",
   "context": "#828C9B",
-  "alt": "Bump chart of each team's rank by playoff odds over time; the Hounds are highlighted.",
+  "alt": "Bump chart of each team's rank by playoff odds over time.",
   "alt_supplied": true,
   "files": {
     "png": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig25_running_order.png",

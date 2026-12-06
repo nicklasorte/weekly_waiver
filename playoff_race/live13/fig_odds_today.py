@@ -15,10 +15,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "out", "fig22_playoff_odds_today_wk13.png")
 ET = timezone(timedelta(hours=-5))
 TEAMS = {  # name: color
-    "Unpaid Interns": "#2a6fdb",
-    "Mahomes Cookin": "#d1495b",
-    "Hounds of Higgins": "#e8a33d",
-    "The Zorpwave Initiative": "#5c8d4a",
+    "Unpaid Interns": "#0072B2",
+    "Mahomes Cookin": "#D55E00",
+    "Hounds of Higgins": "#009E73",
+    "The Zorpwave Initiative": "#CC79A7",
 }
 
 series = defaultdict(list)

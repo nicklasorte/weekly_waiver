@@ -1,0 +1,5 @@
+# live13 only (figures and workbook); the repo's requirements.txt pins the shared stack (numpy).
+# Exact pins, matching the root file's policy.
+matplotlib==3.11.2
+openpyxl==3.1.5
+pillow==13.0.0.post1

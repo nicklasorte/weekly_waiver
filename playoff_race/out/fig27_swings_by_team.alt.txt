@@ -1,0 +1,1 @@
+Four small bar charts, one per team, of 5-minute changes in playoff odds on a shared scale.

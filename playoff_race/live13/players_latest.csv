@@ -47,7 +47,7 @@ snapshot_utc,team,slot,player,nfl,game_state,period,clock,so_far,projected,share
 2026-12-06T21:15:28Z,Hounds of Higgins,WR,Malachi Fields,NYG,FINAL,4,0:00,3.4,8.51,0.0,0.0,3.4
 2026-12-06T21:15:28Z,Hounds of Higgins,TE,Travis Kelce,KC,FINAL,4,0:00,6.4,11.15,0.0,0.0,6.4
 2026-12-06T21:15:28Z,Hounds of Higgins,FLEX,Tee Higgins,CIN,IN_PROGRESS,4,3:20,0,0,0.056,0.0,0.0
-2026-12-06T21:15:28Z,Hounds of Higgins,D/ST,Broncos D/ST,DEN,IN_PROGRESS,1,9:44,10,7.62,0.912,6.95,16.95
+2026-12-06T21:15:28Z,Hounds of Higgins,D/ST,Broncos D/ST,DEN,IN_PROGRESS,1,9:44,10,7.62,0.912,0.0,10.0
 2026-12-06T21:15:28Z,Hounds of Higgins,K,Dominic Zvada,NYG,FINAL,4,0:00,5,10.11,0.0,0.0,5.0
 2026-12-06T21:15:28Z,Mahomes Cookin,QB,Jared Goff,DET,FINAL,4,0:00,15.32,18.69,0.0,0.0,15.32
 2026-12-06T21:15:28Z,Mahomes Cookin,RB,Christian McCaffrey,SF,FINAL,4,0:00,22.3,17.97,0.0,0.0,22.3
@@ -57,7 +57,7 @@ snapshot_utc,team,slot,player,nfl,game_state,period,clock,so_far,projected,share
 2026-12-06T21:15:28Z,Mahomes Cookin,WR,George Pickens,DAL,SCHEDULED,0,0:00,0,12.22,1.0,12.22,12.22
 2026-12-06T21:15:28Z,Mahomes Cookin,TE,Isaiah Likely,NYG,FINAL,4,0:00,18.7,11.2,0.0,0.0,18.7
 2026-12-06T21:15:28Z,Mahomes Cookin,FLEX,Jordan Mason,MIN,SCHEDULED,0,0:00,0,10.39,1.0,10.39,10.39
-2026-12-06T21:15:28Z,Mahomes Cookin,D/ST,Eagles D/ST,PHI,IN_PROGRESS,1,8:05,8,6.86,0.885,6.07,14.07
+2026-12-06T21:15:28Z,Mahomes Cookin,D/ST,Eagles D/ST,PHI,IN_PROGRESS,1,8:05,8,6.86,0.885,0.0,8.0
 2026-12-06T21:15:28Z,Mahomes Cookin,K,Drew Stevens,WSH,FINAL,4,0:00,10,9.02,0.0,0.0,10.0
 2026-12-06T21:15:28Z,Rather be skiing,QB,Jayden Daniels,WSH,FINAL,4,0:00,0.4,21.63,0.0,0.0,0.4
 2026-12-06T21:15:28Z,Rather be skiing,RB,Travis Etienne Jr.,NO,FINAL,4,0:00,12.9,11.65,0.0,0.0,12.9
