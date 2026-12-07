@@ -22,7 +22,9 @@ from fig_important_games import (ACCENT, DARK, GRAY, SHORT, OnePager, done, pend
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "out", "teams")
-P_INTERNS = 0.81   # ESPN win probability, Interns vs Grim Keeper, Mon Dec 7 6:24 AM ET
+import json  # noqa: E402
+WINPROB = json.load(open(os.path.join(HERE, "espn_winprob_2026-12-07T1124Z.json")))["matchups"]["10v5"]
+P_INTERNS = WINPROB["home_win_prob"]   # ESPN win probability, Interns vs Grim Keeper
 LOSS = "#5F656D"
 STRIP = {"Grim Keeper": "Grim", "nondescript humans": "nondesc.", "Pro Bowlers": "ProBowl",
          "The Zorpwave Initiative": "Zorp", "Fearsome Creatures": "Fearsome"}
@@ -73,7 +75,7 @@ def make(team):
                  subhead=f"{team}: chance of making the playoffs after each week, %. "
                          f"Below: each week's result. #N = one of the season's 10 most important games",
                  source="Source: ESPN league API, Weeks 1-13; 60,000-run season simulation, seeding by wins then "
-                        "points for. After Week 13: Interns vs Grim Keeper split at ESPN's 81% win probability. "
+                        f"points for. After Week 13: Interns vs Grim Keeper split at ESPN's {100 * P_INTERNS:.0f}% win probability. "
                         "Week 13 provisional until Monday night.",
                  theme="modern", layout="hero", marking=False, margin_right=0.6, size=(11, 6.5),
                  alt=f"Line chart of {team}'s playoff odds after each week of 2026 with each game's result marked.")

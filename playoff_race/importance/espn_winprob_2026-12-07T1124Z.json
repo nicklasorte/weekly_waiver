@@ -1,0 +1,12 @@
+{
+ "pulled": "2026-12-07T11:24Z (6:24 AM ET), read in a signed-in browser tab; values copied from the tool output",
+ "source": "ESPN league API, league 1693524206, season 2026, view=mMatchupScore&scoringPeriodId=13 (winProbability, totalPointsLive, totalProjectedPointsLive) and view=mRoster (Sam Darnold Week 13 projection, statSourceId 1)",
+ "matchups": {
+  "10v5": {
+   "home_id": 10, "home": "Unpaid Interns", "home_live": 85.4, "home_proj_live": 103.25637322, "home_win_prob": 0.81,
+   "away_id": 5, "away": "Grim Keeper", "away_live": 96.5, "away_proj_live": 96.5, "away_win_prob": 0.19,
+   "remaining": {"Sam Darnold": 17.85637322}
+  }
+ },
+ "note": "The latest committed live13 snapshot (2026-12-07T01:23Z) shows the Interns at 0.65; ESPN updated after the Sunday-night game finished."
+}

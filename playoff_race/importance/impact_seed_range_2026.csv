@@ -1,0 +1,78 @@
+rank_seed13,week,matchup_id,winner,game,impact_seed13,seed_min,seed_max,times_ranked_first,impact_K2,impact_K12,tied_for_first
+1,13,75,Fearsome Creatures,Hounds of Higgins 96.41-122.97 Fearsome Creatures,64.7,63.3,64.9,7,66.4,62.2,True
+2,13,73,Mahomes Cookin,The Zorpwave Initiative 106.78-131.04 Mahomes Cookin,63.2,63.2,63.6,0,60.5,65.8,True
+3,10,55,Mahomes Cookin,Mahomes Cookin 228.32-91.52 Unpaid Interns,63.0,61.6,63.4,1,63.7,62.0,True
+4,12,69,Unpaid Interns,Anton's Haircut 112.94-131.5 Unpaid Interns,58.0,57.1,58.2,0,61.2,55.4,False
+5,11,61,Hounds of Higgins,Hounds of Higgins 143.28-138.14 Mahomes Cookin,55.8,55.1,56.0,0,57.4,54.4,False
+6,12,68,The Zorpwave Initiative,The Zorpwave Initiative 207.94-83.42 Hounds of Higgins,52.9,52.2,53.8,0,50.5,55.5,False
+7,11,63,The Zorpwave Initiative,nondescript humans 98.54-118.96 The Zorpwave Initiative,47.0,46.8,47.4,0,48.8,45.5,False
+8,12,70,Fearsome Creatures,Fearsome Creatures 141.44-106.62 nondescript humans,43.3,42.4,43.3,0,42.7,43.8,False
+9,9,51,Hounds of Higgins,Chancellor's Chumps 98.64-149.56 Hounds of Higgins,39.9,39.2,40.0,0,39.4,40.1,False
+10,11,65,Fearsome Creatures,Chancellor's Chumps 70.1-158.2 Fearsome Creatures,36.9,36.9,37.7,0,34.6,38.9,False
+11,7,40,Unpaid Interns,Fearsome Creatures 114.9-153.44 Unpaid Interns,34.5,33.6,34.5,0,33.6,34.9,False
+12,5,25,Mahomes Cookin,Grim Keeper 90.14-176.74 Mahomes Cookin,34.2,33.9,34.8,0,31.8,35.5,False
+13,10,56,Hounds of Higgins,Hounds of Higgins 123.8-102.38 nondescript humans,34.0,33.3,34.9,0,32.6,35.2,False
+14,5,30,Unpaid Interns,Hounds of Higgins 76.02-99.9 Unpaid Interns,32.4,31.8,32.6,0,32.7,31.1,False
+15,9,54,Fearsome Creatures,Fearsome Creatures 135.4-108.84 Anton's Haircut,32.1,31.8,32.7,0,31.4,32.8,False
+16,9,49,nondescript humans,nondescript humans 124.38-112.4 Mahomes Cookin,31.3,30.9,31.4,0,31.0,31.4,False
+17,9,50,Always Call Tails,Always Call Tails 177.08-90.26 Unpaid Interns,30.9,30.5,31.3,0,29.6,32.2,False
+18,7,37,Chancellor's Chumps,Chancellor's Chumps 105.32-90.82 Mahomes Cookin,30.8,30.0,31.0,0,31.1,30.6,False
+19,8,43,Always Call Tails,Mahomes Cookin 93.64-134.8 Always Call Tails,30.7,30.2,31.3,0,30.1,30.8,False
+20,7,41,Anton's Haircut,Anton's Haircut 169.88-86.36 Hounds of Higgins,30.6,29.8,30.6,0,31.8,29.3,False
+21,4,19,Mahomes Cookin,Mahomes Cookin 102.78-91.4 Fearsome Creatures,28.2,27.1,28.2,0,25.4,28.6,False
+22,12,67,Mahomes Cookin,Mahomes Cookin 116.3-105.84 Pro Bowlers,27.9,27.4,28.5,0,24.3,30.8,False
+23,6,33,Always Call Tails,Always Call Tails 122.76-102.08 Fearsome Creatures,27.4,27.1,27.9,0,26.2,27.6,False
+24,2,11,nondescript humans,Rather be skiing 83.84-86.96 nondescript humans,27.2,26.4,27.2,0,27.2,26.2,False
+25,6,35,Unpaid Interns,Unpaid Interns 131.1-85.12 The Zorpwave Initiative,26.8,26.8,27.8,0,25.3,27.8,False
+26,2,10,Grim Keeper,Grim Keeper 101.68-94.46 Unpaid Interns,25.6,25.0,25.6,0,27.4,24.2,False
+27,5,29,nondescript humans,Pro Bowlers 116.7-141.84 nondescript humans,24.6,24.1,24.8,0,27.0,23.2,False
+28,8,44,Chancellor's Chumps,nondescript humans 127.1-140.96 Chancellor's Chumps,24.5,23.6,24.5,0,24.8,24.6,False
+29,9,53,Grim Keeper,Grim Keeper 122.28-99.26 The Zorpwave Initiative,24.0,23.5,24.3,0,23.2,24.5,False
+30,4,23,Hounds of Higgins,Always Call Tails 136.42-137.66 Hounds of Higgins,23.6,22.8,24.0,0,23.9,23.0,False
+31,2,7,The Zorpwave Initiative,Mahomes Cookin 87.22-123.7 The Zorpwave Initiative,23.3,23.2,23.7,0,21.4,23.7,False
+32,7,39,nondescript humans,Grim Keeper 81.32-125.18 nondescript humans,23.2,22.6,23.2,0,20.3,24.7,False
+33,8,47,Fearsome Creatures,Pro Bowlers 77.26-105.4 Fearsome Creatures,23.2,22.8,23.3,0,22.5,23.6,False
+34,2,12,Always Call Tails,Chancellor's Chumps 98.18-130.48 Always Call Tails,22.9,22.8,23.3,0,26.6,22.4,False
+35,5,28,Always Call Tails,The Zorpwave Initiative 105.36-111.96 Always Call Tails,22.9,22.0,22.9,0,20.5,23.9,False
+36,3,18,Always Call Tails,nondescript humans 113.28-136.48 Always Call Tails,22.7,22.4,22.9,0,20.0,23.9,False
+37,10,60,Fearsome Creatures,Fearsome Creatures 122.42-46.58 Grim Keeper,22.7,22.4,23.2,0,19.4,25.8,False
+38,3,14,Fearsome Creatures,The Zorpwave Initiative 97.64-129.44 Fearsome Creatures,22.6,22.2,22.7,0,16.4,23.8,False
+39,1,2,The Zorpwave Initiative,Hounds of Higgins 100.54-142.96 The Zorpwave Initiative,22.1,22.0,22.9,0,22.1,22.1,False
+40,6,36,Hounds of Higgins,Hounds of Higgins 111.84-95.9 Pro Bowlers,21.9,21.1,21.9,0,22.0,21.3,False
+41,8,45,Rather be skiing,Unpaid Interns 89.46-94.28 Rather be skiing,21.8,21.3,21.9,0,19.8,22.8,False
+42,4,22,Pro Bowlers,Chancellor's Chumps 106.46-159.42 Pro Bowlers,21.7,20.7,21.7,0,23.1,21.6,False
+43,6,31,Rather be skiing,Mahomes Cookin 117.18-126 Rather be skiing,21.7,21.7,22.3,0,23.3,20.8,False
+44,3,15,Grim Keeper,Pro Bowlers 97.06-102.94 Grim Keeper,21.6,21.3,22.1,0,22.1,21.6,False
+45,1,3,Unpaid Interns,Unpaid Interns 136.42-113.56 Anton's Haircut,21.3,20.6,21.6,0,21.3,21.3,False
+46,1,6,Rather be skiing,Chancellor's Chumps 134.96-138.26 Rather be skiing,20.9,20.6,21.5,0,20.9,20.9,False
+47,5,26,Fearsome Creatures,Fearsome Creatures 141.44-113.96 Rather be skiing,20.4,20.4,20.8,0,17.3,22.5,False
+48,4,24,Unpaid Interns,nondescript humans 107.08-147.22 Unpaid Interns,20.3,20.3,21.4,0,18.2,21.6,False
+49,6,32,Chancellor's Chumps,Chancellor's Chumps 101.44-62.08 Grim Keeper,20.2,20.2,20.6,0,15.9,23.0,False
+50,3,16,Hounds of Higgins,Hounds of Higgins 147.68-89.46 Rather be skiing,19.5,19.5,19.9,0,17.4,20.9,False
+51,2,9,Fearsome Creatures,Fearsome Creatures 161.66-136.52 Hounds of Higgins,19.4,19.3,20.3,0,15.2,20.9,False
+52,1,1,Mahomes Cookin,Pro Bowlers 111.86-124.36 Mahomes Cookin,19.1,18.5,19.4,0,19.1,19.1,False
+53,1,4,nondescript humans,nondescript humans 124.9-115.3 Fearsome Creatures,19.1,18.7,19.1,0,19.1,19.1,False
+54,1,5,Always Call Tails,Always Call Tails 112.56-106.06 Grim Keeper,19.0,18.5,19.1,0,19.0,19.0,False
+55,6,34,nondescript humans,nondescript humans 108.74-88.22 Anton's Haircut,18.9,18.7,19.0,0,17.8,19.2,False
+56,4,20,Grim Keeper,Grim Keeper 146.3-138.82 Anton's Haircut,18.4,18.1,18.5,0,12.4,21.7,False
+57,3,17,Chancellor's Chumps,Unpaid Interns 116.72-127.14 Chancellor's Chumps,17.7,17.4,18.1,0,18.0,17.8,False
+58,8,46,Hounds of Higgins,Hounds of Higgins 143.12-118.54 Grim Keeper,17.1,17.0,17.7,0,14.4,19.1,False
+59,11,62,Unpaid Interns,Unpaid Interns 96.62-90.16 Pro Bowlers,16.4,16.1,16.6,0,16.5,16.0,False
+60,7,42,Pro Bowlers,The Zorpwave Initiative 109.02-112.5 Pro Bowlers,16.2,15.6,16.2,0,13.5,18.1,False
+61,3,13,Mahomes Cookin,Anton's Haircut 87.98-127.56 Mahomes Cookin,16.1,15.5,16.2,0,11.9,18.0,False
+62,10,58,Chancellor's Chumps,The Zorpwave Initiative 109.44-124.3 Chancellor's Chumps,16.1,15.7,16.5,0,14.4,17.5,False
+63,2,8,Pro Bowlers,Anton's Haircut 90.58-118.12 Pro Bowlers,15.8,15.8,16.4,0,12.4,17.2,False
+64,8,48,The Zorpwave Initiative,The Zorpwave Initiative 133-131.78 Anton's Haircut,15.7,15.3,15.9,0,14.8,16.5,False
+65,4,21,The Zorpwave Initiative,Rather be skiing 100.52-100.98 The Zorpwave Initiative,15.5,15.1,15.5,0,12.7,16.5,False
+66,12,72,Chancellor's Chumps,Rather be skiing 93.5-158.56 Chancellor's Chumps,11.6,11.3,11.6,0,8.7,14.3,False
+67,5,27,Anton's Haircut,Anton's Haircut 127.5-122.82 Chancellor's Chumps,11.3,11.2,11.7,0,11.1,11.4,False
+68,7,38,Always Call Tails,Rather be skiing 88-98.52 Always Call Tails,7.9,7.8,8.3,0,5.6,10.0,False
+69,10,57,Always Call Tails,Pro Bowlers 93.94-171.46 Always Call Tails,7.0,6.9,7.4,0,5.1,8.8,False
+70,9,52,Pro Bowlers,Rather be skiing 75.76-94.66 Pro Bowlers,3.1,3.1,3.5,0,2.2,4.2,False
+71,13,78,Always Call Tails,Always Call Tails 136.02-100.39 Chancellor's Chumps,2.7,2.7,3.0,0,2.2,3.2,False
+72,13,77,nondescript humans,nondescript humans 104.33-65.17 Rather be skiing,0.5,0.4,0.6,0,0.4,0.5,False
+73,10,59,Anton's Haircut,Anton's Haircut 100.66-85.06 Rather be skiing,0.2,0.1,0.2,0,0.1,0.3,False
+74,11,64,Always Call Tails,Always Call Tails 125.7-100.1 Anton's Haircut,0.1,0.1,0.1,0,0.0,0.1,False
+75,11,66,Rather be skiing,Rather be skiing 95.36-64.06 Grim Keeper,0.1,0.1,0.1,0,0.1,0.2,False
+76,12,71,Grim Keeper,Grim Keeper 132.96-88.74 Always Call Tails,0.0,0.0,0.0,0,0.0,0.0,False
+77,13,74,Pro Bowlers,Pro Bowlers 99.81-94.44 Anton's Haircut,0.0,0.0,0.0,0,0.0,0.0,False

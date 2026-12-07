@@ -89,3 +89,19 @@ Fixing a game's actual score updates points for but not team strength, so blowou
 0 candidate findings dropped.
 
 This is a fantasy-league analysis, but the same-model caveat stands: a human should read the doc before it goes to the group.
+
+## Fix status (2026-12-07, after review)
+
+| ID | Status | Evidence |
+|---|---|---|
+| RT-01 | Fixed | `stability.py` sweeps 8 seeds and K = 2, 12 → `impact_seed_range_2026.csv`; three games flagged `tied_for_first`. Doc, README, and fig28 present a three-way tie. Test `test_top_game_tie_is_reported`. |
+| RT-02 | Fixed | Doc now cites the rounded-CSV count (12 after the rerun; was 13 in the reviewed run). Test `test_m1_at_least_twice_m6`. |
+| RT-03 | Fixed | M10 caps seeds at 5 (seeds 5–12 = out). Matchup 74 now scores 0.0; M10 top game is Fearsome over Hounds (1.57); Spearman vs M1 0.89. Test `test_m10_ignores_eliminated_teams`. |
+| RT-04 | Fixed | README and doc name Pro Bowlers vs Anton's Haircut as open. |
+| RT-05 | Fixed | `espn_winprob_2026-12-07T1124Z.json` holds the 6:24 AM ESPN read; fig33 and fig_team_paths load it. Test `test_interns_win_prob_has_a_committed_source`. |
+| RT-06 | Fixed | M8 computed for both Monday results (24 games / 6.46 pts if the Interns win; 29 / 1.24 if Grim Keeper wins). Test `test_closest_call_given_for_both_monday_results`. |
+| RT-07 | Fixed | `sim_core.simulate_week` used by both scripts; playoff draws seeded from (seed, week) so the season stream is shared. Base-model outputs byte-identical after the refactor. Test `test_both_scripts_share_one_simulation`. |
+| RT-08 | Fixed | `tests/test_importance.py`, 12 tests (written before the fixes; 5 failed first). Mutation check: 8 of 8 mutants caught (K = 0, top-5 seeding, flipped fix_score result, uncapped M10, Week 13 projections dropped, M3 missing factor 2, shrinkage denominator off by one, playoff seed shift). |
+| RT-09 | Fixed | M7 wording, pending-game comment, "five different games," 77 games, seed-specific M4 count, M9 floor note, "odds points" units, strength-update limit, provisional marks on Week 13. |
+
+Not fixed here: `tests/test_live13.py` has 2 failures from the Sunday 8:23 PM snapshot (Interns team projection 10 points off, the D/ST issue flagged that night; one stat correction for Tyler Allgeier). They predate this review and are outside its target.

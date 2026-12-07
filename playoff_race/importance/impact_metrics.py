@@ -6,8 +6,8 @@ AND the playoffs (two-week semifinals 1v4 and 2v3, two-week final), then scores
 each week-w game on ten measures. See IMPACT_METRICS.md for definitions.
 
 The pending game (Unpaid Interns vs Grim Keeper) is left out of the rankings.
-Measures that need the final playoff field (M8, M9) use the "Interns win"
-scenario, ESPN's 81% favorite at the pull, and say so.
+M9 needs one final playoff field and uses the "Interns win" scenario (ESPN's 81%
+favorite, espn_winprob_2026-12-07T1124Z.json). M8 is reported under both results.
 
 Usage: python impact_metrics.py [--n 60000] [--seed 13]
 Writes: impact_metrics_2026.csv, impact_metrics_summary.csv
@@ -18,10 +18,8 @@ import os
 
 import numpy as np
 
-from important_games import (HERE, LAST_WEEK, K, history_params, load_teams_and_games, seed_top,
-                             standings)
-
-SEATS = 4
+from important_games import HERE, LAST_WEEK, history_params, load_teams_and_games
+from sim_core import SEATS, fix_score, seed_top, simulate_week, standings
 
 
 def ranks(wins, pf):
@@ -56,41 +54,32 @@ def run(n, seed):
     lg, sd = history_params()
     rng = np.random.default_rng(seed)
     pend = next(g for g in games if g["status"] == "pending")
-    # Final field in the "Interns win" scenario (M8, M9).
-    ov = {pend["matchup_id"]: (max(pend["home_pts"], pend["away_pts"] + 0.01),
-                               min(pend["home_pts"], pend["away_pts"]))}
-    Wf, PFf = standings(games, LAST_WEEK, ov)
-    final_field = seed_top(Wf[1:], PFf[1:])           # (12,) bool
+    # Final standings under each Monday-night result. Interns win: ESPN-style expected
+    # finals. Grim Keeper wins: Interns stay at their live score.
+    scen = {"interns": {pend["matchup_id"]: (max(pend["home_pts"], pend["away_pts"] + 0.01),
+                                             min(pend["home_pts"], pend["away_pts"]))},
+            "grim": {pend["matchup_id"]: (pend["home_live"], max(pend["away_pts"], pend["home_live"] + 0.01))}}
+    finals = {}
+    for k, ov in scen.items():
+        Wf, PFf = standings(games, LAST_WEEK, ov)
+        finals[k] = (Wf, PFf, seed_top(Wf[1:], PFf[1:]))
+    final_field = finals["interns"][2]                # M9 uses the likely result
     out = []
     for w in range(1, LAST_WEEK + 1):
-        W0, PF0 = standings(games, w - 1)
-        N0 = np.zeros(13)
-        for g in games:
-            if g["week"] < w:
-                N0[g["home_id"]] += 1
-                N0[g["away_id"]] += 1
-        mu = (PF0 + K * lg) / (N0 + K)
-        fut = [g for g in games if g["week"] >= w]
-        Ws, P = np.tile(W0, (n, 1)), np.tile(PF0, (n, 1))
-        sims = {}
-        for g in fut:
-            sh = rng.normal(mu[g["home_id"]], sd, n)
-            sa = rng.normal(mu[g["away_id"]], sd, n)
-            sims[g["matchup_id"]] = (sh, sa)
-            Ws[:, g["home_id"]] += sh > sa
-            Ws[:, g["away_id"]] += sa > sh
-            P[:, g["home_id"]] += sh
-            P[:, g["away_id"]] += sa
+        sim = simulate_week(games, w, n, rng, lg, sd)
+        mu, Ws, P, sims, fut = sim["mu"], sim["Ws"], sim["P"], sim["sims"], sim["fut"]
         # One set of playoff draws per week, reused for every state below
-        # (common random numbers), so differences come from seeding alone.
-        play_seed = int(rng.integers(1 << 31))
+        # (common random numbers), so differences come from seeding alone. Seeded from
+        # (seed, week), not drawn from rng, so the season stream matches important_games.py.
+        play_seed = [seed, w]
 
         def state(Wx, Px):
             rk = ranks(Wx[:, 1:], Px[:, 1:])
             top = rk < SEATS
             champ = title_odds(rk, mu, sd, np.random.default_rng(play_seed))
             match = (top == final_field).all(1)
-            return dict(p=top.mean(0), seed=(rk + 1).mean(0), title=champ.mean(0),
+            # M10 counts playoff seeds only: seeds 5-12 all count as 5 ("out").
+            return dict(p=top.mean(0), seed=np.minimum(rk + 1, SEATS + 1).mean(0), title=champ.mean(0),
                         field=match.mean(), top=top)
 
         before = state(Ws, P)
@@ -102,15 +91,11 @@ def run(n, seed):
             hw_act = hp > ap
 
             def fix(hs, as_):
-                W2, P2 = Ws.copy(), P.copy()
-                W2[:, h] += float(hs > as_) - hwin
-                W2[:, a] += float(as_ > hs) - (~hwin)
-                P2[:, h] += hs - sh
-                P2[:, a] += as_ - sa
-                return W2, P2
+                return fix_score(Ws, P, sims, g, hs, as_)
 
             after = state(*fix(hp, ap))
-            # Result only, points at expectation (keeps the result): M7.
+            # M7: same result, each team at its own expected score. In an upset the
+            # expectations would reverse the result, so the two values are swapped.
             eh, ea = mu[h], mu[a]
             if (eh > ea) != hw_act:
                 eh, ea = (max(eh, ea) + 0.01, min(eh, ea)) if hw_act else (min(eh, ea), max(eh, ea) + 0.01)
@@ -121,11 +106,12 @@ def run(n, seed):
             pw = hwin.mean()
             lev = np.abs(p_home - p_away).sum()
             # M8 hindsight flip: final standings with this one result flipped, points kept.
-            W3, PF3 = Wf.copy(), PFf.copy()
-            W3[h] += (ap > hp) - (hp > ap)
-            W3[a] += (hp > ap) - (ap > hp)
-            f3 = seed_top(W3[1:], PF3[1:])
-            seats_changed = int((f3 & ~final_field).sum())
+            changed = {}
+            for k, (Wf, PFf, ff) in finals.items():
+                W3 = Wf.copy()
+                W3[h] += (ap > hp) - (hp > ap)
+                W3[a] += (hp > ap) - (ap > hp)
+                changed[k] = int((seed_top(W3[1:], PFf[1:]) & ~ff).sum())
             winner = g["home"] if hw_act else g["away"]
             dt = np.abs(after["title"] - before["title"])
             dp = np.abs(p_a - p_b)
@@ -141,7 +127,8 @@ def run(n, seed):
                 m6_max_team_swing=round(100 * dp.max(), 1),
                 m6_team=names[int(dp.argmax()) + 1],
                 m7_points_impact=round(100 * np.abs(p_a - res_only["p"]).sum(), 1),
-                m8_seats_change_if_flipped=seats_changed,
+                m8_seats_change_if_flipped=changed["interns"],
+                m8_seats_change_if_flipped_grim_wins=changed["grim"],
                 m8_margin=round(abs(hp - ap), 2),
                 m9_final_field_log2_gain=round(float(np.log2(max(after["field"], 1 / n) /
                                                              max(before["field"], 1 / n))), 2),
@@ -155,7 +142,7 @@ def summary(rows):
             ("m3_expected_impact", "Expected impact", 1), ("m4_bits_resolved", "Uncertainty resolved (bits)", 1),
             ("m5_title_odds_change", "Title-odds change", 1), ("m6_max_team_swing", "Biggest one-team swing", 1),
             ("m7_points_impact", "Points impact (tiebreak)", 1), ("m9_final_field_log2_gain", "Progress toward final field", 1),
-            ("m10_seed_change", "Seeding change", 1)]
+            ("m10_seed_change", "Seeding change (seeds 1-4)", 1)]
     base = np.array([r["m1_net_odds_change"] for r in rows])
     out = []
     for k, label, sign in keys:
@@ -166,12 +153,14 @@ def summary(rows):
         out.append(dict(measure=label, column=k, top_game=f"Wk {top['week']}: {top['winner']} "
                         f"({top['home']} {top['home_pts']}-{top['away_pts']} {top['away']})",
                         top_value=top[k], spearman_vs_m1=round(float(rho), 2), top10_overlap_with_m1=len(t10)))
-    flips = [r for r in rows if r["m8_seats_change_if_flipped"] > 0]
-    close = min(flips, key=lambda r: r["m8_margin"])
-    out.append(dict(measure="Closest call that decided a seat", column="m8_margin",
-                    top_game=f"Wk {close['week']}: {close['winner']} ({close['home']} {close['home_pts']}-"
-                             f"{close['away_pts']} {close['away']})", top_value=close["m8_margin"],
-                    spearman_vs_m1="", top10_overlap_with_m1=f"{len(flips)} games change the field if flipped"))
+    for col, lab in (("m8_seats_change_if_flipped", "if the Interns win"),
+                     ("m8_seats_change_if_flipped_grim_wins", "if Grim Keeper wins")):
+        flips = [r for r in rows if r[col] > 0]
+        close = min(flips, key=lambda r: r["m8_margin"])
+        out.append(dict(measure=f"Closest call that decided a seat, {lab}", column="m8_margin",
+                        top_game=f"Wk {close['week']}: {close['winner']} ({close['home']} {close['home_pts']}-"
+                                 f"{close['away_pts']} {close['away']})", top_value=close["m8_margin"],
+                        spearman_vs_m1="", top10_overlap_with_m1=f"{len(flips)} games change the field if flipped"))
     return out
 
 

@@ -33,10 +33,10 @@ import os
 
 import numpy as np
 
+from sim_core import K, SEATS, fix_score, seed_top, simulate_week, standings  # noqa: F401
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-K = 6          # shrinkage weight, games (same as ../sim.py)
-SEATS = 4
 LAST_WEEK = 13
 PENDING = (10, 5)   # Unpaid Interns vs Grim Keeper, decided Monday night
 
@@ -82,29 +82,6 @@ def history_params():
     return float(np.mean(allsc)), sd
 
 
-def seed_top(wins, pf):
-    """wins, pf: (..., 12) arrays for team ids 1..12. Returns bool mask of top-4."""
-    key = wins * 1e5 + pf
-    rank = (-key).argsort(-1).argsort(-1)
-    return rank < SEATS
-
-
-def standings(games, upto, override=None):
-    W = np.zeros(13)
-    PF = np.zeros(13)
-    for g in games:
-        if g["week"] > upto:
-            continue
-        hp, ap = g["home_pts"], g["away_pts"]
-        if override and g["matchup_id"] in override:
-            hp, ap = override[g["matchup_id"]]
-        W[g["home_id"]] += hp > ap
-        W[g["away_id"]] += ap > hp
-        PF[g["home_id"]] += hp
-        PF[g["away_id"]] += ap
-    return W, PF
-
-
 def run(n, seed):
     names, games, pulled, snap_pulled = load_teams_and_games()
     lg_mean, sd = history_params()
@@ -112,25 +89,8 @@ def run(n, seed):
     imp_rows, odds_rows = [], []
     pending_branch = {}
     for w in range(1, LAST_WEEK + 1):
-        W0, PF0 = standings(games, w - 1)
-        N0 = np.zeros(13)
-        for g in games:
-            if g["week"] < w:
-                N0[g["home_id"]] += 1
-                N0[g["away_id"]] += 1
-        mu = (PF0 + K * lg_mean) / (N0 + K)
-        fut = [g for g in games if g["week"] >= w]
-        Ws = np.tile(W0, (n, 1))
-        P = np.tile(PF0, (n, 1))
-        sims = {}
-        for g in fut:
-            sh = rng.normal(mu[g["home_id"]], sd, n)
-            sa = rng.normal(mu[g["away_id"]], sd, n)
-            sims[g["matchup_id"]] = (sh, sa)
-            Ws[:, g["home_id"]] += sh > sa
-            Ws[:, g["away_id"]] += sa > sh
-            P[:, g["home_id"]] += sh
-            P[:, g["away_id"]] += sa
+        sim = simulate_week(games, w, n, rng, lg_mean, sd)
+        Ws, P, sims, fut = sim["Ws"], sim["P"], sim["sims"], sim["fut"]
         top = seed_top(Ws[:, 1:], P[:, 1:])
         p_before = top.mean(0)
         for t in range(1, 13):
@@ -145,7 +105,8 @@ def run(n, seed):
             lev = float(np.abs(p_home - p_away).sum())
             outcomes = {"actual": (g["home_pts"], g["away_pts"])}
             if g["status"] == "pending":
-                # Both results, each at its own expected score from ESPN's numbers.
+                # Both results, from the simulation's own draws for this game
+                # (sims where each side won), i.e. the season-strength model, not ESPN.
                 outcomes = {"home_wins": None, "away_wins": None}
             for label, sc in outcomes.items():
                 if sc is None:
@@ -153,12 +114,7 @@ def run(n, seed):
                     p_after = top[mask].mean(0)
                     winner = g["home"] if label == "home_wins" else g["away"]
                 else:
-                    W2 = Ws.copy()
-                    P2 = P.copy()
-                    W2[:, h] += float(sc[0] > sc[1]) - hwin.astype(float)
-                    W2[:, a] += float(sc[1] > sc[0]) - (~hwin).astype(float)
-                    P2[:, h] += sc[0] - sh
-                    P2[:, a] += sc[1] - sa
+                    W2, P2 = fix_score(Ws, P, sims, g, sc[0], sc[1])
                     p_after = seed_top(W2[:, 1:], P2[:, 1:]).mean(0)
                     winner = g["home"] if sc[0] > sc[1] else g["away"]
                 delta = p_after - p_before

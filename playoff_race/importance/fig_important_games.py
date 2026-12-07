@@ -49,6 +49,8 @@ for r in imp:
 done = [r for r in imp if not r["status"].startswith("pending")]
 pending = {r["status"].split(":")[1]: r for r in imp if r["status"].startswith("pending")}
 top = sorted(done, key=lambda r: -r["impact_pct_pts"])[:10]
+TIED = {r["matchup_id"] for r in rows("impact_seed_range_2026.csv") if r["tied_for_first"] == "True"}
+N_SEEDS = 8   # seeds in stability.py
 odds = rows("team_odds_by_week_2026.csv")
 
 
@@ -73,16 +75,17 @@ def page(name, headline, subhead, alt, layout="hero", margin_right=0.6, size=(11
 
 def fig28_top10():
     """1. Ranked bars: the ten biggest swings, with the main mover's odds."""
-    t0 = top[0]
-    p = page("fig28", f"{label(t0, False)} moved the playoff race most: "
-             f"{t0['impact_pct_pts']:.0f} points of total odds",
-             "The 10 games that changed the playoff picture most. Impact = sum of every team's change in playoff odds, percentage points",
+    n_tied = sum(r["matchup_id"] in TIED for r in top)
+    p = page("fig28", f"{n_tied} games are tied for the biggest swing in the playoff race, "
+             f"each moving about {min(r['impact_pct_pts'] for r in top if r['matchup_id'] in TIED):.0f} points of odds",
+             "The 10 games that changed the playoff picture most. Impact = sum of every team's change in playoff odds, "
+             f"percentage points. Blue = tied for first across {N_SEEDS} simulation runs",
              "Horizontal bar chart ranking the ten regular-season games with the largest total change in playoff odds.",
              margin_right=0.4)
     ax = p.panel(0, grid="x")
     ys = np.arange(len(top))[::-1]
     vals = [r["impact_pct_pts"] for r in top]
-    ax.barh(ys, vals, color=[ACCENT] + [GRAY] * (len(top) - 1), height=0.68)
+    ax.barh(ys, vals, color=[ACCENT if r["matchup_id"] in TIED else GRAY for r in top], height=0.68)
     ax.set_yticks(ys, [label(r) for r in top], fontsize=9.5)
     for y, r in zip(ys, top):
         _, team, b, a = mover(r)
@@ -307,5 +310,7 @@ if __name__ == "__main__":
     fig30_paths()
     fig31_heatmap()
     fig32_dumbbell()
-    # Interns 85.40 vs Grim Keeper 96.50 at the 6:24 AM pull; ESPN win prob 0.81; Darnold proj 17.86.
-    fig33_darnold(need=96.50 - 85.40 + 0.01, p_espn=0.81, proj=17.86)
+    import json
+    wp = json.load(open(os.path.join(HERE, "espn_winprob_2026-12-07T1124Z.json")))["matchups"]["10v5"]
+    fig33_darnold(need=round(wp["away_live"] - wp["home_live"] + 0.01, 2), p_espn=wp["home_win_prob"],
+                  proj=wp["remaining"]["Sam Darnold"])

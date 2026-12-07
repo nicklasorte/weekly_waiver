@@ -104,3 +104,35 @@ def test_top_game_tie_is_reported():
     r = rows("impact_seed_range_2026.csv")
     tied = [x for x in r if x["tied_for_first"] == "True"]
     assert len(tied) >= 2
+
+
+def test_regression_against_committed_results():
+    # Rerun the committed configuration (n = 60,000, seed 13). Every game's impact and
+    # leverage must match game_importance_2026.csv exactly; any change to the model,
+    # the shared simulation, or the data shows up here.
+    new = {r["matchup_id"]: r for r in ig.run(60000, 13)[2]}
+    old = {int(r["matchup_id"]): r for r in rows("game_importance_2026.csv")}
+    for mid, r in new.items():
+        key = (mid, r["status"])
+        o = [x for x in rows("game_importance_2026.csv") if int(x["matchup_id"]) == mid and x["status"] == r["status"]][0]
+        assert float(o["impact_pct_pts"]) == r["impact_pct_pts"], key
+        assert float(o["leverage_pct_pts"]) == r["leverage_pct_pts"], key
+    assert len(old) == 78
+
+
+def test_m3_is_leverage_times_coin_flip_factor():
+    # M3 = 2p(1-p) x M2, p = pregame win probability (either side; 2p(1-p) is symmetric).
+    # Example: p = 0.559, M2 = 143.1 -> 2 x 0.559 x 0.441 x 143.1 = 70.55 -> 70.6 (Mahomes-Zorpwave).
+    for r in rows("impact_metrics_2026.csv"):
+        p = float(r["p_winner_pregame"])
+        assert abs(2 * p * (1 - p) * float(r["m2_leverage"]) - float(r["m3_expected_impact"])) < 0.25, r["matchup_id"]
+
+
+def test_metrics_regression_against_committed_results():
+    # Rerun impact_metrics (n = 60,000, seed 13); every measure must match the committed CSV.
+    new = {str(r["matchup_id"]): r for r in im.run(60000, 13)[0]}
+    for o in rows("impact_metrics_2026.csv"):
+        r = new[o["matchup_id"]]
+        for k, v in o.items():
+            if k.startswith("m") and k[1].isdigit() and k != "m6_team":
+                assert float(v) == float(r[k]), (o["matchup_id"], k)

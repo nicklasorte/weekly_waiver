@@ -3,9 +3,10 @@ Net odds change (538),m1_net_odds_change,Wk 13: Fearsome Creatures (Hounds of Hi
 Leverage at kickoff,m2_leverage,Wk 13: Mahomes Cookin (The Zorpwave Initiative 106.78-131.04 Mahomes Cookin),143.1,0.86,8
 Expected impact,m3_expected_impact,Wk 13: Mahomes Cookin (The Zorpwave Initiative 106.78-131.04 Mahomes Cookin),70.6,0.86,8
 Uncertainty resolved (bits),m4_bits_resolved,Wk 13: Mahomes Cookin (The Zorpwave Initiative 106.78-131.04 Mahomes Cookin),0.942,0.11,4
-Title-odds change,m5_title_odds_change,Wk 13: Mahomes Cookin (The Zorpwave Initiative 106.78-131.04 Mahomes Cookin),15.9,0.94,6
+Title-odds change,m5_title_odds_change,Wk 13: Mahomes Cookin (The Zorpwave Initiative 106.78-131.04 Mahomes Cookin),16.0,0.94,7
 Biggest one-team swing,m6_max_team_swing,Wk 13: Fearsome Creatures (Hounds of Higgins 96.41-122.97 Fearsome Creatures),32.3,1.0,9
 Points impact (tiebreak),m7_points_impact,Wk 10: Mahomes Cookin (Mahomes Cookin 228.32-91.52 Unpaid Interns),41.7,0.55,4
 Progress toward final field,m9_final_field_log2_gain,Wk 12: The Zorpwave Initiative (The Zorpwave Initiative 207.94-83.42 Hounds of Higgins),1.38,0.28,6
-Seeding change,m10_seed_change,Wk 10: Mahomes Cookin (Mahomes Cookin 228.32-91.52 Unpaid Interns),3.85,0.42,5
-Closest call that decided a seat,m8_margin,Wk 11: Unpaid Interns (Unpaid Interns 96.62-90.16 Pro Bowlers),6.46,,24 games change the field if flipped
+Seeding change (seeds 1-4),m10_seed_change,Wk 13: Fearsome Creatures (Hounds of Higgins 96.41-122.97 Fearsome Creatures),1.57,0.89,6
+"Closest call that decided a seat, if the Interns win",m8_margin,Wk 11: Unpaid Interns (Unpaid Interns 96.62-90.16 Pro Bowlers),6.46,,24 games change the field if flipped
+"Closest call that decided a seat, if Grim Keeper wins",m8_margin,Wk 4: Hounds of Higgins (Always Call Tails 136.42-137.66 Hounds of Higgins),1.24,,29 games change the field if flipped
