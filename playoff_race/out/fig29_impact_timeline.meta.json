@@ -13,13 +13,16 @@
     9.0,
     9.5,
     10.0,
+    12.0,
     12.5,
+    13.0,
     24.0
   ],
   "mark_colors": [
     "#1F5FA8",
     "#4A4F57",
-    "#B8BEC6"
+    "#B8BEC6",
+    "#EAF1FA"
   ],
   "accent": "#2457D6",
   "context": "#828C9B",
@@ -34,6 +37,10 @@
     {
       "severity": "warn",
       "message": "Mark color #B8BEC6 has contrast 1.87:1; marks need 3:1."
+    },
+    {
+      "severity": "warn",
+      "message": "Mark color #EAF1FA has contrast 1.14:1; marks need 3:1."
     }
   ]
 }

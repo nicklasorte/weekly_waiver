@@ -103,22 +103,34 @@ def fig29_timeline():
     p = page("fig29", ("All 10" if n_late == 10 else f"{n_late} of the 10") + " games that mattered most came in Weeks 9-13, as the race tightened",
              "Every regular-season game, by week. Height = impact on all teams' playoff odds, percentage points. Top 10 numbered",
              "Dot plot of all regular-season games by week with impact on the vertical axis; the ten largest are numbered.",
-             margin_right=3.4)
+             margin_right=4.3)
     ax = p.panel(0)
     topids = {r["matchup_id"] for r in top}
     rng = np.random.default_rng(1)
     for r in done:
         x = r["week"] + rng.uniform(-0.18, 0.18)
         r["_x"] = x
-        ax.scatter(x, r["impact_pct_pts"], s=46 if r["matchup_id"] in topids else 26,
+        ax.scatter(x, r["impact_pct_pts"], s=130 if r["matchup_id"] in topids else 24,
                    color=ACCENT if r["matchup_id"] in topids else GRAY, zorder=3, edgecolor="white", lw=0.6)
     ax.plot(sorted(by_week), [np.mean(by_week[w]) for w in sorted(by_week)], color=DARK, lw=1.4, zorder=2)
     ax.text(3.2, np.mean(by_week[3]) + 4, "Weekly average", color=DARK, fontsize=9)
+    ax.axvspan(8.5, 13.6, color="#EAF1FA", zorder=0, lw=0)
+    ax.text(10.6, max(r["impact_pct_pts"] for r in done) * 1.1, "Weeks 9-13", fontsize=10,
+            fontweight="bold", color=ACCENT, va="top")
+    first_wk13 = True
     for k, r in enumerate(top):
-        ax.annotate(str(k + 1), (r["_x"], r["impact_pct_pts"]), xytext=(-7, 0), textcoords="offset points",
-                    ha="right", va="center", fontsize=9, fontweight="bold", color=ACCENT)
-        ax.text(1.03, 0.97 - 0.075 * k, f"{k + 1}  {label(r, False)}", transform=ax.transAxes,
-                fontsize=9, color="#1d1d1f", va="top")
+        off = (-10, 0)
+        ha, va = "right", "center"
+        if r["week"] == 13:
+            off, ha, va = ((0, 9), "center", "bottom") if first_wk13 else ((0, -9), "center", "top")
+            first_wk13 = False
+        ax.annotate(str(k + 1), (r["_x"], r["impact_pct_pts"]), xytext=off, textcoords="offset points",
+                    ha=ha, va=va, fontsize=12, fontweight="bold", color=ACCENT)
+        y = 1.0 - 0.1 * k
+        ax.text(1.03, y, f"{k + 1}", transform=ax.transAxes, fontsize=13, fontweight="bold",
+                color=ACCENT, va="top")
+        ax.text(1.088, y, label(r).replace(": ", "  "), transform=ax.transAxes,
+                fontsize=12, fontweight="bold", color="#1d1d1f", va="top")
     ax.set_xticks(range(1, 14))
     ax.set_xlim(0.4, 13.6)
     ax.set_ylim(0, max(r["impact_pct_pts"] for r in done) * 1.12)
