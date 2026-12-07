@@ -31,5 +31,10 @@
     "pdf": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig27_swings_by_team.pdf",
     "svg": "/home/claude/weekly_waiver/playoff_race/live13/../out/fig27_swings_by_team.svg"
   },
-  "lint": []
+  "lint": [
+    {
+      "severity": "error",
+      "message": "Text overlaps: 'Tate +14.8 (Interns)' and '-10'."
+    }
+  ]
 }

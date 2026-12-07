@@ -67,7 +67,8 @@ ax.grid(axis="y", color="#e5e5e5", lw=0.8)
 ax.set_xlim(right=last_t + timedelta(minutes=55))
 ax.set_ylabel("Chance of making the playoffs")
 ax.set_xlabel(f"Sunday, Dec 6 (ET), through {last_t.strftime('%I:%M %p').lstrip('0')}")
-fig.suptitle("Two playoff spots, four teams: Week 13 odds through Sunday afternoon",
+part = "afternoon" if last_t.hour < 18 else "evening"
+fig.suptitle(f"Two playoff spots, four teams: Week 13 odds through Sunday {part}",
              x=0.06, ha="left", fontsize=14, fontweight="bold")
 ax.set_title("Always Call Tails and Fearsome Creatures are locked in. Odds rebuilt every 5 minutes "
              "from ESPN play-by-play and projections.", loc="left", fontsize=9.5, color="#555")

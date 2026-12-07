@@ -1,101 +1,101 @@
 snapshot_utc,team,slot,player,nfl,game_state,period,clock,so_far,projected,share_left,est_remaining,est_final
-2026-12-06T21:15:28Z,Always Call Tails,QB,Brock Purdy,SF,FINAL,4,0:00,29.36,20.43,0.0,0.0,29.36
-2026-12-06T21:15:28Z,Always Call Tails,RB,Kenneth Walker III,KC,FINAL,4,0:00,17.5,16.54,0.0,0.0,17.5
-2026-12-06T21:15:28Z,Always Call Tails,RB,Tony Pollard,TEN,FINAL,4,0:00,11.2,15.42,0.0,0.0,11.2
-2026-12-06T21:15:28Z,Always Call Tails,WR,Ja'Marr Chase,CIN,IN_PROGRESS,4,3:20,23.2,16.96,0.056,0.94,24.14
-2026-12-06T21:15:28Z,Always Call Tails,WR,Nico Collins,HOU,SCHEDULED,0,0:00,0,10.31,1.0,10.31,10.31
-2026-12-06T21:15:28Z,Always Call Tails,WR,Matthew Golden,GB,FINAL,4,0:00,22.6,13.55,0.0,0.0,22.6
-2026-12-06T21:15:28Z,Always Call Tails,TE,T.J. Hockenson,MIN,SCHEDULED,0,0:00,0,12.06,1.0,12.06,12.06
-2026-12-06T21:15:28Z,Always Call Tails,FLEX,Kyle Pitts Sr.,ATL,FINAL,4,0:00,7.4,8.51,0.0,0.0,7.4
-2026-12-06T21:15:28Z,Always Call Tails,D/ST,Bills D/ST,BUF,SCHEDULED,0,0:00,0,7.39,1.0,7.39,7.39
-2026-12-06T21:15:28Z,Always Call Tails,K,Jake Bates,DET,FINAL,4,0:00,7,9.99,0.0,0.0,7.0
-2026-12-06T21:15:28Z,Chancellor's Chumps,QB,Bryce Young,CAR,SCHEDULED,0,0:00,0,14.65,1.0,14.65,14.65
-2026-12-06T21:15:28Z,Chancellor's Chumps,RB,Jahmyr Gibbs,DET,FINAL,4,0:00,21.0,26.28,0.0,0.0,21.0
-2026-12-06T21:15:28Z,Chancellor's Chumps,RB,D'Andre Swift,CHI,FINAL,4,0:00,3.5,12.58,0.0,0.0,3.5
-2026-12-06T21:15:28Z,Chancellor's Chumps,WR,Emeka Egbuka,TB,FINAL,4,0:00,8.2,9.88,0.0,0.0,8.2
-2026-12-06T21:15:28Z,Chancellor's Chumps,WR,Jordan Addison,MIN,SCHEDULED,0,0:00,0,8.72,1.0,8.72,8.72
-2026-12-06T21:15:28Z,Chancellor's Chumps,WR,Stefon Diggs,WSH,FINAL,4,0:00,4.5,10.48,0.0,0.0,4.5
-2026-12-06T21:15:28Z,Chancellor's Chumps,TE,AJ Barner,SEA,SCHEDULED,0,0:00,0,9.49,1.0,9.49,9.49
-2026-12-06T21:15:28Z,Chancellor's Chumps,FLEX,Jacory Croskey-Merritt,WSH,FINAL,4,0:00,11.4,11.84,0.0,0.0,11.4
-2026-12-06T21:15:28Z,Chancellor's Chumps,D/ST,Buccaneers D/ST,TB,FINAL,4,0:00,11,7.1,0.0,0.0,11.0
-2026-12-06T21:15:28Z,Chancellor's Chumps,K,Tyler Bass,BUF,SCHEDULED,0,0:00,0,11.04,1.0,11.04,11.04
-2026-12-06T21:15:28Z,Fearsome Creatures,QB,Dak Prescott,DAL,SCHEDULED,0,0:00,0,17.27,1.0,17.27,17.27
-2026-12-06T21:15:28Z,Fearsome Creatures,RB,Blake Corum,LAR,FINAL,4,0:00,12.0,14.12,0.0,0.0,12.0
-2026-12-06T21:15:28Z,Fearsome Creatures,RB,Jonah Coleman,DEN,IN_PROGRESS,1,9:44,2.0,14.38,0.912,13.12,15.12
-2026-12-06T21:15:28Z,Fearsome Creatures,WR,Amon-Ra St. Brown,DET,FINAL,4,0:00,9.1,15.34,0.0,0.0,9.1
-2026-12-06T21:15:28Z,Fearsome Creatures,WR,KC Concepcion,CLE,IN_PROGRESS,4,3:20,15.9,7.34,0.056,0.41,16.31
-2026-12-06T21:15:28Z,Fearsome Creatures,WR,Christian Watson,GB,FINAL,4,0:00,18.3,12.07,0.0,0.0,18.3
-2026-12-06T21:15:28Z,Fearsome Creatures,TE,George Kittle,SF,FINAL,4,0:00,14.8,13.95,0.0,0.0,14.8
-2026-12-06T21:15:28Z,Fearsome Creatures,FLEX,Germie Bernard,PIT,SCHEDULED,0,0:00,0,5.27,1.0,5.27,5.27
-2026-12-06T21:15:28Z,Fearsome Creatures,D/ST,Packers D/ST,GB,FINAL,4,0:00,10,7.12,0.0,0.0,10.0
-2026-12-06T21:15:28Z,Fearsome Creatures,K,Cairo Santos,CHI,FINAL,4,0:00,9,6.84,0.0,0.0,9.0
-2026-12-06T21:15:28Z,Grim Keeper,QB,Patrick Mahomes,KC,FINAL,4,0:00,13.2,14.56,0.0,0.0,13.2
-2026-12-06T21:15:28Z,Grim Keeper,RB,Bijan Robinson,ATL,FINAL,4,0:00,12.2,19.42,0.0,0.0,12.2
-2026-12-06T21:15:28Z,Grim Keeper,RB,Rhamondre Stevenson,NE,SCHEDULED,0,0:00,0,12.89,1.0,12.89,12.89
-2026-12-06T21:15:28Z,Grim Keeper,WR,Rome Odunze,CHI,FINAL,4,0:00,27.4,9.29,0.0,0.0,27.4
-2026-12-06T21:15:28Z,Grim Keeper,WR,DeMario Douglas,NE,SCHEDULED,0,0:00,0,5.41,1.0,5.41,5.41
-2026-12-06T21:15:28Z,Grim Keeper,WR,Josh Cameron,JAX,FINAL,4,0:00,2.5,8.47,0.0,0.0,2.5
-2026-12-06T21:15:28Z,Grim Keeper,TE,Mike Gesicki,CIN,IN_PROGRESS,4,3:20,2.2,8.05,0.056,0.45,2.65
-2026-12-06T21:15:28Z,Grim Keeper,FLEX,Kyle Monangai,CHI,FINAL,4,0:00,7.3,7.89,0.0,0.0,7.3
-2026-12-06T21:15:28Z,Grim Keeper,D/ST,Jaguars D/ST,JAX,FINAL,4,0:00,1,5.56,0.0,0.0,1.0
-2026-12-06T21:15:28Z,Grim Keeper,K,Chris Boswell,PIT,SCHEDULED,0,0:00,0,8.15,1.0,8.15,8.15
-2026-12-06T21:15:28Z,Hounds of Higgins,QB,Jordan Love,GB,FINAL,4,0:00,23.76,16.51,0.0,0.0,23.76
-2026-12-06T21:15:28Z,Hounds of Higgins,RB,Samaje Perine,CIN,IN_PROGRESS,4,3:20,5.7,8.24,0.056,0.46,6.16
-2026-12-06T21:15:28Z,Hounds of Higgins,RB,Ameer Abdullah,JAX,FINAL,4,0:00,7.9,7.8,0.0,0.0,7.9
-2026-12-06T21:15:28Z,Hounds of Higgins,WR,CeeDee Lamb,DAL,SCHEDULED,0,0:00,0,16.75,1.0,16.75,16.75
-2026-12-06T21:15:28Z,Hounds of Higgins,WR,Khalil Shakir,BUF,SCHEDULED,0,0:00,0,8.65,1.0,8.65,8.65
-2026-12-06T21:15:28Z,Hounds of Higgins,WR,Malachi Fields,NYG,FINAL,4,0:00,3.4,8.51,0.0,0.0,3.4
-2026-12-06T21:15:28Z,Hounds of Higgins,TE,Travis Kelce,KC,FINAL,4,0:00,6.4,11.15,0.0,0.0,6.4
-2026-12-06T21:15:28Z,Hounds of Higgins,FLEX,Tee Higgins,CIN,IN_PROGRESS,4,3:20,0,0,0.056,0.0,0.0
-2026-12-06T21:15:28Z,Hounds of Higgins,D/ST,Broncos D/ST,DEN,IN_PROGRESS,1,9:44,10,7.62,0.912,0.0,10.0
-2026-12-06T21:15:28Z,Hounds of Higgins,K,Dominic Zvada,NYG,FINAL,4,0:00,5,10.11,0.0,0.0,5.0
-2026-12-06T21:15:28Z,Mahomes Cookin,QB,Jared Goff,DET,FINAL,4,0:00,15.32,18.69,0.0,0.0,15.32
-2026-12-06T21:15:28Z,Mahomes Cookin,RB,Christian McCaffrey,SF,FINAL,4,0:00,22.3,17.97,0.0,0.0,22.3
-2026-12-06T21:15:28Z,Mahomes Cookin,RB,James Cook III,BUF,SCHEDULED,0,0:00,0,17.58,1.0,17.58,17.58
-2026-12-06T21:15:28Z,Mahomes Cookin,WR,Ladd McConkey,LAC,FINAL,4,0:00,14.2,8.81,0.0,0.0,14.2
-2026-12-06T21:15:28Z,Mahomes Cookin,WR,DJ Moore,BUF,SCHEDULED,0,0:00,0,11.48,1.0,11.48,11.48
-2026-12-06T21:15:28Z,Mahomes Cookin,WR,George Pickens,DAL,SCHEDULED,0,0:00,0,12.22,1.0,12.22,12.22
-2026-12-06T21:15:28Z,Mahomes Cookin,TE,Isaiah Likely,NYG,FINAL,4,0:00,18.7,11.2,0.0,0.0,18.7
-2026-12-06T21:15:28Z,Mahomes Cookin,FLEX,Jordan Mason,MIN,SCHEDULED,0,0:00,0,10.39,1.0,10.39,10.39
-2026-12-06T21:15:28Z,Mahomes Cookin,D/ST,Eagles D/ST,PHI,IN_PROGRESS,1,8:05,8,6.86,0.885,0.0,8.0
-2026-12-06T21:15:28Z,Mahomes Cookin,K,Drew Stevens,WSH,FINAL,4,0:00,10,9.02,0.0,0.0,10.0
-2026-12-06T21:15:28Z,Rather be skiing,QB,Jayden Daniels,WSH,FINAL,4,0:00,0.4,21.63,0.0,0.0,0.4
-2026-12-06T21:15:28Z,Rather be skiing,RB,Travis Etienne Jr.,NO,FINAL,4,0:00,12.9,11.65,0.0,0.0,12.9
-2026-12-06T21:15:28Z,Rather be skiing,RB,Tyler Allgeier,ARI,IN_PROGRESS,1,8:05,8.6,11.68,0.885,10.33,18.93
-2026-12-06T21:15:28Z,Rather be skiing,WR,Jaxon Smith-Njigba,SEA,SCHEDULED,0,0:00,0,20.97,1.0,20.97,20.97
-2026-12-06T21:15:28Z,Rather be skiing,WR,Malik Nabers,NYG,FINAL,4,0:00,3.7,12.54,0.0,0.0,3.7
-2026-12-06T21:15:28Z,Rather be skiing,WR,Brian Thomas Jr.,JAX,FINAL,4,0:00,0,6.27,0.0,0.0,0.0
-2026-12-06T21:15:28Z,Rather be skiing,TE,Brenton Strange,JAX,FINAL,4,0:00,0,0,0.0,0.0,0.0
-2026-12-06T21:15:28Z,Rather be skiing,FLEX,David Montgomery,HOU,SCHEDULED,0,0:00,0,8.2,1.0,8.2,8.2
-2026-12-06T21:15:28Z,Rather be skiing,D/ST,Ravens D/ST,BYE,BYE,0,,0,0,0.0,0.0,0.0
-2026-12-06T21:15:28Z,Rather be skiing,K,Harrison Butker,KC,FINAL,4,0:00,0,0,0.0,0.0,0.0
-2026-12-06T21:15:28Z,The Zorpwave Initiative,QB,C.J. Stroud,HOU,SCHEDULED,0,0:00,0,15.19,1.0,15.19,15.19
-2026-12-06T21:15:28Z,The Zorpwave Initiative,RB,Chase Brown,CIN,IN_PROGRESS,4,3:20,8.3,10.99,0.056,0.61,8.91
-2026-12-06T21:15:28Z,The Zorpwave Initiative,RB,Chuba Hubbard,CAR,SCHEDULED,0,0:00,0,17.75,1.0,17.75,17.75
-2026-12-06T21:15:28Z,The Zorpwave Initiative,WR,DeVonta Smith,PHI,IN_PROGRESS,1,8:05,0,13.72,0.885,12.14,12.14
-2026-12-06T21:15:28Z,The Zorpwave Initiative,WR,Jalen Coker,CAR,SCHEDULED,0,0:00,0,9.57,1.0,9.57,9.57
-2026-12-06T21:15:28Z,The Zorpwave Initiative,WR,Jakobi Meyers,JAX,FINAL,4,0:00,12.8,10.37,0.0,0.0,12.8
-2026-12-06T21:15:28Z,The Zorpwave Initiative,TE,Trey McBride,ARI,IN_PROGRESS,1,8:05,0,15.28,0.885,13.52,13.52
-2026-12-06T21:15:28Z,The Zorpwave Initiative,FLEX,Aaron Jones Sr.,MIN,SCHEDULED,0,0:00,0,9.88,1.0,9.88,9.88
-2026-12-06T21:15:28Z,The Zorpwave Initiative,D/ST,Steelers D/ST,PIT,SCHEDULED,0,0:00,0,5.88,1.0,5.88,5.88
-2026-12-06T21:15:28Z,The Zorpwave Initiative,K,Brandon Aubrey,DAL,SCHEDULED,0,0:00,0,9.96,1.0,9.96,9.96
-2026-12-06T21:15:28Z,Unpaid Interns,QB,Sam Darnold,SEA,SCHEDULED,0,0:00,0,17.86,1.0,17.86,17.86
-2026-12-06T21:15:28Z,Unpaid Interns,RB,Jaylen Warren,PIT,SCHEDULED,0,0:00,0,12.68,1.0,12.68,12.68
-2026-12-06T21:15:28Z,Unpaid Interns,RB,Woody Marks,HOU,SCHEDULED,0,0:00,0,6.15,1.0,6.15,6.15
-2026-12-06T21:15:28Z,Unpaid Interns,WR,Drake London,ATL,FINAL,4,0:00,18.8,12.86,0.0,0.0,18.8
-2026-12-06T21:15:28Z,Unpaid Interns,WR,Carnell Tate,TEN,FINAL,4,0:00,27.7,10.22,0.0,0.0,27.7
-2026-12-06T21:15:28Z,Unpaid Interns,WR,DK Metcalf,PIT,SCHEDULED,0,0:00,0,8.3,1.0,8.3,8.3
-2026-12-06T21:15:28Z,Unpaid Interns,TE,Chig Okonkwo,WSH,FINAL,4,0:00,3.2,8.94,0.0,0.0,3.2
-2026-12-06T21:15:28Z,Unpaid Interns,FLEX,Tucker Kraft,GB,FINAL,4,0:00,3.7,9.41,0.0,0.0,3.7
-2026-12-06T21:15:28Z,Unpaid Interns,D/ST,Texans D/ST,HOU,SCHEDULED,0,0:00,0,5.66,1.0,5.66,5.66
-2026-12-06T21:15:28Z,Unpaid Interns,K,Cam Little,JAX,FINAL,4,0:00,3,9.92,0.0,0.0,3.0
-2026-12-06T21:15:28Z,nondescript humans,QB,Trevor Lawrence,JAX,FINAL,4,0:00,10.56,17.18,0.0,0.0,10.56
-2026-12-06T21:15:28Z,nondescript humans,RB,Bucky Irving,TB,FINAL,4,0:00,19.3,20.88,0.0,0.0,19.3
-2026-12-06T21:15:28Z,nondescript humans,RB,Zach Charbonnet,SEA,SCHEDULED,0,0:00,0,15.17,1.0,15.17,15.17
-2026-12-06T21:15:28Z,nondescript humans,WR,Jameson Williams,DET,FINAL,4,0:00,2.9,10.79,0.0,0.0,2.9
-2026-12-06T21:15:28Z,nondescript humans,WR,Chris Olave,NO,FINAL,4,0:00,1.4,11.05,0.0,0.0,1.4
-2026-12-06T21:15:28Z,nondescript humans,WR,Elic Ayomanor,TEN,FINAL,4,0:00,9.4,7,0.0,0.0,9.4
-2026-12-06T21:15:28Z,nondescript humans,TE,Sam LaPorta,DET,FINAL,4,0:00,5.3,10.81,0.0,0.0,5.3
-2026-12-06T21:15:28Z,nondescript humans,FLEX,Saquon Barkley,PHI,IN_PROGRESS,1,8:05,0,12.29,0.885,10.87,10.87
-2026-12-06T21:15:28Z,nondescript humans,D/ST,49ers D/ST,SF,FINAL,4,0:00,7,6.82,0.0,0.0,7.0
-2026-12-06T21:15:28Z,nondescript humans,K,Chase McLaughlin,TB,FINAL,4,0:00,10,9.13,0.0,0.0,10.0
+2026-12-07T01:23:40Z,Always Call Tails,QB,Brock Purdy,SF,FINAL,4,0:00,29.36,20.43,0.0,0.0,29.36
+2026-12-07T01:23:40Z,Always Call Tails,RB,Kenneth Walker III,KC,FINAL,4,0:00,17.5,16.54,0.0,0.0,17.5
+2026-12-07T01:23:40Z,Always Call Tails,RB,Tony Pollard,TEN,FINAL,4,0:00,11.2,15.42,0.0,0.0,11.2
+2026-12-07T01:23:40Z,Always Call Tails,WR,Ja'Marr Chase,CIN,FINAL,4,0:00,23.2,16.96,0.0,0.0,23.2
+2026-12-07T01:23:40Z,Always Call Tails,WR,Nico Collins,HOU,IN_PROGRESS,1,15:00,0,10.31,1.0,10.31,10.31
+2026-12-07T01:23:40Z,Always Call Tails,WR,Matthew Golden,GB,FINAL,4,0:00,22.6,13.55,0.0,0.0,22.6
+2026-12-07T01:23:40Z,Always Call Tails,TE,T.J. Hockenson,MIN,FINAL,4,0:00,10.8,12.06,0.0,0.0,10.8
+2026-12-07T01:23:40Z,Always Call Tails,FLEX,Kyle Pitts Sr.,ATL,FINAL,4,0:00,7.4,8.51,0.0,0.0,7.4
+2026-12-07T01:23:40Z,Always Call Tails,D/ST,Bills D/ST,BUF,FINAL,4,0:00,4,7.39,0.0,0.0,4.0
+2026-12-07T01:23:40Z,Always Call Tails,K,Jake Bates,DET,FINAL,4,0:00,7,9.99,0.0,0.0,7.0
+2026-12-07T01:23:40Z,Chancellor's Chumps,QB,Bryce Young,CAR,FINAL,4,0:00,20.2,14.65,0.0,0.0,20.2
+2026-12-07T01:23:40Z,Chancellor's Chumps,RB,Jahmyr Gibbs,DET,FINAL,4,0:00,21.0,26.28,0.0,0.0,21.0
+2026-12-07T01:23:40Z,Chancellor's Chumps,RB,D'Andre Swift,CHI,FINAL,4,0:00,3.5,12.58,0.0,0.0,3.5
+2026-12-07T01:23:40Z,Chancellor's Chumps,WR,Emeka Egbuka,TB,FINAL,4,0:00,8.2,9.88,0.0,0.0,8.2
+2026-12-07T01:23:40Z,Chancellor's Chumps,WR,Jordan Addison,MIN,FINAL,4,0:00,4.1,8.72,0.0,0.0,4.1
+2026-12-07T01:23:40Z,Chancellor's Chumps,WR,Stefon Diggs,WSH,FINAL,4,0:00,4.5,10.48,0.0,0.0,4.5
+2026-12-07T01:23:40Z,Chancellor's Chumps,TE,AJ Barner,SEA,SCHEDULED,0,0:00,0,9.49,1.0,9.49,9.49
+2026-12-07T01:23:40Z,Chancellor's Chumps,FLEX,Jacory Croskey-Merritt,WSH,FINAL,4,0:00,11.4,11.84,0.0,0.0,11.4
+2026-12-07T01:23:40Z,Chancellor's Chumps,D/ST,Buccaneers D/ST,TB,FINAL,4,0:00,11,7.1,0.0,0.0,11.0
+2026-12-07T01:23:40Z,Chancellor's Chumps,K,Tyler Bass,BUF,FINAL,4,0:00,7,11.04,0.0,0.0,7.0
+2026-12-07T01:23:40Z,Fearsome Creatures,QB,Dak Prescott,DAL,SCHEDULED,0,0:00,0,17.27,1.0,17.27,17.27
+2026-12-07T01:23:40Z,Fearsome Creatures,RB,Blake Corum,LAR,FINAL,4,0:00,12.0,14.12,0.0,0.0,12.0
+2026-12-07T01:23:40Z,Fearsome Creatures,RB,Jonah Coleman,DEN,FINAL,4,0:00,15.8,14.38,0.0,0.0,15.8
+2026-12-07T01:23:40Z,Fearsome Creatures,WR,Amon-Ra St. Brown,DET,FINAL,4,0:00,9.1,15.34,0.0,0.0,9.1
+2026-12-07T01:23:40Z,Fearsome Creatures,WR,KC Concepcion,CLE,FINAL,4,0:00,15.9,7.34,0.0,0.0,15.9
+2026-12-07T01:23:40Z,Fearsome Creatures,WR,Christian Watson,GB,FINAL,4,0:00,18.3,12.07,0.0,0.0,18.3
+2026-12-07T01:23:40Z,Fearsome Creatures,TE,George Kittle,SF,FINAL,4,0:00,14.8,13.95,0.0,0.0,14.8
+2026-12-07T01:23:40Z,Fearsome Creatures,FLEX,Germie Bernard,PIT,IN_PROGRESS,1,15:00,0,5.27,1.0,5.27,5.27
+2026-12-07T01:23:40Z,Fearsome Creatures,D/ST,Packers D/ST,GB,FINAL,4,0:00,10,7.12,0.0,0.0,10.0
+2026-12-07T01:23:40Z,Fearsome Creatures,K,Cairo Santos,CHI,FINAL,4,0:00,9,6.84,0.0,0.0,9.0
+2026-12-07T01:23:40Z,Grim Keeper,QB,Patrick Mahomes,KC,FINAL,4,0:00,13.2,14.56,0.0,0.0,13.2
+2026-12-07T01:23:40Z,Grim Keeper,RB,Bijan Robinson,ATL,FINAL,4,0:00,12.2,19.42,0.0,0.0,12.2
+2026-12-07T01:23:40Z,Grim Keeper,RB,Rhamondre Stevenson,NE,FINAL,4,0:00,13.6,12.89,0.0,0.0,13.6
+2026-12-07T01:23:40Z,Grim Keeper,WR,Rome Odunze,CHI,FINAL,4,0:00,27.4,9.29,0.0,0.0,27.4
+2026-12-07T01:23:40Z,Grim Keeper,WR,DeMario Douglas,NE,FINAL,4,0:00,10.1,5.41,0.0,0.0,10.1
+2026-12-07T01:23:40Z,Grim Keeper,WR,Josh Cameron,JAX,FINAL,4,0:00,2.5,8.47,0.0,0.0,2.5
+2026-12-07T01:23:40Z,Grim Keeper,TE,Mike Gesicki,CIN,FINAL,4,0:00,2.2,8.05,0.0,0.0,2.2
+2026-12-07T01:23:40Z,Grim Keeper,FLEX,Kyle Monangai,CHI,FINAL,4,0:00,7.3,7.89,0.0,0.0,7.3
+2026-12-07T01:23:40Z,Grim Keeper,D/ST,Jaguars D/ST,JAX,FINAL,4,0:00,1,5.56,0.0,0.0,1.0
+2026-12-07T01:23:40Z,Grim Keeper,K,Chris Boswell,PIT,IN_PROGRESS,1,15:00,0,8.15,1.0,8.15,8.15
+2026-12-07T01:23:40Z,Hounds of Higgins,QB,Jordan Love,GB,FINAL,4,0:00,23.76,16.51,0.0,0.0,23.76
+2026-12-07T01:23:40Z,Hounds of Higgins,RB,Samaje Perine,CIN,FINAL,4,0:00,5.7,8.24,0.0,0.0,5.7
+2026-12-07T01:23:40Z,Hounds of Higgins,RB,Ameer Abdullah,JAX,FINAL,4,0:00,7.9,7.8,0.0,0.0,7.9
+2026-12-07T01:23:40Z,Hounds of Higgins,WR,CeeDee Lamb,DAL,SCHEDULED,0,0:00,0,16.75,1.0,16.75,16.75
+2026-12-07T01:23:40Z,Hounds of Higgins,WR,Khalil Shakir,BUF,FINAL,4,0:00,17.5,8.65,0.0,0.0,17.5
+2026-12-07T01:23:40Z,Hounds of Higgins,WR,Malachi Fields,NYG,FINAL,4,0:00,3.4,8.51,0.0,0.0,3.4
+2026-12-07T01:23:40Z,Hounds of Higgins,TE,Travis Kelce,KC,FINAL,4,0:00,6.4,11.15,0.0,0.0,6.4
+2026-12-07T01:23:40Z,Hounds of Higgins,FLEX,Tee Higgins,CIN,FINAL,4,0:00,0,0,0.0,0.0,0.0
+2026-12-07T01:23:40Z,Hounds of Higgins,D/ST,Broncos D/ST,DEN,FINAL,4,0:00,9,7.62,0.0,0.0,9.0
+2026-12-07T01:23:40Z,Hounds of Higgins,K,Dominic Zvada,NYG,FINAL,4,0:00,5,10.11,0.0,0.0,5.0
+2026-12-07T01:23:40Z,Mahomes Cookin,QB,Jared Goff,DET,FINAL,4,0:00,15.32,18.69,0.0,0.0,15.32
+2026-12-07T01:23:40Z,Mahomes Cookin,RB,Christian McCaffrey,SF,FINAL,4,0:00,22.3,17.97,0.0,0.0,22.3
+2026-12-07T01:23:40Z,Mahomes Cookin,RB,James Cook III,BUF,FINAL,4,0:00,13.3,17.58,0.0,0.0,13.3
+2026-12-07T01:23:40Z,Mahomes Cookin,WR,Ladd McConkey,LAC,FINAL,4,0:00,14.2,8.81,0.0,0.0,14.2
+2026-12-07T01:23:40Z,Mahomes Cookin,WR,DJ Moore,BUF,FINAL,4,0:00,5.5,11.48,0.0,0.0,5.5
+2026-12-07T01:23:40Z,Mahomes Cookin,WR,George Pickens,DAL,SCHEDULED,0,0:00,0,12.22,1.0,12.22,12.22
+2026-12-07T01:23:40Z,Mahomes Cookin,TE,Isaiah Likely,NYG,FINAL,4,0:00,18.7,11.2,0.0,0.0,18.7
+2026-12-07T01:23:40Z,Mahomes Cookin,FLEX,Jordan Mason,MIN,FINAL,4,0:00,11.5,10.39,0.0,0.0,11.5
+2026-12-07T01:23:40Z,Mahomes Cookin,D/ST,Eagles D/ST,PHI,FINAL,4,0:00,8,6.86,0.0,0.0,8.0
+2026-12-07T01:23:40Z,Mahomes Cookin,K,Drew Stevens,WSH,FINAL,4,0:00,10,9.02,0.0,0.0,10.0
+2026-12-07T01:23:40Z,Rather be skiing,QB,Jayden Daniels,WSH,FINAL,4,0:00,0.4,21.63,0.0,0.0,0.4
+2026-12-07T01:23:40Z,Rather be skiing,RB,Travis Etienne Jr.,NO,FINAL,4,0:00,12.9,11.65,0.0,0.0,12.9
+2026-12-07T01:23:40Z,Rather be skiing,RB,Tyler Allgeier,ARI,FINAL,4,0:00,21.4,11.68,0.0,0.0,21.4
+2026-12-07T01:23:40Z,Rather be skiing,WR,Jaxon Smith-Njigba,SEA,SCHEDULED,0,0:00,0,20.97,1.0,20.97,20.97
+2026-12-07T01:23:40Z,Rather be skiing,WR,Malik Nabers,NYG,FINAL,4,0:00,3.7,12.54,0.0,0.0,3.7
+2026-12-07T01:23:40Z,Rather be skiing,WR,Brian Thomas Jr.,JAX,FINAL,4,0:00,0,6.27,0.0,0.0,0.0
+2026-12-07T01:23:40Z,Rather be skiing,TE,Brenton Strange,JAX,FINAL,4,0:00,0,0,0.0,0.0,0.0
+2026-12-07T01:23:40Z,Rather be skiing,FLEX,David Montgomery,HOU,IN_PROGRESS,1,15:00,0,8.2,1.0,8.2,8.2
+2026-12-07T01:23:40Z,Rather be skiing,D/ST,Ravens D/ST,BYE,BYE,0,,0,0,0.0,0.0,0.0
+2026-12-07T01:23:40Z,Rather be skiing,K,Harrison Butker,KC,FINAL,4,0:00,0,0,0.0,0.0,0.0
+2026-12-07T01:23:40Z,The Zorpwave Initiative,QB,C.J. Stroud,HOU,IN_PROGRESS,1,15:00,0,15.19,1.0,15.19,15.19
+2026-12-07T01:23:40Z,The Zorpwave Initiative,RB,Chase Brown,CIN,FINAL,4,0:00,8.3,10.99,0.0,0.0,8.3
+2026-12-07T01:23:40Z,The Zorpwave Initiative,RB,Chuba Hubbard,CAR,FINAL,4,0:00,11.2,17.75,0.0,0.0,11.2
+2026-12-07T01:23:40Z,The Zorpwave Initiative,WR,DeVonta Smith,PHI,FINAL,4,0:00,14.0,13.72,0.0,0.0,14.0
+2026-12-07T01:23:40Z,The Zorpwave Initiative,WR,Jalen Coker,CAR,FINAL,4,0:00,1.5,9.57,0.0,0.0,1.5
+2026-12-07T01:23:40Z,The Zorpwave Initiative,WR,Jakobi Meyers,JAX,FINAL,4,0:00,12.8,10.37,0.0,0.0,12.8
+2026-12-07T01:23:40Z,The Zorpwave Initiative,TE,Trey McBride,ARI,FINAL,4,0:00,13.4,15.28,0.0,0.0,13.4
+2026-12-07T01:23:40Z,The Zorpwave Initiative,FLEX,Aaron Jones Sr.,MIN,FINAL,4,0:00,15.8,9.88,0.0,0.0,15.8
+2026-12-07T01:23:40Z,The Zorpwave Initiative,D/ST,Steelers D/ST,PIT,IN_PROGRESS,1,15:00,10,5.88,1.0,5.88,15.88
+2026-12-07T01:23:40Z,The Zorpwave Initiative,K,Brandon Aubrey,DAL,SCHEDULED,0,0:00,0,9.96,1.0,9.96,9.96
+2026-12-07T01:23:40Z,Unpaid Interns,QB,Sam Darnold,SEA,SCHEDULED,0,0:00,0,17.86,1.0,17.86,17.86
+2026-12-07T01:23:40Z,Unpaid Interns,RB,Jaylen Warren,PIT,IN_PROGRESS,1,15:00,0,12.68,1.0,12.68,12.68
+2026-12-07T01:23:40Z,Unpaid Interns,RB,Woody Marks,HOU,IN_PROGRESS,1,15:00,0,6.15,1.0,6.15,6.15
+2026-12-07T01:23:40Z,Unpaid Interns,WR,Drake London,ATL,FINAL,4,0:00,18.8,12.86,0.0,0.0,18.8
+2026-12-07T01:23:40Z,Unpaid Interns,WR,Carnell Tate,TEN,FINAL,4,0:00,27.7,10.22,0.0,0.0,27.7
+2026-12-07T01:23:40Z,Unpaid Interns,WR,DK Metcalf,PIT,IN_PROGRESS,1,15:00,0,8.3,1.0,8.3,8.3
+2026-12-07T01:23:40Z,Unpaid Interns,TE,Chig Okonkwo,WSH,FINAL,4,0:00,3.2,8.94,0.0,0.0,3.2
+2026-12-07T01:23:40Z,Unpaid Interns,FLEX,Tucker Kraft,GB,FINAL,4,0:00,3.7,9.41,0.0,0.0,3.7
+2026-12-07T01:23:40Z,Unpaid Interns,D/ST,Texans D/ST,HOU,IN_PROGRESS,1,15:00,10,5.66,1.0,5.66,15.66
+2026-12-07T01:23:40Z,Unpaid Interns,K,Cam Little,JAX,FINAL,4,0:00,3,9.92,0.0,0.0,3.0
+2026-12-07T01:23:40Z,nondescript humans,QB,Trevor Lawrence,JAX,FINAL,4,0:00,10.56,17.18,0.0,0.0,10.56
+2026-12-07T01:23:40Z,nondescript humans,RB,Bucky Irving,TB,FINAL,4,0:00,19.3,20.88,0.0,0.0,19.3
+2026-12-07T01:23:40Z,nondescript humans,RB,Zach Charbonnet,SEA,SCHEDULED,0,0:00,0,15.17,1.0,15.17,15.17
+2026-12-07T01:23:40Z,nondescript humans,WR,Jameson Williams,DET,FINAL,4,0:00,2.9,10.79,0.0,0.0,2.9
+2026-12-07T01:23:40Z,nondescript humans,WR,Chris Olave,NO,FINAL,4,0:00,1.4,11.05,0.0,0.0,1.4
+2026-12-07T01:23:40Z,nondescript humans,WR,Elic Ayomanor,TEN,FINAL,4,0:00,9.4,7,0.0,0.0,9.4
+2026-12-07T01:23:40Z,nondescript humans,TE,Sam LaPorta,DET,FINAL,4,0:00,5.3,10.81,0.0,0.0,5.3
+2026-12-07T01:23:40Z,nondescript humans,FLEX,Saquon Barkley,PHI,FINAL,4,0:00,23.3,12.29,0.0,0.0,23.3
+2026-12-07T01:23:40Z,nondescript humans,D/ST,49ers D/ST,SF,FINAL,4,0:00,7,6.82,0.0,0.0,7.0
+2026-12-07T01:23:40Z,nondescript humans,K,Chase McLaughlin,TB,FINAL,4,0:00,10,9.13,0.0,0.0,10.0
