@@ -1,0 +1,1 @@
+Stacked horizontal bars of meaningful games per team, split into wins and losses.

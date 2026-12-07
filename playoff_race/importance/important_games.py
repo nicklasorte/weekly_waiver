@@ -128,6 +128,11 @@ def run(n, seed):
                            p_home_win_pregame=round(float(hwin.mean()), 3),
                            impact_pct_pts=round(100 * impact, 1),
                            leverage_pct_pts=round(100 * lev, 1),
+                           home_stake=round(100 * float(p_home[h - 1] - p_away[h - 1]), 1),
+                           away_stake=round(100 * float(p_away[a - 1] - p_home[a - 1]), 1),
+                           others_stake=round(100 * float(np.abs(p_home - p_away).sum()
+                                                          - abs(p_home[h - 1] - p_away[h - 1])
+                                                          - abs(p_home[a - 1] - p_away[a - 1])), 1),
                            home_before=round(100 * float(p_before[h - 1]), 1),
                            home_after=round(100 * float(p_after[h - 1]), 1),
                            away_before=round(100 * float(p_before[a - 1]), 1),

@@ -1,0 +1,39 @@
+{
+  "theme": "modern",
+  "layout": "hero",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#1F5FA8",
+    "#8A939D",
+    "#FFFFFF"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Stacked horizontal bars of meaningful games per team, split into wins and losses.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig34_meaningful_by_team.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig34_meaningful_by_team.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig34_meaningful_by_team.svg"
+  },
+  "lint": [
+    {
+      "severity": "warn",
+      "message": "Mark color #FFFFFF has contrast 1.00:1; marks need 3:1."
+    }
+  ]
+}

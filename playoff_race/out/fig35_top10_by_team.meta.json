@@ -1,0 +1,38 @@
+{
+  "theme": "modern",
+  "layout": "hero",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    10.0,
+    10.5,
+    11.0,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#1F5FA8",
+    "#7FA3CF"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Network diagram: teams as circles sized by their number of top-ten games, lines for each top-ten game between the two teams.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig35_top10_by_team.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig35_top10_by_team.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig35_top10_by_team.svg"
+  },
+  "lint": [
+    {
+      "severity": "warn",
+      "message": "Mark color #7FA3CF has contrast 2.61:1; marks need 3:1."
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Network diagram: teams as circles sized by their number of top-ten games, lines for each top-ten game between the two teams.
