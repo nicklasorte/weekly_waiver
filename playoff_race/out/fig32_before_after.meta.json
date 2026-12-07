@@ -1,0 +1,33 @@
+{
+  "theme": "modern",
+  "layout": "hero",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#1F5FA8",
+    "#7A8089"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Arrow chart showing each top-ten game's effect on the winner's and loser's playoff odds.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig32_before_after.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig32_before_after.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig32_before_after.svg"
+  },
+  "lint": []
+}

@@ -1,0 +1,35 @@
+{
+  "theme": "modern",
+  "layout": "grid2x2",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.0,
+    8.5,
+    9.5,
+    11.5,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#0072B2",
+    "#009E73",
+    "#CC79A7",
+    "#D55E00"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Four small line charts, one per contending team, showing playoff odds by week with key games marked.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig30_contender_paths.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig30_contender_paths.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig30_contender_paths.svg"
+  },
+  "lint": []
+}

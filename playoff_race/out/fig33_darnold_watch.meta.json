@@ -1,0 +1,35 @@
+{
+  "theme": "modern",
+  "layout": "hero-right2",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    11.0,
+    11.5,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#1D1D1F",
+    "#4A4F57"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Bell curve of Sam Darnold's likely fantasy points with the threshold that decides the last playoff seat.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig33_darnold_watch.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig33_darnold_watch.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig33_darnold_watch.svg"
+  },
+  "lint": []
+}

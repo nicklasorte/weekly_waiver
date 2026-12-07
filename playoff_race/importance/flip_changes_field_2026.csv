@@ -1,0 +1,54 @@
+scenario,week,matchup_id,game,in_if_flipped,out_if_flipped
+Interns win,1,1,Pro Bowlers vs Mahomes Cookin,Hounds of Higgins,Mahomes Cookin
+Interns win,1,2,Hounds of Higgins vs The Zorpwave Initiative,Hounds of Higgins,Mahomes Cookin
+Interns win,1,3,Unpaid Interns vs Anton's Haircut,Hounds of Higgins,Unpaid Interns
+Interns win,2,9,Fearsome Creatures vs Hounds of Higgins,Hounds of Higgins,Mahomes Cookin
+Interns win,3,13,Anton's Haircut vs Mahomes Cookin,Hounds of Higgins,Mahomes Cookin
+Interns win,3,18,nondescript humans vs Always Call Tails,nondescript humans,Mahomes Cookin
+Interns win,4,19,Mahomes Cookin vs Fearsome Creatures,Hounds of Higgins,Mahomes Cookin
+Interns win,4,24,nondescript humans vs Unpaid Interns,nondescript humans,Unpaid Interns
+Interns win,5,25,Grim Keeper vs Mahomes Cookin,Hounds of Higgins,Mahomes Cookin
+Interns win,5,30,Hounds of Higgins vs Unpaid Interns,Hounds of Higgins,Unpaid Interns
+Interns win,6,35,Unpaid Interns vs The Zorpwave Initiative,The Zorpwave Initiative,Unpaid Interns
+Interns win,7,40,Fearsome Creatures vs Unpaid Interns,Hounds of Higgins,Unpaid Interns
+Interns win,7,41,Anton's Haircut vs Hounds of Higgins,Hounds of Higgins,Mahomes Cookin
+Interns win,8,44,nondescript humans vs Chancellor's Chumps,nondescript humans,Mahomes Cookin
+Interns win,10,55,Mahomes Cookin vs Unpaid Interns,Hounds of Higgins,Mahomes Cookin
+Interns win,10,56,Hounds of Higgins vs nondescript humans,nondescript humans,Mahomes Cookin
+Interns win,11,62,Unpaid Interns vs Pro Bowlers,Hounds of Higgins,Unpaid Interns
+Interns win,11,63,nondescript humans vs The Zorpwave Initiative,nondescript humans,Mahomes Cookin
+Interns win,12,67,Mahomes Cookin vs Pro Bowlers,Hounds of Higgins,Mahomes Cookin
+Interns win,12,68,The Zorpwave Initiative vs Hounds of Higgins,Hounds of Higgins,Mahomes Cookin
+Interns win,12,69,Anton's Haircut vs Unpaid Interns,Hounds of Higgins,Unpaid Interns
+Interns win,12,70,Fearsome Creatures vs nondescript humans,nondescript humans,Mahomes Cookin
+Interns win,13,73,The Zorpwave Initiative vs Mahomes Cookin,The Zorpwave Initiative,Mahomes Cookin
+Interns win,13,75,Hounds of Higgins vs Fearsome Creatures,Hounds of Higgins,Mahomes Cookin
+Grim Keeper wins,1,1,Pro Bowlers vs Mahomes Cookin,nondescript humans,Mahomes Cookin
+Grim Keeper wins,2,10,Grim Keeper vs Unpaid Interns,Unpaid Interns,Hounds of Higgins
+Grim Keeper wins,3,13,Anton's Haircut vs Mahomes Cookin,nondescript humans,Mahomes Cookin
+Grim Keeper wins,3,14,The Zorpwave Initiative vs Fearsome Creatures,The Zorpwave Initiative,Hounds of Higgins
+Grim Keeper wins,3,16,Hounds of Higgins vs Rather be skiing,nondescript humans,Hounds of Higgins
+Grim Keeper wins,3,17,Unpaid Interns vs Chancellor's Chumps,Unpaid Interns,Hounds of Higgins
+Grim Keeper wins,3,18,nondescript humans vs Always Call Tails,nondescript humans,Hounds of Higgins
+Grim Keeper wins,4,19,Mahomes Cookin vs Fearsome Creatures,nondescript humans,Mahomes Cookin
+Grim Keeper wins,4,23,Always Call Tails vs Hounds of Higgins,nondescript humans,Hounds of Higgins
+Grim Keeper wins,4,24,nondescript humans vs Unpaid Interns,nondescript humans,Hounds of Higgins
+Grim Keeper wins,5,25,Grim Keeper vs Mahomes Cookin,nondescript humans,Mahomes Cookin
+Grim Keeper wins,5,28,The Zorpwave Initiative vs Always Call Tails,The Zorpwave Initiative,Hounds of Higgins
+Grim Keeper wins,6,35,Unpaid Interns vs The Zorpwave Initiative,The Zorpwave Initiative,Hounds of Higgins
+Grim Keeper wins,6,36,Hounds of Higgins vs Pro Bowlers,nondescript humans,Hounds of Higgins
+Grim Keeper wins,7,42,The Zorpwave Initiative vs Pro Bowlers,The Zorpwave Initiative,Hounds of Higgins
+Grim Keeper wins,8,44,nondescript humans vs Chancellor's Chumps,nondescript humans,Hounds of Higgins
+Grim Keeper wins,8,45,Unpaid Interns vs Rather be skiing,Unpaid Interns,Hounds of Higgins
+Grim Keeper wins,8,46,Hounds of Higgins vs Grim Keeper,nondescript humans,Hounds of Higgins
+Grim Keeper wins,9,50,Always Call Tails vs Unpaid Interns,Unpaid Interns,Hounds of Higgins
+Grim Keeper wins,9,51,Chancellor's Chumps vs Hounds of Higgins,Chancellor's Chumps,Hounds of Higgins
+Grim Keeper wins,9,53,Grim Keeper vs The Zorpwave Initiative,The Zorpwave Initiative,Hounds of Higgins
+Grim Keeper wins,10,55,Mahomes Cookin vs Unpaid Interns,Unpaid Interns,Mahomes Cookin
+Grim Keeper wins,10,56,Hounds of Higgins vs nondescript humans,nondescript humans,Hounds of Higgins
+Grim Keeper wins,10,58,The Zorpwave Initiative vs Chancellor's Chumps,The Zorpwave Initiative,Hounds of Higgins
+Grim Keeper wins,11,61,Hounds of Higgins vs Mahomes Cookin,nondescript humans,Hounds of Higgins
+Grim Keeper wins,11,63,nondescript humans vs The Zorpwave Initiative,nondescript humans,Hounds of Higgins
+Grim Keeper wins,12,67,Mahomes Cookin vs Pro Bowlers,nondescript humans,Mahomes Cookin
+Grim Keeper wins,12,70,Fearsome Creatures vs nondescript humans,nondescript humans,Hounds of Higgins
+Grim Keeper wins,13,73,The Zorpwave Initiative vs Mahomes Cookin,The Zorpwave Initiative,Mahomes Cookin

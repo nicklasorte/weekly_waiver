@@ -1,0 +1,38 @@
+{
+  "theme": "modern",
+  "layout": "hero",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#1F5FA8",
+    "#B8BEC6"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Horizontal bar chart ranking the ten regular-season games with the largest total change in playoff odds.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig28_top10_games.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig28_top10_games.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig28_top10_games.svg"
+  },
+  "lint": [
+    {
+      "severity": "warn",
+      "message": "Mark color #B8BEC6 has contrast 1.87:1; marks need 3:1."
+    }
+  ]
+}

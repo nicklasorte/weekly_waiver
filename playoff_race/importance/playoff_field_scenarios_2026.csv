@@ -1,0 +1,25 @@
+scenario,seed,team,wins,losses,points_for,in_playoffs
+Interns win,1,Always Call Tails,11,2,1682.98,True
+Interns win,2,Fearsome Creatures,9,4,1642.05,True
+Interns win,3,Unpaid Interns,8,5,1481.88,True
+Interns win,4,Mahomes Cookin,7,6,1646.5,True
+Interns win,5,Hounds of Higgins,7,6,1536.21,False
+Interns win,6,nondescript humans,7,6,1471.33,False
+Interns win,7,The Zorpwave Initiative,6,7,1540.16,False
+Interns win,8,Chancellor's Chumps,6,7,1489.27,False
+Interns win,9,Pro Bowlers,5,8,1373.23,False
+Interns win,10,Grim Keeper,5,8,1271.44,False
+Interns win,11,Rather be skiing,4,9,1249.17,False
+Interns win,12,Anton's Haircut,3,10,1465.3,False
+Grim Keeper wins,1,Always Call Tails,11,2,1682.98,True
+Grim Keeper wins,2,Fearsome Creatures,9,4,1642.05,True
+Grim Keeper wins,3,Mahomes Cookin,7,6,1646.5,True
+Grim Keeper wins,4,Hounds of Higgins,7,6,1536.21,True
+Grim Keeper wins,5,nondescript humans,7,6,1471.33,False
+Grim Keeper wins,6,Unpaid Interns,7,6,1464.02,False
+Grim Keeper wins,7,The Zorpwave Initiative,6,7,1540.16,False
+Grim Keeper wins,8,Chancellor's Chumps,6,7,1489.27,False
+Grim Keeper wins,9,Grim Keeper,6,7,1271.44,False
+Grim Keeper wins,10,Pro Bowlers,5,8,1373.23,False
+Grim Keeper wins,11,Rather be skiing,4,9,1249.17,False
+Grim Keeper wins,12,Anton's Haircut,3,10,1465.3,False

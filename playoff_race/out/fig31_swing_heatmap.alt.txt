@@ -1,0 +1,1 @@
+Heat map of teams by week, colored by the change in each team's playoff odds from its own game.

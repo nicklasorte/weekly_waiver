@@ -1,0 +1,39 @@
+{
+  "theme": "modern",
+  "layout": "hero",
+  "page_inches": [
+    11,
+    6.5
+  ],
+  "dpi": 300,
+  "background": "#FFFFFF",
+  "marking": null,
+  "font_sizes_pt": [
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    12.5,
+    24.0
+  ],
+  "mark_colors": [
+    "#1F5FA8",
+    "#4A4F57",
+    "#B8BEC6"
+  ],
+  "accent": "#2457D6",
+  "context": "#828C9B",
+  "alt": "Dot plot of all regular-season games by week with impact on the vertical axis; the ten largest are numbered.",
+  "alt_supplied": true,
+  "files": {
+    "png": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig29_impact_timeline.png",
+    "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig29_impact_timeline.pdf",
+    "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig29_impact_timeline.svg"
+  },
+  "lint": [
+    {
+      "severity": "warn",
+      "message": "Mark color #B8BEC6 has contrast 1.87:1; marks need 3:1."
+    }
+  ]
+}
