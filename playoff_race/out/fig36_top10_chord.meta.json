@@ -19,14 +19,10 @@
     24.0
   ],
   "mark_colors": [
-    "#1B7F5A",
     "#1F5FA8",
-    "#5B6BBF",
-    "#6B6B6B",
-    "#8E5B8C",
-    "#9A5408",
-    "#B0457E",
-    "#C2410C"
+    "#8FB0D8",
+    "#C9CED5",
+    "#E6E9ED"
   ],
   "accent": "#2457D6",
   "context": "#828C9B",
@@ -37,5 +33,18 @@
     "pdf": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig36_top10_chord.pdf",
     "svg": "/home/claude/weekly_waiver/playoff_race/importance/../out/fig36_top10_chord.svg"
   },
-  "lint": []
+  "lint": [
+    {
+      "severity": "warn",
+      "message": "Mark color #8FB0D8 has contrast 2.24:1; marks need 3:1."
+    },
+    {
+      "severity": "warn",
+      "message": "Mark color #C9CED5 has contrast 1.58:1; marks need 3:1."
+    },
+    {
+      "severity": "warn",
+      "message": "Mark color #E6E9ED has contrast 1.22:1; marks need 3:1."
+    }
+  ]
 }

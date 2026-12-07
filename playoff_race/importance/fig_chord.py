@@ -17,7 +17,7 @@ from matplotlib.patches import FancyArrowPatch, PathPatch, Wedge
 from matplotlib.path import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fig_important_games import DARK, OUT, SHORT, OnePager  # noqa: E402
+from fig_important_games import ACCENT, DARK, OUT, SHORT, OnePager  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Ring order spreads each team's opponents across the circle so arrows sweep through the middle.
@@ -26,10 +26,10 @@ RING = ["Fearsome Creatures", "Unpaid Interns", "Hounds of Higgins", "nondescrip
         "Mahomes Cookin", "Chancellor's Chumps", "The Zorpwave Initiative", "Anton's Haircut",
         "NONE"]
 NONE = ["Always Call Tails", "Grim Keeper", "Pro Bowlers", "Rather be skiing"]   # no top-10 game
-# One color per team. Darker shades so arrows and labels read on white.
-COL = {"Fearsome Creatures": "#9A5408", "Chancellor's Chumps": "#8E5B8C", "Hounds of Higgins": "#1B7F5A",
-       "The Zorpwave Initiative": "#B0457E", "Mahomes Cookin": "#C2410C", "Unpaid Interns": "#1F5FA8",
-       "Anton's Haircut": "#6B6B6B", "NONE": "#7A8089", "nondescript humans": "#5B6BBF"}
+# Gray plus one accent: the three games tied for #1 in the accent, the rest in a light tint.
+RING_C = "#C9CED5"
+RING_EMPTY = "#E6E9ED"
+SOFT = "#8FB0D8"
 R_IN, R_OUT = 0.90, 1.0
 GAP = 2.5      # degrees between team arcs
 
@@ -56,8 +56,8 @@ def main():
     none = NONE
     p = OnePager(headline=f"The 10 games that shaped the race: {' and '.join(lead)} played in {most}; "
                           f"{len(none)} teams played in none",
-                 subhead="Each arrow is one top-10 game, pointing from the loser to the winner and colored by the "
-                         "winner. Thicker = bigger swing in playoff odds. #1-#3 are tied",
+                 subhead="Each arrow is one top-10 game, from the loser to the winner. Thicker = bigger swing in "
+                         "playoff odds. Blue = the three games tied for #1",
                  source="Source: ESPN league API, Weeks 1-13; 60,000-run season simulation. Importance = total change "
                         "in all teams' playoff odds (FiveThirtyEight method). Week 13 provisional until Monday night.",
                  theme="modern", layout="hero", marking=False, margin_right=3.5, size=(11, 7.5),
@@ -72,8 +72,8 @@ def main():
         span = spans[t]
         a0 = start[t] - span + GAP / 2
         a1 = start[t] - GAP / 2
-        ax.add_patch(Wedge((0, 0), R_OUT, a0, a1, width=R_OUT - R_IN, facecolor=COL[t],
-                           alpha=1.0 if cnt[t] else 0.35, edgecolor="white", lw=1))
+        ax.add_patch(Wedge((0, 0), R_OUT, a0, a1, width=R_OUT - R_IN,
+                           facecolor=RING_C if t != "NONE" else RING_EMPTY, edgecolor="white", lw=1))
         mid = np.deg2rad((a0 + a1) / 2)
         x, y = 1.05 * np.cos(mid), 1.05 * np.sin(mid)
         ha = "left" if x > 0.15 else ("right" if x < -0.15 else "center")
@@ -101,22 +101,23 @@ def main():
         p0, p2 = endpoint(lose), endpoint(win)
         chord = np.linalg.norm(p2 - p0)
         p1 = (p0 + p2) / 2 * 0.35                                              # pull toward the center
-        lw = 1.6 + 4.2 * (r["impact_pct_pts"] / wmax) ** 2
+        c = ACCENT if rank <= 3 else SOFT
+        lw = 1.2 + 3.0 * (r["impact_pct_pts"] / wmax) ** 2
         arrow = FancyArrowPatch(path=Path([p0, p1, p2], [Path.MOVETO, Path.CURVE3, Path.CURVE3]),
-                                arrowstyle=f"-|>,head_length={4 + lw * 0.9:.1f},head_width={2.5 + lw * 0.6:.1f}",
-                                color=COL[win], lw=lw, alpha=0.95, zorder=3, shrinkA=0, shrinkB=1)
+                                arrowstyle=f"-|>,head_length={3.5 + lw * 0.7:.1f},head_width={2 + lw * 0.45:.1f}",
+                                color=c, lw=lw, zorder=3 if rank > 3 else 4, shrinkA=0, shrinkB=1)
         ax.add_patch(arrow)
         m = 0.25 * p0 + 0.5 * p1 + 0.25 * p2                                   # Bezier midpoint
-        ax.text(m[0], m[1], f"#{rank}", ha="center", va="center", fontsize=9.5, fontweight="bold",
-                color=COL[win], zorder=5, bbox=dict(fc="white", ec=COL[win], lw=0.8, pad=1.4,
-                                                     boxstyle="round,pad=0.25"))
+        ax.text(m[0], m[1], f"{rank}", ha="center", va="center", fontsize=9.5, fontweight="bold",
+                color=ACCENT if rank <= 3 else DARK, zorder=5,
+                bbox=dict(fc="white", ec="none", pad=1.2, boxstyle="circle,pad=0.2"))
 
     for k, r in enumerate(top):
         win = r["winner"]
         lose = r["away"] if win == r["home"] else r["home"]
         ws, ls = (r["home_pts"], r["away_pts"]) if win == r["home"] else (r["away_pts"], r["home_pts"])
-        ax.text(1.14, 0.98 - 0.098 * k, f"#{k + 1}", transform=ax.transAxes, fontsize=10.5, fontweight="bold",
-                color=COL[win], va="top")
+        ax.text(1.14, 0.98 - 0.098 * k, f"{k + 1}", transform=ax.transAxes, fontsize=10.5, fontweight="bold",
+                color=ACCENT if k < 3 else DARK, va="top")
         ax.text(1.22, 0.98 - 0.098 * k, f"Wk {r['week']}: {SHORT[win]} beat {SHORT[lose]} "
                 f"{float(ws):.0f}-{float(ls):.0f}", transform=ax.transAxes, fontsize=10,
                 fontweight="bold" if k < 3 else "normal", color="#1d1d1f", va="top")
